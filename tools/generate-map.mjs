@@ -257,10 +257,10 @@ TILES.forEach((name, i) => {
 });
 
 // ---------------------------------------------------------------------------
-// Mapa de prueba (30×20). Leyenda:
+// Mapa de prueba (30×28). Leyenda:
 //   .  hierba        ,  hierba con flores   =  camino     ~  agua
 //   "  hierba alta   T  árbol               R  roca
-//   S  inicio        E  salida
+//   S  inicio (sobre camino)   E  salida
 // ---------------------------------------------------------------------------
 const MAP = [
   'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -273,19 +273,28 @@ const MAP = [
   'T..,.........R...~~~~~...=..TT',
   'T....TT..........~~~.....=...T',
   'T...TTT....,.............=.R.T',
+  'T..,....TT...............=...T',
+  'T.......TT....R..........=.,.T',
+  'T~~~.........."""""""....=...T',
+  'T~~~~~......."""""""""...=..RT',
+  'T~~~~........"""""""""...=...T',
+  'T~~..T........"""""".....=...T',
+  'T.....TT.R...............=..TT',
+  'T..,.................,...=...T',
   'T....T...RR..............=...T',
   'T~~~.........""""".......=...T',
   'T~~~~......."""""""......=..TT',
   'T~~~~~......"""""""......=...T',
   'T~~~~........."""""......=...T',
   'T~~~..TT................,=...T',
-  'T.S=======================...T',
+  'T.====S===================...T',
   'T....R.......,......TT.....R.T',
   'T..,.......TT.............,..T',
   'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
 ];
 const W = 30;
-const H = 20;
+// 28 de alto para que en un móvil en vertical quepa con aumento ×2 (unas 12 casillas de ancho).
+const H = 28;
 
 MAP.forEach((row, y) => {
   if (row.length !== W) throw new Error(`La fila ${y} del mapa mide ${row.length} en vez de ${W}: ${row}`);
@@ -318,7 +327,11 @@ for (let y = 0; y < H; y++)
     } else if (ch === 'R') {
       o = gid('roca');
       blocked = true;
-    } else if (ch === 'S') start = { x, y };
+    } else if (ch === 'S') {
+      // el inicio está sobre el camino, apartado de la cruceta táctil
+      g = gid('camino');
+      start = { x, y };
+    }
     else if (ch === 'E') {
       g = gid('salida');
       exit = { x, y };
