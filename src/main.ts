@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { TitleScene } from './scenes/TitleScene';
-import { ComingSoonScene } from './scenes/ComingSoonScene';
+import { SelectScene } from './scenes/SelectScene';
+import { BattleScene } from './scenes/BattleScene';
+import { ResultScene } from './scenes/ResultScene';
 import { COLORS } from './ui/theme';
 
 // Espera a que la fuente Poppins esté cargada (máximo 3 segundos)
@@ -9,6 +11,7 @@ async function waitForFonts(): Promise<void> {
   const load = Promise.all([
     document.fonts.load('700 64px Poppins'),
     document.fonts.load('600 32px Poppins'),
+    document.fonts.load('400 16px Poppins'),
   ]);
   const timeout = new Promise((resolve) => setTimeout(resolve, 3000));
   await Promise.race([load, timeout]).catch(() => undefined);
@@ -24,6 +27,6 @@ waitForFonts().then(() => {
       width: window.innerWidth,
       height: window.innerHeight,
     },
-    scene: [TitleScene, ComingSoonScene],
+    scene: [TitleScene, SelectScene, BattleScene, ResultScene],
   });
 });

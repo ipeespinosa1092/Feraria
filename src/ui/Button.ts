@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { COLORS, FONT_FAMILY, TEXT_RESOLUTION } from './theme';
 
+export type ButtonVariant = 'primary' | 'secondary';
+
 /**
  * Botón redondeado y minimalista. Funciona con toque, clic de ratón
  * y (desde cada pantalla) con teclado.
@@ -12,17 +14,19 @@ export class Button extends Phaser.GameObjects.Container {
   private pressed = false;
   private hitZone: Phaser.Geom.Rectangle;
   private onPress: () => void;
+  private variant: ButtonVariant;
 
-  constructor(scene: Phaser.Scene, text: string, onPress: () => void) {
+  constructor(scene: Phaser.Scene, text: string, onPress: () => void, variant: ButtonVariant = 'primary') {
     super(scene, 0, 0);
     this.onPress = onPress;
+    this.variant = variant;
 
     this.bg = scene.add.graphics();
     this.label = scene.add
       .text(0, 0, text, {
         fontFamily: FONT_FAMILY,
         fontStyle: '600',
-        color: COLORS.buttonText,
+        color: variant === 'primary' ? COLORS.buttonText : COLORS.secondaryText,
       })
       .setOrigin(0.5)
       .setResolution(TEXT_RESOLUTION);
@@ -78,8 +82,12 @@ export class Button extends Phaser.GameObjects.Container {
   private redraw(): void {
     const w = this.width;
     const h = this.height;
+    const primary = this.variant === 'primary';
+    const fill = primary
+      ? this.hovered ? COLORS.buttonFillHover : COLORS.buttonFill
+      : this.hovered ? COLORS.secondaryFillHover : COLORS.secondaryFill;
     this.bg.clear();
-    this.bg.fillStyle(this.hovered ? COLORS.buttonFillHover : COLORS.buttonFill, 1);
+    this.bg.fillStyle(fill, 1);
     this.bg.fillRoundedRect(-w / 2, -h / 2, w, h, h / 2);
   }
 }

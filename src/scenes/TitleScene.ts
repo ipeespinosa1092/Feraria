@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { Button } from '../ui/Button';
+import { preloadCreatureSprites } from '../ui/creatureSprites';
 import { COLORS, FONT_FAMILY, TEXT_RESOLUTION } from '../ui/theme';
 
 /** Pantalla de título: nombre del juego y botón "Empezar". */
@@ -9,6 +10,10 @@ export class TitleScene extends Phaser.Scene {
 
   constructor() {
     super('Title');
+  }
+
+  preload(): void {
+    preloadCreatureSprites(this);
   }
 
   create(): void {
@@ -23,7 +28,7 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setResolution(TEXT_RESOLUTION);
 
-    this.startButton = new Button(this, 'Empezar', () => this.scene.start('ComingSoon'));
+    this.startButton = new Button(this, 'Empezar', () => this.scene.start('Select'));
 
     // Teclado: Enter o Espacio también empiezan.
     this.input.keyboard?.on('keydown-ENTER', () => this.startButton.press());
