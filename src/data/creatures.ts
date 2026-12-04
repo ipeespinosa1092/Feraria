@@ -1,0 +1,26 @@
+// Las criaturas disponibles (estadísticas PROVISIONALES).
+import type { TypeId } from './types';
+
+export interface CreatureData {
+  id: string; // también es el nombre del archivo del sprite (assets/criaturas/<id>.png)
+  name: string;
+  type: TypeId; // tipo principal
+  role: 'Equilibrado' | 'Atacante' | 'Defensivo';
+  stats: { hp: number; attack: number; defense: number; speed: number };
+}
+
+export const CREATURES: CreatureData[] = [
+  { id: 'creddie', name: 'Creddie', type: 'Fera', role: 'Equilibrado', stats: { hp: 57, attack: 56, defense: 56, speed: 56 } },
+  { id: 'falkryo', name: 'Falkryo', type: 'Ventus', role: 'Atacante', stats: { hp: 50, attack: 70, defense: 40, speed: 65 } },
+  { id: 'glidelon', name: 'Glidelon', type: 'Natura', role: 'Equilibrado', stats: { hp: 57, attack: 56, defense: 56, speed: 56 } },
+  { id: 'bouldrino', name: 'Bouldrino', type: 'Terra', role: 'Defensivo', stats: { hp: 65, attack: 45, defense: 75, speed: 40 } },
+  { id: 'axozap', name: 'Axozap', type: 'Aqua', role: 'Equilibrado', stats: { hp: 57, attack: 56, defense: 56, speed: 56 } },
+  { id: 'cuprynx', name: 'Cuprynx', type: 'Fulgur', role: 'Atacante', stats: { hp: 50, attack: 70, defense: 40, speed: 65 } },
+  { id: 'umbrake', name: 'Umbrake', type: 'Umbra', role: 'Atacante', stats: { hp: 50, attack: 70, defense: 40, speed: 65 } },
+];
+
+export function getCreature(id: string): CreatureData {
+  const c = CREATURES.find((x) => x.id === id);
+  if (!c) throw new Error(`Criatura desconocida: ${id}`);
+  return c;
+}
