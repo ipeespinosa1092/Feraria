@@ -1,0 +1,45 @@
+# Feraria — instrucciones para Claude Code
+
+Lee este archivo entero al empezar cada sesión.
+
+## Quién soy y cómo hablarme
+- Soy Felipe. Soy principiante: no sé programar y no voy a leer el código.
+- Háblame siempre en español y en lenguaje llano, sin jerga. Si usas un término técnico, explícalo en una frase.
+- Antes de hacer algo, dime en 3-5 líneas qué vas a hacer. Al terminar, dime qué ha cambiado y cómo lo pruebo yo.
+- Si necesitas que yo haga algo fuera de aquí (instalar algo, iniciar sesión, crear una cuenta, subir una imagen), dímelo paso a paso, con dónde hacer clic.
+- Si algo falla, explícame qué ha pasado y qué opciones hay. No lo tapes.
+
+## Qué es el juego
+Juego personal de coleccionar criaturas, con combates por turnos estilo Pokémon, mapas con cruceta en pixel art y criaturas que se guardan como cartas en un álbum. Es para jugar mi hermano y yo en móvil y tablet desde el navegador. No es comercial.
+
+## Cómo trabajamos
+- El diseño se decide en el chat del proyecto, no aquí. Aquí se construye lo decidido.
+- Cada paso tiene su brief en `docs/PASO_XX.md`. Haz solo lo que pide el paso actual. No adelantes trabajo de pasos futuros.
+- Si un paso necesita una regla de diseño que no está en su brief (números, nombres, cómo funciona algo), **pregúntame en vez de inventarla**.
+- Empieza cada paso con un plan corto y espera mi OK antes de programar.
+- Al terminar un paso: arranca el juego, pruébalo tú, haz commit con un mensaje en español, sube los cambios (push) y comprueba que el enlace público funciona.
+- Haz commits pequeños y frecuentes: cada vez que algo funcione. Son mi botón de deshacer.
+
+## Tecnología (no cambiar sin preguntarme)
+- Phaser 4 (la última versión 4.x estable) + TypeScript + Vite.
+- Muchos ejemplos de internet son de Phaser 3. Si dudas de cómo se hace algo en Phaser 4, compruébalo en la documentación oficial (docs.phaser.io) antes de escribirlo.
+- Mapas en formato Tiled (JSON), generados por ti.
+- Guardado en el navegador (localStorage), con exportar e importar partida.
+- Código en GitHub y publicado en GitHub Pages con GitHub Actions.
+- No instales librerías extra sin decirme cuál y por qué.
+
+## Reglas del código
+- Pantalla táctil primero (móvil y tablet), pero también debe funcionar con teclado y ratón en PC.
+- Los datos (criaturas, tipos, ataques, niveles) van en archivos de datos separados, no mezclados con la lógica de las pantallas, para poder ajustar números sin tocar el resto.
+- Mientras no haya arte, usa formas y colores simples como sustitutos. No bloquees un paso por falta de arte.
+- Estilo de interfaz: moderno y minimalista, fuente sans geométrica (Poppins). Pixel art solo para mapas y sprites de combate.
+
+## Carpetas
+Este proyecto vive en `FERARIA\juego`. Las carpetas hermanas guardan el material original:
+- `..\01_Referencias` — maquetas y referencias visuales (las 3 cartas definitivas en `cartas_definitivas`).
+- `..\02_Criaturas` — una carpeta por criatura con su ilustración y su sprite originales.
+- `..\03_Monstruos`, `..\04_Mapas_y_tilesets`, `..\05_Interfaz` — arte de monstruos, mapas e interfaz.
+- `..\06_Copias_album` — exportaciones JSON del Criadero.
+- `..\07_Capturas_y_pruebas`, `..\99_Archivo` — no las toques.
+
+No modifiques ni borres nada fuera de `juego`. Si necesitas una imagen, cópiala o conviértela dentro de `juego\public\assets`.
