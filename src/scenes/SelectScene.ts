@@ -191,6 +191,7 @@ export class SelectScene extends Phaser.Scene {
   private hint!: Phaser.GameObjects.Text;
   private randomButton!: Button;
   private fightButton!: Button;
+  private backButton!: Button;
 
   constructor() {
     super('Select');
@@ -227,9 +228,10 @@ export class SelectScene extends Phaser.Scene {
 
     this.randomButton = new Button(this, 'Aleatoria', () => this.randomRival(), 'secondary');
     this.fightButton = new Button(this, '¡Combatir!', () => this.startBattle());
+    this.backButton = new Button(this, 'Volver', () => this.scene.start('MapMenu'), 'secondary');
 
     // Teclado: flechas para moverte, Enter para elegir, Tab cambia de hueco,
-    // R = rival aleatoria, Espacio = combatir.
+    // R = rival aleatoria, Espacio = combatir, Esc = volver al menú.
     const kb = this.input.keyboard;
     kb?.on('keydown-LEFT', () => this.moveFocus(-1));
     kb?.on('keydown-RIGHT', () => this.moveFocus(1));
@@ -242,6 +244,7 @@ export class SelectScene extends Phaser.Scene {
     });
     kb?.on('keydown-R', () => this.randomButton.press());
     kb?.on('keydown-SPACE', () => this.fightButton.press());
+    kb?.on('keydown-ESC', () => this.backButton.press());
 
     this.refresh();
     this.layout();
@@ -311,12 +314,15 @@ export class SelectScene extends Phaser.Scene {
     const gap = Math.round(margin * 0.6);
     const landscape = width > height * 1.1;
 
-    // Botones abajo.
+    // Botones abajo: Volver (más estrecho), Aleatoria y Combatir.
     const btnH = Math.round(Phaser.Math.Clamp(Math.min(width, height) * 0.11, 44, 64));
-    const btnW = Math.min(Math.round(btnH * 3.6), Math.floor((width - margin * 2 - gap) / 2));
+    const backW = Math.round(btnH * 2.2);
+    const btnW = Math.min(Math.round(btnH * 3.6), Math.floor((width - margin * 2 - gap * 2 - backW) / 2));
     const btnY = height - margin - btnH / 2;
-    this.randomButton.resize(btnW, btnH).setPosition(width / 2 - btnW / 2 - gap / 2, btnY);
-    this.fightButton.resize(btnW, btnH).setPosition(width / 2 + btnW / 2 + gap / 2, btnY);
+    const rowLeft = width / 2 - (backW + btnW * 2 + gap * 2) / 2;
+    this.backButton.resize(backW, btnH).setPosition(rowLeft + backW / 2, btnY);
+    this.randomButton.resize(btnW, btnH).setPosition(rowLeft + backW + gap + btnW / 2, btnY);
+    this.fightButton.resize(btnW, btnH).setPosition(rowLeft + backW + gap * 2 + btnW * 1.5, btnY);
 
     // Huecos "Tú" vs "Rival" arriba.
     const slotH = Math.round(Phaser.Math.Clamp(height * (landscape ? 0.3 : 0.22), 110, 240));

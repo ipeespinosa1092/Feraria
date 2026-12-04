@@ -28,7 +28,7 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setResolution(TEXT_RESOLUTION);
 
-    this.startButton = new Button(this, 'Empezar', () => this.scene.start('Select'));
+    this.startButton = new Button(this, 'Empezar', () => this.scene.start('MapMenu'));
 
     // Teclado: Enter o Espacio también empiezan.
     this.input.keyboard?.on('keydown-ENTER', () => this.startButton.press());
