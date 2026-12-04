@@ -10,6 +10,7 @@ export class Button extends Phaser.GameObjects.Container {
   private label: Phaser.GameObjects.Text;
   private hovered = false;
   private pressed = false;
+  private hitZone: Phaser.Geom.Rectangle;
   private onPress: () => void;
 
   constructor(scene: Phaser.Scene, text: string, onPress: () => void) {
@@ -28,6 +29,13 @@ export class Button extends Phaser.GameObjects.Container {
 
     this.add([this.bg, this.label]);
     scene.add.existing(this);
+
+    this.hitZone = new Phaser.Geom.Rectangle(0, 0, 1, 1);
+    this.setInteractive({
+      hitArea: this.hitZone,
+      hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+      useHandCursor: true,
+    });
 
     this.on('pointerover', () => {
       this.hovered = true;
@@ -56,8 +64,9 @@ export class Button extends Phaser.GameObjects.Container {
   resize(width: number, height: number): this {
     this.setSize(width, height);
     this.label.setFontSize(Math.round(height * 0.38));
-    this.removeInteractive();
-    this.setInteractive({ useHandCursor: true });
+    // Se actualiza la zona táctil existente (quitarla y ponerla de nuevo
+    // hacía que el botón dejara de responder al girar la pantalla).
+    this.hitZone.setSize(width, height);
     this.redraw();
     return this;
   }
