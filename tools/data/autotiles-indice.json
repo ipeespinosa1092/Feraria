@@ -1,0 +1,56 @@
+{
+ "camino": {
+  "first": 0,
+  "kind": "blob",
+  "frames": 1,
+  "perFrame": 48
+ },
+ "charco": {
+  "first": 48,
+  "kind": "blob",
+  "frames": 1,
+  "perFrame": 48
+ },
+ "agua": {
+  "first": 96,
+  "kind": "blob",
+  "frames": 4,
+  "perFrame": 48
+ },
+ "flor": {
+  "first": 288,
+  "kind": "blob",
+  "frames": 4,
+  "perFrame": 48
+ },
+ "flor1": {
+  "first": 480,
+  "kind": "blob",
+  "frames": 4,
+  "perFrame": 48
+ },
+ "flor2": {
+  "first": 672,
+  "kind": "blob",
+  "frames": 4,
+  "perFrame": 48
+ },
+ "trigo1": {
+  "first": 864,
+  "kind": "tira",
+  "frames": 8,
+  "perFrame": 1
+ },
+ "trigo2": {
+  "first": 872,
+  "kind": "tira",
+  "frames": 8,
+  "perFrame": 1
+ },
+ "hoguera": {
+  "first": 880,
+  "kind": "hoguera",
+  "frames": 4,
+  "perFrame": 2
+ }
+}

@@ -1,13 +1,14 @@
 import Phaser from 'phaser';
-import { MAPS } from '../data/worldConfig';
+import { MAPS, ZONE_MAPS } from '../data/worldConfig';
 import { Button } from '../ui/Button';
 import { COLORS, FONT_FAMILY, TEXT_RESOLUTION } from '../ui/theme';
 
-/** Menú de mapas: entrar al Mapa 1 o ir al combate de prueba. */
+/** Menú de mapas: entrar al Mapa 1, al mapa de prueba o al combate de prueba. */
 export class MapMenuScene extends Phaser.Scene {
   private title!: Phaser.GameObjects.Text;
   private subtitle!: Phaser.GameObjects.Text;
   private mapButton!: Button;
+  private testMapButton!: Button;
   private battleButton!: Button;
 
   constructor() {
@@ -26,14 +27,16 @@ export class MapMenuScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setResolution(TEXT_RESOLUTION);
 
-    this.mapButton = new Button(this, MAPS.mapa1.name, () => this.scene.start('World', { mapId: 'mapa1' }));
+    this.mapButton = new Button(this, ZONE_MAPS.mapa1.name, () => this.scene.start('Zone', { mapId: 'mapa1' }));
+    this.testMapButton = new Button(this, MAPS.mapa1.name, () => this.scene.start('World', { mapId: 'mapa1' }), 'secondary');
     this.battleButton = new Button(this, 'Combate de prueba', () => this.scene.start('Select'), 'secondary');
 
-    // Teclado: 1 o Enter = Mapa 1, 2 = Combate de prueba.
+    // Teclado: 1 o Enter = Mapa 1, 2 = Mapa de prueba, 3 = Combate de prueba.
     const kb = this.input.keyboard;
     kb?.on('keydown-ENTER', () => this.mapButton.press());
     kb?.on('keydown-ONE', () => this.mapButton.press());
-    kb?.on('keydown-TWO', () => this.battleButton.press());
+    kb?.on('keydown-TWO', () => this.testMapButton.press());
+    kb?.on('keydown-THREE', () => this.battleButton.press());
 
     this.layout();
     this.scale.on('resize', this.layout, this);
@@ -52,13 +55,15 @@ export class MapMenuScene extends Phaser.Scene {
     this.title.setFontSize(titleFs);
     this.subtitle.setFontSize(subFs);
 
-    const blockH = titleFs + subFs * 1.6 + btnH * 1.0 + btnH * 2 + gap;
+    const blockH = titleFs + subFs * 1.6 + btnH * 1.0 + btnH * 3 + gap * 2;
     let y = height / 2 - blockH / 2 + titleFs / 2;
     this.title.setPosition(width / 2, y);
     y += titleFs / 2 + subFs;
     this.subtitle.setPosition(width / 2, y);
     y += subFs + btnH;
     this.mapButton.resize(btnW, btnH).setPosition(width / 2, y);
+    y += btnH + gap;
+    this.testMapButton.resize(btnW, btnH).setPosition(width / 2, y);
     y += btnH + gap;
     this.battleButton.resize(btnW, btnH).setPosition(width / 2, y);
   }

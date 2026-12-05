@@ -1,0 +1,139 @@
+{
+  "id": "mapa1",
+  "nombre": "Los trigales",
+  "tipo": "Fera",
+  "inicial": "Z1",
+  "tamZona": {
+    "ancho": 15,
+    "alto": 10,
+    "casilla": 32
+  },
+  "zonas": [
+    {
+      "id": "Z1",
+      "nombre": "Sendero de las afueras",
+      "clase": "inicio",
+      "col": 0,
+      "fila": 1,
+      "archivo": "zonas/z1.tmj"
+    },
+    {
+      "id": "Z2",
+      "nombre": "Linde del trigal",
+      "clase": "obligatoria",
+      "col": 1,
+      "fila": 1,
+      "archivo": "zonas/z2.tmj"
+    },
+    {
+      "id": "Z3",
+      "nombre": "Era del granero",
+      "clase": "obligatoria",
+      "col": 2,
+      "fila": 1,
+      "archivo": "zonas/z3.tmj"
+    },
+    {
+      "id": "Z3b",
+      "nombre": "Huerto abandonado",
+      "clase": "opcional",
+      "col": 2,
+      "fila": 0,
+      "archivo": "zonas/z3b.tmj"
+    },
+    {
+      "id": "Z4",
+      "nombre": "Cruce de la granja",
+      "clase": "obligatoria",
+      "col": 3,
+      "fila": 1,
+      "archivo": "zonas/z4.tmj"
+    },
+    {
+      "id": "Z4b",
+      "nombre": "Hoguera del pajar",
+      "clase": "opcional",
+      "col": 3,
+      "fila": 2,
+      "icono": "hoguera",
+      "archivo": "zonas/z4b.tmj"
+    },
+    {
+      "id": "Z5",
+      "nombre": "Corral manchado",
+      "clase": "obligatoria",
+      "col": 4,
+      "fila": 1,
+      "archivo": "zonas/z5.tmj"
+    },
+    {
+      "id": "Z5b",
+      "nombre": "Pastizal del alfa",
+      "clase": "minijefe",
+      "col": 4,
+      "fila": 0,
+      "icono": "minijefe",
+      "archivo": "zonas/z5b.tmj"
+    },
+    {
+      "id": "Z6",
+      "nombre": "Puerta de la Orden",
+      "clase": "obligatoria",
+      "col": 5,
+      "fila": 1,
+      "archivo": "zonas/z6.tmj"
+    },
+    {
+      "id": "Z7",
+      "nombre": "Corazón del trigal",
+      "clase": "final",
+      "col": 5,
+      "fila": 0,
+      "icono": "jefe",
+      "archivo": "zonas/z7.tmj"
+    }
+  ],
+  "puertas": [
+    {
+      "a": "Z1",
+      "b": "Z2"
+    },
+    {
+      "a": "Z2",
+      "b": "Z3",
+      "cerrada": "Z2"
+    },
+    {
+      "a": "Z3",
+      "b": "Z3b"
+    },
+    {
+      "a": "Z3",
+      "b": "Z4",
+      "cerrada": "Z3"
+    },
+    {
+      "a": "Z4",
+      "b": "Z4b"
+    },
+    {
+      "a": "Z4",
+      "b": "Z5",
+      "cerrada": "Z4"
+    },
+    {
+      "a": "Z5",
+      "b": "Z5b"
+    },
+    {
+      "a": "Z5",
+      "b": "Z6",
+      "cerrada": "Z5"
+    },
+    {
+      "a": "Z6",
+      "b": "Z7",
+      "cerrada": "Z6"
+    }
+  ]
+}

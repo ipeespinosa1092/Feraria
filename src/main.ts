@@ -6,6 +6,8 @@ import { ResultScene } from './scenes/ResultScene';
 import { MapMenuScene } from './scenes/MapMenuScene';
 import { WorldScene } from './scenes/WorldScene';
 import { WorldHudScene } from './scenes/WorldHudScene';
+import { ZoneScene } from './scenes/ZoneScene';
+import { ZoneHudScene } from './scenes/ZoneHudScene';
 import { COLORS } from './ui/theme';
 
 // Espera a que la fuente Poppins esté cargada (máximo 3 segundos)
@@ -30,6 +32,6 @@ waitForFonts().then(() => {
       width: window.innerWidth,
       height: window.innerHeight,
     },
-    scene: [TitleScene, MapMenuScene, SelectScene, BattleScene, ResultScene, WorldScene, WorldHudScene],
+    scene: [TitleScene, MapMenuScene, SelectScene, BattleScene, ResultScene, WorldScene, WorldHudScene, ZoneScene, ZoneHudScene],
   });
 });

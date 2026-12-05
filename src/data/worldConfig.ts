@@ -18,7 +18,7 @@ export const WORLD = {
 /** Los mapas que se pueden abrir desde el menú. */
 export const MAPS = {
   mapa1: {
-    name: 'Mapa 1',
+    name: 'Mapa de prueba',
     file: 'assets/mapas/mapa1.json',
     tileset: 'tileset_provisional',
     tilesetFile: 'assets/mapas/tileset_provisional.png',
@@ -31,4 +31,36 @@ export const HERO = {
   file: 'assets/personajes/protagonista_provisional.png',
   frameWidth: 16,
   frameHeight: 32,
+};
+
+// ---------------------------------------------------------------------------
+// Mapas por zonas (mapa 1 en adelante): cada zona ocupa una pantalla.
+// ---------------------------------------------------------------------------
+export const ZONE_WORLD = {
+  /** Tamaño de una casilla en píxeles del arte. */
+  tileSize: 32,
+  /** Milisegundos que tarda el jugador en andar una casilla. */
+  stepMs: 190,
+  /** Duración del fundido al cruzar una puerta (cada mitad). */
+  fadeMs: 160,
+  /** Color de las bandas que sobran alrededor de la zona. */
+  bandColor: 0x1f2430,
+};
+
+/** Los mapas por zonas que se pueden abrir desde el menú. */
+export const ZONE_MAPS = {
+  mapa1: {
+    name: 'Mapa 1 · Los trigales',
+    /** Carpeta del mapa: dentro están mapa1.json, zonas/ y tilesets/. */
+    base: 'assets/mapa1/',
+    file: 'mapa1.json',
+  },
+} as const;
+
+export type ZoneMapId = keyof typeof ZONE_MAPS;
+
+export const PLAYER_MARKER = {
+  file: 'assets/mapa1/personajes/jugador_marcador.png',
+  frameWidth: 32,
+  frameHeight: 48,
 };

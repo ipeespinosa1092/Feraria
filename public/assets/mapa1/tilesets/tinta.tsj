@@ -1,0 +1,185 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.11.0",
+ "name": "tinta",
+ "image": "tinta.png",
+ "imagewidth": 256,
+ "imageheight": 128,
+ "tilewidth": 32,
+ "tileheight": 32,
+ "columns": 8,
+ "tilecount": 32,
+ "margin": 0,
+ "spacing": 0,
+ "tiles": [
+  {
+   "id": 0,
+   "animation": [
+    {
+     "tileid": 0,
+     "duration": 450
+    },
+    {
+     "tileid": 8,
+     "duration": 450
+    },
+    {
+     "tileid": 16,
+     "duration": 450
+    },
+    {
+     "tileid": 24,
+     "duration": 450
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "animation": [
+    {
+     "tileid": 1,
+     "duration": 450
+    },
+    {
+     "tileid": 9,
+     "duration": 450
+    },
+    {
+     "tileid": 17,
+     "duration": 450
+    },
+    {
+     "tileid": 25,
+     "duration": 450
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "animation": [
+    {
+     "tileid": 2,
+     "duration": 450
+    },
+    {
+     "tileid": 10,
+     "duration": 450
+    },
+    {
+     "tileid": 18,
+     "duration": 450
+    },
+    {
+     "tileid": 26,
+     "duration": 450
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "animation": [
+    {
+     "tileid": 3,
+     "duration": 450
+    },
+    {
+     "tileid": 11,
+     "duration": 450
+    },
+    {
+     "tileid": 19,
+     "duration": 450
+    },
+    {
+     "tileid": 27,
+     "duration": 450
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "animation": [
+    {
+     "tileid": 4,
+     "duration": 450
+    },
+    {
+     "tileid": 12,
+     "duration": 450
+    },
+    {
+     "tileid": 20,
+     "duration": 450
+    },
+    {
+     "tileid": 28,
+     "duration": 450
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "animation": [
+    {
+     "tileid": 5,
+     "duration": 450
+    },
+    {
+     "tileid": 13,
+     "duration": 450
+    },
+    {
+     "tileid": 21,
+     "duration": 450
+    },
+    {
+     "tileid": 29,
+     "duration": 450
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "animation": [
+    {
+     "tileid": 6,
+     "duration": 450
+    },
+    {
+     "tileid": 14,
+     "duration": 450
+    },
+    {
+     "tileid": 22,
+     "duration": 450
+    },
+    {
+     "tileid": 30,
+     "duration": 450
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "animation": [
+    {
+     "tileid": 7,
+     "duration": 450
+    },
+    {
+     "tileid": 15,
+     "duration": 450
+    },
+    {
+     "tileid": 23,
+     "duration": 450
+    },
+    {
+     "tileid": 31,
+     "duration": 450
+    }
+   ]
+  }
+ ]
+}

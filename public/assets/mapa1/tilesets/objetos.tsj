@@ -1,0 +1,171 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.11.0",
+ "name": "objetos",
+ "image": "objetos.png",
+ "imagewidth": 384,
+ "imageheight": 96,
+ "tilewidth": 48,
+ "tileheight": 48,
+ "columns": 8,
+ "tilecount": 14,
+ "margin": 0,
+ "spacing": 0,
+ "tiles": [
+  {
+   "id": 0,
+   "type": "cofre_captura",
+   "properties": [
+    {
+     "name": "nombre",
+     "type": "string",
+     "value": "cofre_captura"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "type": "cofre_captura_abierto",
+   "properties": [
+    {
+     "name": "nombre",
+     "type": "string",
+     "value": "cofre_captura_abierto"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "type": "cofre_objetos",
+   "properties": [
+    {
+     "name": "nombre",
+     "type": "string",
+     "value": "cofre_objetos"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "cofre_objetos_abierto",
+   "properties": [
+    {
+     "name": "nombre",
+     "type": "string",
+     "value": "cofre_objetos_abierto"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "cofre_raro",
+   "properties": [
+    {
+     "name": "nombre",
+     "type": "string",
+     "value": "cofre_raro"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "cofre_raro_abierto",
+   "properties": [
+    {
+     "name": "nombre",
+     "type": "string",
+     "value": "cofre_raro_abierto"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "type": "borron",
+   "properties": [
+    {
+     "name": "nombre",
+     "type": "string",
+     "value": "borron"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "type": "borron_largo",
+   "properties": [
+    {
+     "name": "nombre",
+     "type": "string",
+     "value": "borron_largo"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "type": "alfa",
+   "properties": [
+    {
+     "name": "nombre",
+     "type": "string",
+     "value": "alfa"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "type": "rival",
+   "properties": [
+    {
+     "name": "nombre",
+     "type": "string",
+     "value": "rival"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "type": "soldado_orden",
+   "properties": [
+    {
+     "name": "nombre",
+     "type": "string",
+     "value": "soldado_orden"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "type": "creddie_corrupto",
+   "properties": [
+    {
+     "name": "nombre",
+     "type": "string",
+     "value": "creddie_corrupto"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "type": "cartel",
+   "properties": [
+    {
+     "name": "nombre",
+     "type": "string",
+     "value": "cartel"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "type": "hoguera_marca",
+   "properties": [
+    {
+     "name": "nombre",
+     "type": "string",
+     "value": "hoguera_marca"
+    }
+   ]
+  }
+ ]
+}
