@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { Battle, type BattleEvent, type Side } from '../battle/Battle';
-import { BATTLE_UI } from '../data/battleConfig';
+import { BATTLE_TEXT, BATTLE_UI } from '../data/battleConfig';
 import { getCreature } from '../data/creatures';
 import { spriteDisplaySize, spriteKey } from '../ui/creatureSprites';
 import { HpPanel } from '../ui/HpPanel';
@@ -87,11 +87,11 @@ export class BattleScene extends Phaser.Scene {
     const kb = this.input.keyboard;
     kb?.on('keydown-ENTER', () => this.advance());
     kb?.on('keydown-SPACE', () => this.advance());
-    // Teclas 1 y 2: elegir ataque.
-    kb?.on('keydown-ONE', () => this.moveButtons[0]?.press());
-    kb?.on('keydown-TWO', () => this.moveButtons[1]?.press());
-    kb?.on('keydown-NUMPAD_ONE', () => this.moveButtons[0]?.press());
-    kb?.on('keydown-NUMPAD_TWO', () => this.moveButtons[1]?.press());
+    // Teclas 1 a 4: elegir ataque.
+    ['ONE', 'TWO', 'THREE', 'FOUR'].forEach((k, i) => {
+      kb?.on(`keydown-${k}`, () => this.moveButtons[i]?.press());
+      kb?.on(`keydown-NUMPAD_${k}`, () => this.moveButtons[i]?.press());
+    });
 
     this.setButtonsEnabled(false);
     this.layout();
@@ -172,9 +172,48 @@ export class BattleScene extends Phaser.Scene {
         break;
       case 'damage':
         await Promise.all([this.hit(ev.side), this.panels[ev.side].animateTo(ev.hpAfter)]);
-        await this.waitTap();
+        if (ev.crit) await this.say(BATTLE_TEXT.crit);
+        if (!ev.last) break; // varios golpes: el mensaje de eficacia sale solo tras el último
         if (ev.effect === 'strong') await this.say('¡Es muy eficaz!');
-        if (ev.effect === 'weak') await this.say('No es muy eficaz…');
+        else if (ev.effect === 'weak') await this.say('No es muy eficaz…');
+        else if (!ev.crit) await this.waitTap();
+        break;
+      case 'hits':
+        await this.say(fill(BATTLE_TEXT.hits, { x: String(ev.count) }));
+        break;
+      case 'hp':
+        if (ev.amount < 0) await Promise.all([this.hit(ev.side), this.panels[ev.side].animateTo(ev.hpAfter)]);
+        else await this.panels[ev.side].animateTo(ev.hpAfter);
+        await this.say(fill(BATTLE_TEXT.hp[ev.reason], { n: this.displayName(ev.side) }));
+        break;
+      case 'stat': {
+        const statName = BATTLE_TEXT.statNames[ev.stat];
+        const vars = { n: this.displayName(ev.side), s: statName, S: statName[0].toUpperCase() + statName.slice(1) };
+        let text: string;
+        if (ev.blocked) text = ev.change > 0 ? BATTLE_TEXT.statMaxed : BATTLE_TEXT.statMinned;
+        else if (ev.change > 0) text = ev.change >= 2 ? BATTLE_TEXT.statUpMuch : BATTLE_TEXT.statUp;
+        else text = ev.change <= -2 ? BATTLE_TEXT.statDownMuch : BATTLE_TEXT.statDown;
+        this.setMessage(fill(text, vars));
+        if (!ev.blocked) await this.statBump(ev.side, ev.change > 0);
+        await this.waitTap();
+        break;
+      }
+      case 'status':
+        this.panels[ev.side].setStatus(ev.status);
+        await this.say(fill(BATTLE_TEXT.statusGot[ev.status], { n: this.displayName(ev.side) }));
+        break;
+      case 'cant':
+        await this.say(
+          fill(ev.reason === 'sleep' ? BATTLE_TEXT.cantSleep : BATTLE_TEXT.cantParalysis, { n: this.displayName(ev.side) }),
+        );
+        break;
+      case 'wake':
+        this.panels[ev.side].setStatus(null);
+        await this.say(fill(BATTLE_TEXT.wake, { n: this.displayName(ev.side) }));
+        break;
+      case 'fail':
+        await this.wait(250);
+        await this.say(BATTLE_TEXT.fail);
         break;
       case 'faint':
         this.setMessage(`¡${this.displayName(ev.side)} se ha debilitado!`);
@@ -267,6 +306,20 @@ export class BattleScene extends Phaser.Scene {
     this.snapHome(side);
   }
 
+  /** Cambio de estadística: pequeño salto si sube, agachada si baja. */
+  private async statBump(side: Side, up: boolean): Promise<void> {
+    const s = this.sprites[side];
+    await this.tweenPromise({
+      targets: s,
+      y: this.home[side].y + (up ? -1 : 1) * this.spritePx * 0.08,
+      duration: BATTLE_UI.statBumpMs,
+      ease: 'Quad.easeOut',
+      yoyo: true,
+      repeat: 1,
+    });
+    this.snapHome(side);
+  }
+
   /** La que recibe tiembla y parpadea en blanco. */
   private async hit(side: Side): Promise<void> {
     const s = this.sprites[side];
@@ -344,24 +397,26 @@ export class BattleScene extends Phaser.Scene {
       const top = h - margin - bandH;
       const msgW = Math.round((w - margin * 2 - gap) * 0.5);
       msg = { x: margin, y: top, w: msgW, h: bandH };
-      const btnW = w - margin * 2 - gap - msgW;
+      const btnW = (w - margin * 2 - gap - msgW - gap) / 2;
       const btnH = (bandH - gap) / 2;
       this.moveButtons.forEach((b, i) => {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
         b.layout(btnW, btnH);
-        b.setPosition(margin + msgW + gap + btnW / 2, top + btnH / 2 + i * (btnH + gap));
+        b.setPosition(margin + msgW + gap + btnW / 2 + col * (btnW + gap), top + btnH / 2 + row * (btnH + gap));
       });
       arenaBottom = top - gap;
     } else {
-      const btnH = Math.round(Phaser.Math.Clamp(h * 0.09, 58, 92));
+      // Botones en una cuadrícula de 2 × 2.
+      const btnH = Math.round(Phaser.Math.Clamp(h * 0.085, 56, 88));
       const msgH = Math.round(Phaser.Math.Clamp(h * 0.11, 64, 120));
-      const sideBySide = w - margin * 2 >= 2 * 190 + gap;
-      const rows = sideBySide ? 1 : 2;
+      const rows = Math.ceil(this.moveButtons.length / 2);
       const btnsTop = h - margin - rows * btnH - (rows - 1) * gap;
-      const btnW = sideBySide ? (w - margin * 2 - gap) / 2 : w - margin * 2;
+      const btnW = (w - margin * 2 - gap) / 2;
       this.moveButtons.forEach((b, i) => {
         b.layout(btnW, btnH);
-        const col = sideBySide ? i : 0;
-        const row = sideBySide ? 0 : i;
+        const col = i % 2;
+        const row = Math.floor(i / 2);
         b.setPosition(margin + btnW / 2 + col * (btnW + gap), btnsTop + btnH / 2 + row * (btnH + gap));
       });
       msg = { x: margin, y: btnsTop - gap - msgH, w: w - margin * 2, h: msgH };
@@ -417,4 +472,9 @@ export class BattleScene extends Phaser.Scene {
       if (this.breathe[side]) this.startBreathing(side);
     }
   }
+}
+
+/** Rellena los huecos {n}, {s}… de un texto. */
+function fill(text: string, vars: Record<string, string>): string {
+  return text.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
 }

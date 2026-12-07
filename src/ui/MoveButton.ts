@@ -5,7 +5,7 @@ import { makePressable } from './pressable';
 import { COLORS, FONT_FAMILY, TEXT_RESOLUTION } from './theme';
 import { TypeChip } from './TypeChip';
 
-/** Botón grande de ataque: nombre, tipo (color) y potencia. */
+/** Botón grande de ataque: nombre, tipo (color), potencia y precisión. */
 export class MoveButton extends Phaser.GameObjects.Container {
   private bg: Phaser.GameObjects.Graphics;
   private nameText: Phaser.GameObjects.Text;
@@ -27,7 +27,7 @@ export class MoveButton extends Phaser.GameObjects.Container {
       .setOrigin(0, 0.5)
       .setResolution(TEXT_RESOLUTION);
     this.infoText = scene.add
-      .text(0, 0, `${move.type} · Potencia ${move.power}`, {
+      .text(0, 0, `${move.power > 0 ? `Pot. ${move.power}` : 'Sin daño'} · Prec. ${move.accuracy} %`, {
         fontFamily: FONT_FAMILY,
         fontStyle: '400',
         color: COLORS.textSoft,
@@ -64,6 +64,12 @@ export class MoveButton extends Phaser.GameObjects.Container {
     const fs = Math.round(Phaser.Math.Clamp(Math.min(h * 0.24, (w - (tx + w / 2) - pad) / 7.5), 12, 24));
     this.nameText.setFontSize(fs).setPosition(tx, -fs * 0.55);
     this.infoText.setFontSize(Math.round(fs * 0.72)).setPosition(tx, fs * 0.65);
+    // Si el nombre o la línea de abajo no caben, se encogen.
+    const avail = w / 2 - pad - tx;
+    for (const t of [this.nameText, this.infoText]) {
+      const size = Number(t.style.fontSize.toString().replace('px', ''));
+      if (t.width > avail && t.width > 0) t.setFontSize(Math.max(9, Math.floor((size * avail) / t.width)));
+    }
     this.redraw();
   }
 

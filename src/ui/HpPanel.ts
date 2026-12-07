@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BATTLE_UI } from '../data/battleConfig';
+import type { StatusId } from '../data/moves';
 import type { TypeId } from '../data/types';
 import { COLORS, FONT_FAMILY, TEXT_RESOLUTION } from './theme';
 import { TypeChip } from './TypeChip';
@@ -16,6 +17,10 @@ export class HpPanel extends Phaser.GameObjects.Container {
   private shownHp: number; // vida que se está mostrando (baja poco a poco)
   private barGeom = { x: 0, y: 0, w: 1, h: 1 };
   private drain?: Phaser.Tweens.Tween;
+  private badgeBg: Phaser.GameObjects.Graphics;
+  private badgeText: Phaser.GameObjects.Text;
+  private status: StatusId | null = null;
+  private badgeGeom = { x: 0, y: 0, fs: 12 };
 
   constructor(scene: Phaser.Scene, name: string, type: TypeId, level: number, hp: number, maxHp: number) {
     super(scene, 0, 0);
@@ -29,7 +34,9 @@ export class HpPanel extends Phaser.GameObjects.Container {
     this.levelText = text({ fontStyle: '600', color: COLORS.textSoft }).setText(`Nv. ${level}`).setOrigin(1, 0.5);
     this.hpText = text({ fontStyle: '600' }).setOrigin(1, 0.5);
     this.chip = new TypeChip(scene, type);
-    this.add([this.bg, this.bar, this.nameText, this.levelText, this.chip, this.hpText]);
+    this.badgeBg = scene.add.graphics();
+    this.badgeText = text({ fontStyle: '700' }).setOrigin(0.5, 0.5);
+    this.add([this.bg, this.bar, this.nameText, this.levelText, this.chip, this.hpText, this.badgeBg, this.badgeText]);
     scene.add.existing(this);
   }
 
@@ -56,7 +63,31 @@ export class HpPanel extends Phaser.GameObjects.Container {
     this.barGeom = { x: left, y: row2 - barH / 2, w: right - left, h: barH };
     const row3 = h / 2 - pad - fs * 0.45;
     this.hpText.setFontSize(Math.round(fs * 0.85)).setPosition(right, row3);
+    this.badgeGeom = { x: left, y: row3, fs: Math.round(fs * 0.7) };
     this.redrawBar();
+    this.redrawBadge();
+  }
+
+  /** Marca de estado (quemado, envenenado…) junto a la vida. null = sin estado. */
+  setStatus(status: StatusId | null): void {
+    this.status = status;
+    this.redrawBadge();
+  }
+
+  private redrawBadge(): void {
+    this.badgeBg.clear();
+    if (!this.status) {
+      this.badgeText.setVisible(false);
+      return;
+    }
+    const b = BATTLE_UI.statusBadges[this.status];
+    const { x, y, fs } = this.badgeGeom;
+    this.badgeText.setVisible(true).setText(b.label).setColor(b.textColor).setFontSize(fs);
+    const w = this.badgeText.width + fs * 1.1;
+    const h = fs * 1.6;
+    this.badgeBg.fillStyle(b.color, 1);
+    this.badgeBg.fillRoundedRect(x, y - h / 2, w, h, h / 2);
+    this.badgeText.setPosition(x + w / 2, y);
   }
 
   /** Baja (o sube) la barra hasta `hp` de forma animada. Termina cuando la barra llega. */
