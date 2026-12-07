@@ -7,16 +7,17 @@ export interface CreatureData {
   type: TypeId; // tipo principal
   role: 'Equilibrado' | 'Atacante' | 'Defensivo';
   stats: { hp: number; attack: number; defense: number; speed: number };
+  moves: string[]; // ids de moves.ts: 3 de su tipo + 1 de otro
 }
 
 export const CREATURES: CreatureData[] = [
-  { id: 'creddie', name: 'Creddie', type: 'Fera', role: 'Equilibrado', stats: { hp: 57, attack: 56, defense: 56, speed: 56 } },
-  { id: 'falkryo', name: 'Falkryo', type: 'Ventus', role: 'Atacante', stats: { hp: 50, attack: 70, defense: 40, speed: 65 } },
-  { id: 'glidelon', name: 'Glidelon', type: 'Natura', role: 'Equilibrado', stats: { hp: 57, attack: 56, defense: 56, speed: 56 } },
-  { id: 'bouldrino', name: 'Bouldrino', type: 'Terra', role: 'Defensivo', stats: { hp: 65, attack: 45, defense: 75, speed: 40 } },
-  { id: 'axozap', name: 'Axozap', type: 'Aqua', role: 'Equilibrado', stats: { hp: 57, attack: 56, defense: 56, speed: 56 } },
-  { id: 'cuprynx', name: 'Cuprynx', type: 'Fulgur', role: 'Atacante', stats: { hp: 50, attack: 70, defense: 40, speed: 65 } },
-  { id: 'umbrake', name: 'Umbrake', type: 'Umbra', role: 'Atacante', stats: { hp: 50, attack: 70, defense: 40, speed: 65 } },
+  { id: 'creddie', name: 'Creddie', type: 'Fera', role: 'Equilibrado', stats: { hp: 57, attack: 56, defense: 56, speed: 56 }, moves: ['topetazo', 'carga-salvaje', 'bufido', 'rodillazo'] },
+  { id: 'falkryo', name: 'Falkryo', type: 'Ventus', role: 'Atacante', stats: { hp: 50, attack: 70, defense: 40, speed: 65 }, moves: ['golpe-viento', 'filo-viento', 'picado', 'brasa'] },
+  { id: 'glidelon', name: 'Glidelon', type: 'Natura', role: 'Equilibrado', stats: { hp: 57, attack: 56, defense: 56, speed: 56 }, moves: ['raiz-sedienta', 'hoja-afilada', 'polen-dormilon', 'barro-pegajoso'] },
+  { id: 'bouldrino', name: 'Bouldrino', type: 'Terra', role: 'Defensivo', stats: { hp: 65, attack: 45, defense: 75, speed: 40 }, moves: ['sacudida', 'barro-pegajoso', 'coraza-roca', 'pincho-espino'] },
+  { id: 'axozap', name: 'Axozap', type: 'Aqua', role: 'Equilibrado', stats: { hp: 57, attack: 56, defense: 56, speed: 56 }, moves: ['oleaje', 'torrente', 'manantial', 'aliento-helado'] },
+  { id: 'cuprynx', name: 'Cuprynx', type: 'Fulgur', role: 'Atacante', stats: { hp: 50, attack: 70, defense: 40, speed: 65 }, moves: ['relampago', 'calambre', 'fulminar', 'filo-viento'] },
+  { id: 'umbrake', name: 'Umbrake', type: 'Umbra', role: 'Atacante', stats: { hp: 50, attack: 70, defense: 40, speed: 65 }, moves: ['mordisco-vampiro', 'nana-oscura', 'abismo', 'rayo-luz'] },
 ];
 
 export function getCreature(id: string): CreatureData {
