@@ -99,7 +99,7 @@ Publica, mándame la lista de comprobación visual de las 16 zonas y **para**.
 2. Zonas obligatorias: su puerta se abre al cumplir su condición (vencer a todos o abrir el cofre).
 3. Cofres: el de captura abre el pick de cartas (si no existe, una pantalla provisional que enseñe las cartas y deje elegir una). El de objetos da su objeto. Un cofre abierto queda abierto.
 4. Hoguera: un solo uso por intento; cura, revive y asegura las cartas conseguidas hasta ese momento (pasan al álbum como conseguidas).
-5. Minijefe: aviso con la recompensa al acercarse; combate solo si el jugador interactúa con él.
+5. Minijefe: aviso con la recompensa al acercarse; combate solo si el jugador interactúa con él. El cofre raro del Alfa no aparece (ni se puede abrir) hasta vencerlo (ya está en los datos: `aparece: tras_vencer_alfa`). *Añadido por Felipe tras la parte A.*
 6. **Derrota** (todo el equipo a 0): vuelves al Inicio, el mapa se reinicia entero (enemigos, cofres y hogueras) y pierdes las cartas que no aseguraste en una hoguera. Incluye perder contra el minijefe.
 7. **Al empezar el mapa**, eliges tu equipo (máximo 5) entre el inicial y las criaturas ya aseguradas en el álbum. En el mapa 1 todas empiezan a nivel 5.
 8. Victoria contra Creddie: pantalla de mapa completado y la carta de Creddie conseguida.

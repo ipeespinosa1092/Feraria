@@ -1,0 +1,54 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.11.0",
+ "name": "extras",
+ "image": "extras.png",
+ "imagewidth": 256,
+ "imageheight": 224,
+ "tilewidth": 32,
+ "tileheight": 32,
+ "columns": 8,
+ "tilecount": 56,
+ "margin": 0,
+ "spacing": 0,
+ "tiles": [
+  {
+   "id": 0,
+   "animation": [
+    {
+     "tileid": 0,
+     "duration": 220
+    },
+    {
+     "tileid": 1,
+     "duration": 220
+    },
+    {
+     "tileid": 2,
+     "duration": 220
+    },
+    {
+     "tileid": 3,
+     "duration": 220
+    },
+    {
+     "tileid": 4,
+     "duration": 220
+    },
+    {
+     "tileid": 5,
+     "duration": 220
+    },
+    {
+     "tileid": 6,
+     "duration": 220
+    },
+    {
+     "tileid": 7,
+     "duration": 220
+    }
+   ]
+  }
+ ]
+}
