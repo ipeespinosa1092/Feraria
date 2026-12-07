@@ -712,7 +712,7 @@ const ZONES = {
     z.grass({ tufts: 0.2 });
     z.path([0, 4, 15, 2], [6, 0, 3, 4]);
     z.fenceRect(3, 2, 11, 7, [[3, 4], [3, 5], [11, 4], [11, 5], [6, 2], [7, 2], [8, 2]]);
-    z.terrain('agua', z.rect(9, 6, 2, 1));
+    z.terrain('charco', z.rect(9, 6, 2, 1));
     z.piece('gavilla2', 0, 1, { solid: 'bottom' });
     z.piece('gavilla', 13, 1, { solid: 'bottom' });
     z.forestBottom(-1, 15, 8);
