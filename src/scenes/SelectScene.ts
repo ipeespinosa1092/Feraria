@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
+import { BATTLEBACKS, DEFAULT_BATTLEBACK, getBattleback } from '../data/battlebacks';
 import { CREATURES, getCreature, type CreatureData } from '../data/creatures';
+import { preloadBattlebackThumbs, THUMBS_KEY, thumbFrame } from '../ui/battlebackImages';
 import { Button } from '../ui/Button';
 import { spriteDisplaySize, spriteKey } from '../ui/creatureSprites';
 import { makePressable } from '../ui/pressable';
@@ -11,6 +13,7 @@ type Slot = 'player' | 'enemy';
 export interface SelectData {
   playerId?: string;
   enemyId?: string;
+  backId?: string;
 }
 
 const randomCreature = (): CreatureData => Phaser.Utils.Array.GetRandom(CREATURES);
@@ -179,6 +182,103 @@ class SlotBox extends Phaser.GameObjects.Container {
   }
 }
 
+/** Flecha pequeña (‹ o ›) que se puede pulsar. */
+class ArrowButton extends Phaser.GameObjects.Container {
+  private bg: Phaser.GameObjects.Graphics;
+  private label: Phaser.GameObjects.Text;
+  private hitZone: Phaser.Geom.Rectangle;
+  private hovered = false;
+
+  constructor(scene: Phaser.Scene, symbol: string, onPress: () => void) {
+    super(scene, 0, 0);
+    this.bg = scene.add.graphics();
+    this.label = scene.add
+      .text(0, 0, symbol, { fontFamily: FONT_FAMILY, fontStyle: '700', color: COLORS.text })
+      .setOrigin(0.5, 0.55)
+      .setResolution(TEXT_RESOLUTION);
+    this.add([this.bg, this.label]);
+    scene.add.existing(this);
+    this.hitZone = makePressable(this, onPress, (h) => {
+      this.hovered = h;
+      this.layout(this.width, this.height);
+    });
+  }
+
+  layout(w: number, h: number): void {
+    this.setSize(w, h);
+    this.hitZone.setSize(w, h);
+    this.bg.clear();
+    this.bg.fillStyle(this.hovered ? COLORS.secondaryFillHover : COLORS.secondaryFill, 1);
+    this.bg.fillRoundedRect(-w / 2, -h / 2, w, h, Math.min(w, h) / 2);
+    this.label.setFontSize(Math.round(Math.min(w * 0.8, h * 0.5)));
+  }
+}
+
+/** Selector del fondo de combate: miniatura, nombre y flechas para cambiarlo. */
+class BackPicker extends Phaser.GameObjects.Container {
+  private frameG: Phaser.GameObjects.Graphics;
+  private thumb: Phaser.GameObjects.Image;
+  private title: Phaser.GameObjects.Text;
+  private nameText: Phaser.GameObjects.Text;
+  private prevBtn: ArrowButton;
+  private nextBtn: ArrowButton;
+  private thumbHit: Phaser.GameObjects.Zone;
+
+  constructor(scene: Phaser.Scene, onStep: (delta: number) => void) {
+    super(scene, 0, 0);
+    this.frameG = scene.add.graphics();
+    this.thumb = scene.add.image(0, 0, THUMBS_KEY, 0);
+    this.title = scene.add
+      .text(0, 0, 'Fondo', { fontFamily: FONT_FAMILY, fontStyle: '600', color: COLORS.textSoft })
+      .setOrigin(0.5, 0)
+      .setResolution(TEXT_RESOLUTION);
+    this.nameText = scene.add
+      .text(0, 0, '', { fontFamily: FONT_FAMILY, fontStyle: '600', color: COLORS.text })
+      .setOrigin(0.5, 0)
+      .setResolution(TEXT_RESOLUTION);
+    this.prevBtn = new ArrowButton(scene, '‹', () => onStep(-1));
+    this.nextBtn = new ArrowButton(scene, '›', () => onStep(1));
+    // Tocar la miniatura también pasa al siguiente.
+    this.thumbHit = scene.add.zone(0, 0, 10, 10).setInteractive({ useHandCursor: true });
+    this.thumbHit.on('pointerup', () => onStep(1));
+    this.add([this.frameG, this.thumb, this.thumbHit, this.title, this.nameText, this.prevBtn, this.nextBtn]);
+    scene.add.existing(this);
+  }
+
+  setBack(id: string): void {
+    const b = getBattleback(id);
+    this.thumb.setFrame(thumbFrame(b));
+    this.nameText.setText(b.name);
+    this.layout(this.width, this.height);
+  }
+
+  layout(w: number, h: number): void {
+    this.setSize(w, h);
+    const fs = Math.round(Phaser.Math.Clamp(h * 0.1, 11, 16));
+    const arrowW = Math.round(Phaser.Math.Clamp(w * 0.16, 22, 34));
+    const maxTw = w - arrowW * 2 - 8;
+    const maxTh = h - fs * 3.2;
+    const tw = Math.max(40, Math.min(maxTw, (maxTh * 4) / 3));
+    const th = (tw * 3) / 4;
+    const top = -h / 2;
+    this.title.setFontSize(fs).setPosition(0, top);
+    const ty = top + fs * 1.45 + th / 2;
+    this.thumb.setDisplaySize(tw, th).setPosition(0, ty);
+    this.thumbHit.setSize(tw, th).setPosition(0, ty);
+    if (this.thumbHit.input) this.thumbHit.input.hitArea.setSize(tw, th);
+    this.frameG.clear();
+    this.frameG.lineStyle(2, COLORS.panelBorder, 1);
+    this.frameG.strokeRoundedRect(-tw / 2 - 1, ty - th / 2 - 1, tw + 2, th + 2, 6);
+    this.nameText.setFontSize(fs).setPosition(0, ty + th / 2 + fs * 0.35);
+    if (this.nameText.width > w) this.nameText.setFontSize(Math.max(9, Math.floor((fs * w) / this.nameText.width)));
+    const ah = Math.min(th, arrowW * 1.6);
+    this.prevBtn.layout(arrowW, ah);
+    this.nextBtn.layout(arrowW, ah);
+    this.prevBtn.setPosition(-tw / 2 - 4 - arrowW / 2, ty);
+    this.nextBtn.setPosition(tw / 2 + 4 + arrowW / 2, ty);
+  }
+}
+
 /** Pantalla de pruebas: eliges tu criatura y la rival, y empiezas el combate. */
 export class SelectScene extends Phaser.Scene {
   private playerId = 'creddie';
@@ -187,7 +287,8 @@ export class SelectScene extends Phaser.Scene {
   private focusIndex = 0;
   private cards: CreatureCard[] = [];
   private slots!: Record<Slot, SlotBox>;
-  private vsText!: Phaser.GameObjects.Text;
+  private backId = DEFAULT_BATTLEBACK;
+  private backPicker!: BackPicker;
   private hint!: Phaser.GameObjects.Text;
   private randomButton!: Button;
   private fightButton!: Button;
@@ -200,10 +301,15 @@ export class SelectScene extends Phaser.Scene {
   init(data: SelectData): void {
     this.playerId = data.playerId ?? 'creddie';
     this.enemyId = data.enemyId ?? randomCreature().id;
+    this.backId = getBattleback(data.backId ?? DEFAULT_BATTLEBACK).id;
     this.activeSlot = 'player';
     this.focusIndex = Math.max(0, CREATURES.findIndex((c) => c.id === this.playerId));
     this.cards = [];
     this.keyboardTouched = false;
+  }
+
+  preload(): void {
+    preloadBattlebackThumbs(this);
   }
 
   create(): void {
@@ -213,10 +319,7 @@ export class SelectScene extends Phaser.Scene {
       player: new SlotBox(this, 'player', () => this.setActiveSlot('player')),
       enemy: new SlotBox(this, 'enemy', () => this.setActiveSlot('enemy')),
     };
-    this.vsText = this.add
-      .text(0, 0, 'vs', { fontFamily: FONT_FAMILY, fontStyle: '700', color: COLORS.textSoft })
-      .setOrigin(0.5)
-      .setResolution(TEXT_RESOLUTION);
+    this.backPicker = new BackPicker(this, (d) => this.stepBack(d));
     this.hint = this.add
       .text(0, 0, '', { fontFamily: FONT_FAMILY, fontStyle: '400', color: COLORS.textSoft })
       .setOrigin(0.5)
@@ -243,6 +346,7 @@ export class SelectScene extends Phaser.Scene {
       this.setActiveSlot(this.activeSlot === 'player' ? 'enemy' : 'player');
     });
     kb?.on('keydown-R', () => this.randomButton.press());
+    kb?.on('keydown-F', () => this.stepBack(1)); // F = siguiente fondo
     kb?.on('keydown-SPACE', () => this.fightButton.press());
     kb?.on('keydown-ESC', () => this.backButton.press());
 
@@ -273,8 +377,15 @@ export class SelectScene extends Phaser.Scene {
     this.refresh();
   }
 
+  private stepBack(delta: number): void {
+    const i = BATTLEBACKS.findIndex((b) => b.id === this.backId);
+    this.backId = BATTLEBACKS[(i + delta + BATTLEBACKS.length) % BATTLEBACKS.length].id;
+    this.refresh();
+  }
+
   private randomRival(): void {
     this.enemyId = randomCreature().id;
+    this.backId = Phaser.Utils.Array.GetRandom(BATTLEBACKS).id; // "Aleatoria" también sortea el fondo
     this.activeSlot = 'enemy';
     this.focusIndex = CREATURES.findIndex((c) => c.id === this.enemyId);
     this.refresh();
@@ -287,7 +398,7 @@ export class SelectScene extends Phaser.Scene {
   }
 
   private startBattle(): void {
-    this.scene.start('Battle', { playerId: this.playerId, enemyId: this.enemyId });
+    this.scene.start('Battle', { playerId: this.playerId, enemyId: this.enemyId, backId: this.backId });
   }
 
   /** Actualiza marcas y textos según lo elegido. */
@@ -296,6 +407,7 @@ export class SelectScene extends Phaser.Scene {
     this.slots.enemy.setCreature(getCreature(this.enemyId));
     this.slots.player.setSelected(this.activeSlot === 'player');
     this.slots.enemy.setSelected(this.activeSlot === 'enemy');
+    this.backPicker.setBack(this.backId);
     this.hint.setText(this.activeSlot === 'player' ? 'Elige tu criatura' : 'Elige la rival');
     this.cards.forEach((card, i) => {
       const isP = card.creature.id === this.playerId;
@@ -324,15 +436,17 @@ export class SelectScene extends Phaser.Scene {
     this.randomButton.resize(btnW, btnH).setPosition(rowLeft + backW + gap + btnW / 2, btnY);
     this.fightButton.resize(btnW, btnH).setPosition(rowLeft + backW + gap * 2 + btnW * 1.5, btnY);
 
-    // Huecos "Tú" vs "Rival" arriba.
+    // Arriba: hueco "Tú", selector de fondo en medio y hueco "Rival".
     const slotH = Math.round(Phaser.Math.Clamp(height * (landscape ? 0.3 : 0.22), 110, 240));
-    const slotW = Math.min(Math.round((width - margin * 2 - 60) / 2), 300);
+    const pickW = Math.round(Phaser.Math.Clamp(width * 0.26, 130, 230));
+    const slotW = Math.min(Math.round((width - margin * 2 - pickW - gap * 2) / 2), 300);
     const slotY = margin + slotH / 2;
     this.slots.player.layout(slotW, slotH);
     this.slots.enemy.layout(slotW, slotH);
-    this.slots.player.setPosition(width / 2 - slotW / 2 - 30, slotY);
-    this.slots.enemy.setPosition(width / 2 + slotW / 2 + 30, slotY);
-    this.vsText.setFontSize(Math.round(Phaser.Math.Clamp(slotH * 0.16, 16, 30))).setPosition(width / 2, slotY);
+    this.slots.player.setPosition(width / 2 - pickW / 2 - gap - slotW / 2, slotY);
+    this.slots.enemy.setPosition(width / 2 + pickW / 2 + gap + slotW / 2, slotY);
+    this.backPicker.layout(pickW, slotH);
+    this.backPicker.setPosition(width / 2, slotY);
 
     const hintFs = Math.round(Phaser.Math.Clamp(height * 0.022, 12, 18));
     this.hint.setFontSize(hintFs).setPosition(width / 2, margin + slotH + gap + hintFs * 0.7);

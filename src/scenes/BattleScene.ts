@@ -1,9 +1,11 @@
 import Phaser from 'phaser';
 import { Battle, type BattleEvent, type Side } from '../battle/Battle';
 import { BATTLE_TEXT, BATTLE_UI } from '../data/battleConfig';
+import { getBattleback, PLATFORM, type BattlebackData } from '../data/battlebacks';
 import { getCreature } from '../data/creatures';
 import { EFFECT_ANIMS, MOVE_ANIMS } from '../data/moveAnims';
 import { BattleAnims, preloadBattleAnims } from '../ui/BattleAnims';
+import { addBattleback, preloadBattleback } from '../ui/battlebackImages';
 import { spriteDisplaySize, spriteKey } from '../ui/creatureSprites';
 import { HpPanel } from '../ui/HpPanel';
 import { MoveButton } from '../ui/MoveButton';
@@ -12,6 +14,7 @@ import { COLORS, FONT_FAMILY, SPRITE_SIZE, TEXT_RESOLUTION } from '../ui/theme';
 export interface BattleData {
   playerId: string;
   enemyId: string;
+  backId?: string; // fondo de combate (si no se dice, el primero de la lista)
 }
 
 const SIDES: Side[] = ['player', 'enemy'];
@@ -23,6 +26,8 @@ export class BattleScene extends Phaser.Scene {
   private battle!: Battle;
   private ids!: BattleData;
   private bg!: Phaser.GameObjects.Graphics;
+  private back!: BattlebackData;
+  private backImg: Phaser.GameObjects.Sprite | null = null;
   private shadows!: Record<Side, Phaser.GameObjects.Ellipse>;
   private sprites!: Record<Side, Phaser.GameObjects.Image>;
   private panels!: Record<Side, HpPanel>;
@@ -46,6 +51,7 @@ export class BattleScene extends Phaser.Scene {
 
   init(data: BattleData): void {
     this.ids = data;
+    this.back = getBattleback(data.backId);
     this.battle = new Battle(getCreature(data.playerId), getCreature(data.enemyId));
     this.moveButtons = [];
     this.breathe = {};
@@ -56,10 +62,12 @@ export class BattleScene extends Phaser.Scene {
 
   preload(): void {
     preloadBattleAnims(this);
+    preloadBattleback(this, this.back);
   }
 
   create(): void {
     this.bg = this.add.graphics();
+    this.backImg = addBattleback(this, this.back);
 
     this.shadows = {
       player: this.add.ellipse(0, 0, 10, 10, COLORS.shadow, 0.1),
@@ -175,6 +183,7 @@ export class BattleScene extends Phaser.Scene {
         winnerId: this.battle.fighter(winner).data.id,
         playerId: this.ids.playerId,
         enemyId: this.ids.enemyId,
+        backId: this.back.id,
       });
     } else {
       this.askForMove();
@@ -409,6 +418,26 @@ export class BattleScene extends Phaser.Scene {
 
   // ---------- Colocación según el tamaño de pantalla ----------
 
+  /**
+   * El fondo cubre toda la pantalla sin deformarse. Se mueve para que sus dos "plataformas"
+   * queden lo más cerca posible de donde están las criaturas, sin dejar huecos en los bordes.
+   */
+  private placeBack(w: number, h: number): void {
+    const img = this.backImg;
+    if (!img) return;
+    const fw = img.frame.realWidth;
+    const fh = img.frame.realHeight;
+    // Algo más grande que lo justo, para tener margen al moverlo hacia las criaturas.
+    const scale = Math.max(w / fw, h / fh) * 1.08;
+    const dw = fw * scale;
+    const dh = fh * scale;
+    img.setScale(scale);
+    const want = (side: Side, axis: 'x' | 'y') => this.home[side][axis] - PLATFORM[side][axis] * (axis === 'x' ? dw : dh);
+    const x = (want('enemy', 'x') + want('player', 'x')) / 2;
+    const y = (want('enemy', 'y') + want('player', 'y')) / 2;
+    img.setPosition(Phaser.Math.Clamp(x, w - dw, 0), Phaser.Math.Clamp(y, h - dh, 0));
+  }
+
   private layout(): void {
     const { width: w, height: h } = this.scale;
     const short = Math.min(w, h);
@@ -416,7 +445,7 @@ export class BattleScene extends Phaser.Scene {
     const gap = Math.round(margin * 0.7);
     const landscape = w > h * 1.15;
 
-    // Fondo: degradado suave y neutro.
+    // Fondo de reserva (si la imagen no cargara): degradado suave y neutro.
     this.bg.clear();
     this.bg.fillGradientStyle(COLORS.battleTop, COLORS.battleTop, COLORS.battleBottom, COLORS.battleBottom, 1);
     this.bg.fillRect(0, 0, w, h);
@@ -493,6 +522,8 @@ export class BattleScene extends Phaser.Scene {
     };
     // Que la tuya no quede por encima de la rival en pantallas muy bajas.
     this.home.player.y = Math.max(this.home.player.y, this.home.enemy.y + this.spritePx * 0.25);
+
+    this.placeBack(w, h);
 
     for (const side of SIDES) {
       const s = this.sprites[side];

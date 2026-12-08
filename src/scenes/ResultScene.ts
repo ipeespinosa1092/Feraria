@@ -9,6 +9,7 @@ export interface ResultData {
   winnerId: string;
   playerId: string;
   enemyId: string;
+  backId?: string;
 }
 
 /** Resultado del combate: quién ha ganado y botón para volver a elegir. */
@@ -48,7 +49,7 @@ export class ResultScene extends Phaser.Scene {
       .setResolution(TEXT_RESOLUTION);
 
     this.backButton = new Button(this, 'Volver a elegir', () =>
-      this.scene.start('Select', { playerId: this.data_.playerId, enemyId: this.data_.enemyId }),
+      this.scene.start('Select', { playerId: this.data_.playerId, enemyId: this.data_.enemyId, backId: this.data_.backId }),
     );
 
     this.input.keyboard?.on('keydown-ENTER', () => this.backButton.press());
