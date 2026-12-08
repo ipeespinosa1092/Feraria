@@ -22,6 +22,10 @@ export const CREATURES: CreatureData[] = [
   { id: 'magmanis', name: 'Magmanis', type: 'Ignis', role: 'Defensivo', stats: { hp: 65, attack: 45, defense: 75, speed: 40 } },
 ];
 
+/** Suma de las 4 estadísticas base. Regla: todas las criaturas suman lo mismo (225), repartido según su papel. */
+export const STAT_TOTAL = 225;
+export const statTotal = (c: CreatureData): number => c.stats.hp + c.stats.attack + c.stats.defense + c.stats.speed;
+
 export function getCreature(id: string): CreatureData {
   const c = CREATURES.find((x) => x.id === id);
   if (!c) throw new Error(`Criatura desconocida: ${id}`);

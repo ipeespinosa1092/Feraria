@@ -3,7 +3,7 @@
 // Si hay algo mal, para con un error que dice qué arreglar (y no se publica).
 import '../src/data/edits'; // aplica datos/cambios.json (y revisa las habilidades)
 import { BATTLE } from '../src/data/battleConfig';
-import { CREATURES } from '../src/data/creatures';
+import { CREATURES, STAT_TOTAL, statTotal } from '../src/data/creatures';
 import { DISC_TYPES, DISCS, knownMovesAt, LEARN_RULES, LEARNSETS } from '../src/data/learnsets'; // al cargarla se revisan sus tablas
 import { MOVE_ANIMS } from '../src/data/moveAnims';
 import { ALL_MOVES, MOVES } from '../src/data/moves'; // al cargarla ya se revisa cada fila
@@ -26,4 +26,7 @@ if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
+const off = CREATURES.filter((c) => statTotal(c) !== STAT_TOTAL);
+if (off.length) console.warn(`AVISO: estas criaturas no suman ${STAT_TOTAL} en stats: ${off.map((c) => `${c.name} ${statTotal(c)}`).join(', ')}`);
+else console.log(`Stats: todas suman ${STAT_TOTAL}.`);
 console.log('Tabla de ataques correcta.');

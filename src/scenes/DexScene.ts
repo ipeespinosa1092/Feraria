@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { ABILITIES, ABILITY_RANKS, CREATURE_ABILITIES } from '../data/abilities';
-import { CREATURES, type CreatureData } from '../data/creatures';
+import { CREATURES, STAT_TOTAL, statTotal, type CreatureData } from '../data/creatures';
 import { editedList, isEdited } from '../data/edits';
 import { canUseDisc, DISC_TYPES, DISCS, LEARN_RULES, LEARNSETS } from '../data/learnsets';
 import { getMove } from '../data/moves';
@@ -81,6 +81,7 @@ class InfoCard extends Phaser.GameObjects.Container {
   private roleText: Phaser.GameObjects.Text;
   private statLabels: Phaser.GameObjects.Text[];
   private statValues: Phaser.GameObjects.Text[];
+  private totalText: Phaser.GameObjects.Text;
   private discLabel: Phaser.GameObjects.Text;
   private discChips: TypeChip[];
   private editHint: Phaser.GameObjects.Text;
@@ -95,13 +96,17 @@ class InfoCard extends Phaser.GameObjects.Container {
     this.roleText = text(scene, '400', COLORS.textSoft).setText(`${c.type} · ${c.role}`).setOrigin(0, 0.5);
     this.statLabels = STAT_ROWS.map((s) => text(scene, '600', COLORS.text).setText(s.label).setOrigin(0, 0.5));
     this.statValues = STAT_ROWS.map((s) => text(scene, '700', COLORS.text).setText(String(c.stats[s.key])).setOrigin(1, 0.5));
+    const total = statTotal(c);
+    this.totalText = text(scene, '700', total === STAT_TOTAL ? COLORS.text : '#c8402a')
+      .setText(total === STAT_TOTAL ? `Total ${total}` : `Total ${total} (las demás: ${STAT_TOTAL})`)
+      .setOrigin(1, 0.5);
     this.discLabel = text(scene, '600', COLORS.textSoft).setText('Discos de:').setOrigin(0, 0.5);
     this.discChips = [...DISC_TYPES[c.id], LEARN_RULES.discTypeForAll]
       .filter((t, i, a) => a.indexOf(t) === i)
       .map((t) => new TypeChip(scene, t));
     const changed = ['stats', 'learnset', 'abilities', 'discTypes'].some((k) => isEdited(k as never, c.id));
     this.editHint = text(scene, '600', COLORS.textSoft).setText(changed ? '✎ Editar · cambiado en este aparato' : '✎ Editar').setOrigin(1, 0.5);
-    this.add([this.bg, this.bars, this.img, this.chip, this.nameText, this.roleText, ...this.statLabels, ...this.statValues, this.discLabel, ...this.discChips, this.editHint]);
+    this.add([this.bg, this.bars, this.img, this.chip, this.nameText, this.roleText, ...this.statLabels, ...this.statValues, this.totalText, this.discLabel, ...this.discChips, this.editHint]);
     scene.add.existing(this);
   }
 
@@ -110,7 +115,7 @@ class InfoCard extends Phaser.GameObjects.Container {
     const pad = Math.round(fs * 0.9);
     const lineH = Math.round(fs * 1.55);
     const chipD = Math.round(fs * 1.6);
-    const contentH = chipD + fs * 1.4 + lineH * 4 + fs * 0.6 + chipD;
+    const contentH = chipD + fs * 1.4 + lineH * 4 + fs * 1.2 + chipD;
     const imgS = Math.round(Math.min(contentH, w * 0.34, 260));
     const h = Math.round(Math.max(imgS, contentH) + pad * 2);
     this.setSize(w, h);
@@ -143,7 +148,8 @@ class InfoCard extends Phaser.GameObjects.Container {
       this.bars.fillStyle(COLORS.buttonFill, 1).fillRoundedRect(barX, y - 4, Math.max(8, barW * Math.min(1, v / STAT_BAR_MAX)), 8, 4);
       y += lineH;
     });
-    y += fs * 0.3;
+    this.totalText.setFontSize(Math.round(fs * 0.85)).setPosition(tx + colW, y - lineH * 0.25);
+    y += fs * 0.9;
     this.discLabel.setFontSize(Math.round(fs * 0.85)).setPosition(tx, y);
     let x = tx + this.discLabel.width + 8;
     for (const ch of this.discChips) {

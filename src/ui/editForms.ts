@@ -1,7 +1,7 @@
 // Qué filas tiene cada pantalla de editar de la Enciclopedia.
 import Phaser from 'phaser';
 import { ABILITIES, ABILITY_RANKS, ALL_ABILITIES, CREATURE_ABILITIES, abilityHolders } from '../data/abilities';
-import { getCreature } from '../data/creatures';
+import { getCreature, STAT_TOTAL, statTotal } from '../data/creatures';
 import { commit, editedList, exportText, isEdited, KIND_NAMES, revert, revertAll, type EditKind } from '../data/edits';
 import { DISC_TYPES, LEARN_RULES, LEARNSETS } from '../data/learnsets';
 import { ALL_MOVES, MOVES, type MoveData, type StatChange, type StatusId } from '../data/moves';
@@ -75,6 +75,14 @@ export function creatureForm(id: string, back: BackTo): FormData {
       });
       rows.push('Estadísticas');
       rows.push(statRow('Vida', 'hp'), statRow('Ataque', 'attack'), statRow('Defensa', 'defense'), statRow('Velocidad', 'speed'));
+      const total = statTotal(c);
+      rows.push({
+        kind: 'info',
+        label:
+          total === STAT_TOTAL
+            ? `Total ${total}: igual que las demás. Si subes una stat, baja otra lo mismo.`
+            : `Total ${total}, y todas deben sumar ${STAT_TOTAL}: ${total > STAT_TOTAL ? 'quita' : 'añade'} ${Math.abs(total - STAT_TOTAL)} en alguna stat.`,
+      });
 
       rows.push('Habilidades (una nueva en cada rango)');
       const abil = CREATURE_ABILITIES[id];
