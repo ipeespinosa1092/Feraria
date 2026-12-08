@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { TitleScene } from './scenes/TitleScene';
 import { SelectScene } from './scenes/SelectScene';
+import { MovesScene } from './scenes/MovesScene';
 import { BattleScene } from './scenes/BattleScene';
 import { ResultScene } from './scenes/ResultScene';
 import { MapMenuScene } from './scenes/MapMenuScene';
@@ -32,6 +33,6 @@ waitForFonts().then(() => {
       width: window.innerWidth,
       height: window.innerHeight,
     },
-    scene: [TitleScene, MapMenuScene, SelectScene, BattleScene, ResultScene, WorldScene, WorldHudScene, ZoneScene, ZoneHudScene],
+    scene: [TitleScene, MapMenuScene, SelectScene, BattleScene, MovesScene, ResultScene, WorldScene, WorldHudScene, ZoneScene, ZoneHudScene],
   });
 });

@@ -68,6 +68,10 @@ export class Button extends Phaser.GameObjects.Container {
   resize(width: number, height: number): this {
     this.setSize(width, height);
     this.label.setFontSize(Math.round(height * 0.38));
+    // Si el texto no cabe, se encoge.
+    if (this.label.width > width * 0.86) {
+      this.label.setFontSize(Math.max(10, Math.floor((height * 0.38 * width * 0.86) / this.label.width)));
+    }
     // Se actualiza la zona táctil existente (quitarla y ponerla de nuevo
     // hacía que el botón dejara de responder al girar la pantalla).
     this.hitZone.setSize(width, height);
@@ -77,6 +81,13 @@ export class Button extends Phaser.GameObjects.Container {
 
   press(): void {
     this.onPress();
+  }
+
+  /** Cambia el texto del botón. */
+  setLabel(text: string): this {
+    this.label.setText(text);
+    if (this.width > 0) this.resize(this.width, this.height);
+    return this;
   }
 
   private redraw(): void {
