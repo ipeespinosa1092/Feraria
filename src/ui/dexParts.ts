@@ -197,7 +197,10 @@ export class MoveSheet extends Phaser.GameObjects.Container {
   private bodyText: Phaser.GameObjects.Text;
   private hint: Phaser.GameObjects.Text;
   private move: MoveData | null = null;
+  private editButton: Button;
   openedAt = 0;
+  /** Qué hacer al tocar «Editar» (lo pone cada pantalla). */
+  onEdit: ((m: MoveData) => void) | null = null;
 
   constructor(scene: Phaser.Scene) {
     super(scene, 0, 0);
@@ -207,10 +210,11 @@ export class MoveSheet extends Phaser.GameObjects.Container {
     this.title = scene.add.text(0, 0, '', textStyle('700', COLORS.text)).setOrigin(0, 0.5).setResolution(TEXT_RESOLUTION);
     this.bodyText = scene.add.text(0, 0, '', { ...textStyle('400', COLORS.text), lineSpacing: 4 }).setResolution(TEXT_RESOLUTION);
     this.hint = scene.add
-      .text(0, 0, 'Toca para cerrar · Para cambiarlo: carpeta datos/', textStyle('400', COLORS.textSoft))
+      .text(0, 0, 'Toca para cerrar', textStyle('400', COLORS.textSoft))
       .setOrigin(0.5, 1)
       .setResolution(TEXT_RESOLUTION);
-    this.add([this.dim, this.panel, this.chip, this.title, this.bodyText, this.hint]);
+    this.editButton = new Button(scene, 'Editar', () => this.move && this.onEdit?.(this.move));
+    this.add([this.dim, this.panel, this.chip, this.title, this.bodyText, this.hint, this.editButton]);
     this.setDepth(DEPTH_SHEET).setVisible(false);
     scene.add.existing(this);
   }
@@ -278,14 +282,40 @@ export class MoveSheet extends Phaser.GameObjects.Container {
     this.title.setPosition(x0 + pad + chipD + 10, y0 + pad + chipD / 2);
     this.bodyText.setPosition(x0 + pad, y0 + pad + chipD + fs * 0.8);
     this.hint.setPosition(width / 2, y0 + h - fs * 0.6);
+    const ebH = Math.round(fs * 2.4);
+    const ebW = Math.round(ebH * 2.6);
+    this.editButton.resize(ebW, ebH).setPosition(x0 + w - pad - ebW / 2, y0 + pad + chipD / 2);
   }
 }
 
-/** Pestañas de la Enciclopedia: Criaturas | Ataques. */
-export function makeTabs(scene: Phaser.Scene, active: 'Dex' | 'Moves'): { creatures: Button; moves: Button } {
-  const creatures = new Button(scene, 'Criaturas', () => active !== 'Dex' && scene.scene.start('Dex'), active === 'Dex' ? 'primary' : 'secondary');
-  const moves = new Button(scene, 'Ataques', () => active !== 'Moves' && scene.scene.start('Moves'), active === 'Moves' ? 'primary' : 'secondary');
-  creatures.setDepth(DEPTH_TOP);
-  moves.setDepth(DEPTH_TOP);
-  return { creatures, moves };
+export type DexTab = 'Dex' | 'Moves' | 'Abilities';
+export type Tabs = Record<DexTab, Button>;
+
+/** Pestañas de la Enciclopedia: Criaturas | Ataques | Habilidades. */
+export function makeTabs(scene: Phaser.Scene, active: DexTab): Tabs {
+  const make = (key: DexTab, label: string) =>
+    new Button(scene, label, () => active !== key && scene.scene.start(key), active === key ? 'primary' : 'secondary').setDepth(DEPTH_TOP);
+  return { Dex: make('Dex', 'Criaturas'), Moves: make('Moves', 'Ataques'), Abilities: make('Abilities', 'Habilidades') };
+}
+
+/**
+ * Cabecera común: Volver a la izquierda, botón opcional a la derecha y pestañas en el centro.
+ * Devuelve la altura de la cabecera (donde empieza lo de debajo).
+ */
+export function layoutHeader(scene: Phaser.Scene, back: Button, tabs: Tabs, right?: Button): number {
+  const { width, height } = scene.scale;
+  const short = Math.min(width, height);
+  const margin = Math.round(Phaser.Math.Clamp(short * 0.035, 10, 24));
+  const gap = Math.round(margin * 0.5);
+  const btnH = Math.round(Phaser.Math.Clamp(short * 0.1, 36, 50));
+  const sideW = Math.round(btnH * 2.3);
+  const y = margin + btnH / 2;
+  back.resize(sideW, btnH).setPosition(margin + sideW / 2, y);
+  right?.resize(sideW, btnH).setPosition(width - margin - sideW / 2, y);
+  const list = [tabs.Dex, tabs.Moves, tabs.Abilities];
+  const avail = width - margin * 4 - sideW * 2;
+  const tabW = Math.min(Math.round(btnH * 3.1), (avail - gap * 2) / 3);
+  const total = tabW * 3 + gap * 2;
+  list.forEach((b, i) => b.resize(tabW, btnH).setPosition(width / 2 - total / 2 + tabW / 2 + i * (tabW + gap), y));
+  return margin + btnH;
 }

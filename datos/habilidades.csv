@@ -1,0 +1,31 @@
+﻿Clave (no cambiar);Nombre;Descripción
+piel-dura;Piel dura;Recibe un 10 % menos de daño.
+garra-afilada;Garra afilada;Sus golpes críticos salen el doble de a menudo.
+primer-paso;Primer paso;En el primer turno del combate actúa siempre primera.
+afinidad;Afinidad;Sus ataques de su propio tipo hacen un 10 % más de daño.
+coraje;Coraje;Con menos de un tercio de vida, sus ataques hacen un 30 % más de daño.
+regeneracion;Regeneración;Al final de cada turno recupera 1/16 de su vida.
+tenacidad;Tenacidad;Con la vida llena, aguanta con 1 de vida un golpe que la derrotaría.
+intimidar;Intimidar;Al empezar el combate baja un escalón el Ataque de la rival.
+mente-clara;Mente clara;No se puede quedar dormida.
+cuerpo-sano;Cuerpo sano;La rival no le puede bajar las estadísticas.
+instinto;Instinto;Sus ataques Fera hacen un 20 % más de daño.
+viento-de-cola;Viento de cola;Su Velocidad cuenta un 20 % más.
+sangre-caliente;Sangre caliente;No se puede quemar.
+piel-electrica;Piel eléctrica;Si la golpean, puede paralizar a quien ataca (20 %).
+fotosintesis;Fotosíntesis;Al final de cada turno recupera 1/10 de su vida.
+cimientos;Cimientos;Nadie le puede bajar la Defensa y los ataques muy eficaces le hacen un 15 % menos.
+absorber-agua;Absorber agua;Los ataques Aqua la curan en vez de hacerle daño.
+punos-de-hierro;Puños de hierro;Sus ataques Fortis hacen un 20 % más de daño.
+sombra;Sombra;Los ataques de la rival fallan un 10 % más.
+pluma-helada;Pluma helada;Sus ataques Ventus pueden bajar la Velocidad de la rival (20 %).
+antidoto;Antídoto;No se puede envenenar.
+corazon-salvaje;Corazón salvaje;Sus ataques Fera nunca fallan y hacen un 30 % más de daño.
+tormenta-glacial;Tormenta glacial;Al empezar el combate baja la Velocidad de la rival y sube la suya.
+selva-viva;Selva viva;Sus ataques Natura le curan un cuarto del daño que hacen.
+montana;Montaña;Ningún golpe le quita más de la mitad de su vida máxima.
+marea;Marea;Cada vez que usa un ataque Aqua, sube un escalón su Velocidad.
+tormenta-electrica;Tormenta eléctrica;Sus ataques Fulgur nunca fallan y paralizan un 30 % más a menudo.
+eclipse;Eclipse;Contra una rival con menos de la mitad de vida, sus ataques hacen un 50 % más.
+furia-felina;Furia felina;Cada vez que golpea sube un escalón su Ataque (hasta +2).
+nucleo-de-magma;Núcleo de magma;Quien la golpee se puede quemar (30 %).

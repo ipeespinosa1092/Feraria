@@ -1,8 +1,13 @@
 import Phaser from 'phaser';
+// Cambios hechos desde la Enciclopedia: se aplican antes de que arranque nada.
+import './data/edits';
 import { TitleScene } from './scenes/TitleScene';
 import { SelectScene } from './scenes/SelectScene';
 import { MovesScene } from './scenes/MovesScene';
 import { DexScene } from './scenes/DexScene';
+import { AbilitiesScene } from './scenes/AbilitiesScene';
+import { FormScene } from './scenes/FormScene';
+import { PickerScene } from './scenes/PickerScene';
 import { BattleScene } from './scenes/BattleScene';
 import { ResultScene } from './scenes/ResultScene';
 import { MapMenuScene } from './scenes/MapMenuScene';
@@ -25,7 +30,7 @@ async function waitForFonts(): Promise<void> {
 }
 
 waitForFonts().then(() => {
-  new Phaser.Game({
+  const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
     backgroundColor: COLORS.background,
@@ -34,6 +39,8 @@ waitForFonts().then(() => {
       width: window.innerWidth,
       height: window.innerHeight,
     },
-    scene: [TitleScene, MapMenuScene, SelectScene, BattleScene, MovesScene, DexScene, ResultScene, WorldScene, WorldHudScene, ZoneScene, ZoneHudScene],
+    scene: [TitleScene, MapMenuScene, SelectScene, BattleScene, MovesScene, DexScene, AbilitiesScene, FormScene, PickerScene, ResultScene, WorldScene, WorldHudScene, ZoneScene, ZoneHudScene],
   });
+  // Solo al programar: deja ver el juego desde la consola del navegador.
+  if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game;
 });

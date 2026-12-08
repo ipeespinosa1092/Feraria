@@ -2,6 +2,7 @@
 // cuántos turnos duran y quién gana. Uso: node tools/run-sim.mjs
 // Las dos criaturas eligen ataque como la rival del juego (al azar entre los que sirven).
 // Para ampliarlo (niveles, otras formas de elegir ataque…) reutiliza simulate() y Strategy.
+import '../src/data/edits'; // aplica datos/cambios.json (y revisa las habilidades)
 import { Battle, type Side } from '../src/battle/Battle';
 import { CREATURES, getCreature, type CreatureData } from '../src/data/creatures';
 import { typeEffect } from '../src/data/types';

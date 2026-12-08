@@ -20,6 +20,8 @@ export const LEARN_RULES = {
   // Al aprender uno nuevo con 4 ya sabidos: el jugador elige cuál olvidar (o no aprenderlo).
   forgetChoice: true,
   discsConsumed: false, // un disco se puede usar todas las veces que se quiera
+  // Fera es el tipo «para todos»: cualquier criatura puede usar los discos de este tipo.
+  discTypeForAll: 'Fera' as TypeId,
 };
 
 export interface LearnEntry {
@@ -117,7 +119,7 @@ export const discForMove = (moveId: string): Disc | undefined => DISCS.find((d) 
 
 export function canUseDisc(creatureId: string, disc: Disc): boolean {
   const m = ALL_MOVES.find((x) => x.id === disc.moveId);
-  return !!m && (DISC_TYPES[creatureId] ?? []).includes(m.type);
+  return !!m && (m.type === LEARN_RULES.discTypeForAll || (DISC_TYPES[creatureId] ?? []).includes(m.type));
 }
 
 /** Quién aprende un ataque subiendo de nivel (y a qué nivel). */

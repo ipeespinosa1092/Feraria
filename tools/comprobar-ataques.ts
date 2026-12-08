@@ -1,6 +1,7 @@
 // Comprueba la tabla de ataques (datos/ataques.csv) antes de publicar.
 //   node tools/run-sim.mjs comprobar-ataques
 // Si hay algo mal, para con un error que dice qué arreglar (y no se publica).
+import '../src/data/edits'; // aplica datos/cambios.json (y revisa las habilidades)
 import { BATTLE } from '../src/data/battleConfig';
 import { CREATURES } from '../src/data/creatures';
 import { DISC_TYPES, DISCS, knownMovesAt, LEARN_RULES, LEARNSETS } from '../src/data/learnsets'; // al cargarla se revisan sus tablas

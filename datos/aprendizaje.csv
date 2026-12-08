@@ -1,91 +1,91 @@
 ﻿Criatura;Nivel;Ataque
-Creddie;5;Topetazo
-Creddie;5;Bufido
-Creddie;7;Zarpazos
-Creddie;9;Salto rápido
+Creddie;5;Zarpazos
+Creddie;5;Salto rápido
+Creddie;7;Bufido
+Creddie;9;Topetazo
 Creddie;12;Lamer heridas
 Creddie;15;Rodillazo
-Creddie;18;Carga salvaje
-Creddie;22;Agarrón
-Creddie;26;Tensar músculos
+Creddie;18;Agarrón
+Creddie;22;Tensar músculos
+Creddie;26;Carga salvaje
 Creddie;30;Embestida total
+Falkryo;5;Zarpazos
 Falkryo;5;Golpe de viento
-Falkryo;5;Brasa
 Falkryo;7;Torbellino de plumas
-Falkryo;9;Corriente a favor
-Falkryo;12;Filo de viento
-Falkryo;15;Escarcha
-Falkryo;18;Picado
-Falkryo;22;Aliento helado
-Falkryo;26;Ciclón
-Falkryo;30;Látigo de lava
-Glidelon;5;Hoja afilada
-Glidelon;5;Barro pegajoso
-Glidelon;7;Pincho de espino
-Glidelon;9;Brotar
-Glidelon;12;Polen dormilón
-Glidelon;15;Raíz sedienta
-Glidelon;18;Oleaje
-Glidelon;22;Golpe de tronco
-Glidelon;26;Sacudida
+Falkryo;9;Salto rápido
+Falkryo;12;Corriente a favor
+Falkryo;15;Filo de viento
+Falkryo;18;Escarcha
+Falkryo;22;Picado
+Falkryo;26;Aliento helado
+Falkryo;30;Ciclón
+Glidelon;5;Zarpazos
+Glidelon;5;Pincho de espino
+Glidelon;7;Brotar
+Glidelon;9;Lamer heridas
+Glidelon;12;Hoja afilada
+Glidelon;15;Barro pegajoso
+Glidelon;18;Raíz sedienta
+Glidelon;22;Oleaje
+Glidelon;26;Golpe de tronco
 Glidelon;30;Torrente
+Bouldrino;5;Salto rápido
 Bouldrino;5;Pedrada
-Bouldrino;5;Coraza de roca
-Bouldrino;7;Lluvia de guijarros
-Bouldrino;9;Barro pegajoso
-Bouldrino;12;Pincho de espino
-Bouldrino;15;Sacudida
+Bouldrino;7;Coraza de roca
+Bouldrino;9;Bufido
+Bouldrino;12;Lluvia de guijarros
+Bouldrino;15;Barro pegajoso
 Bouldrino;18;Agarrón
-Bouldrino;22;Derrumbe
+Bouldrino;22;Sacudida
 Bouldrino;26;Golpe de tronco
-Bouldrino;30;Embestida total
+Bouldrino;30;Derrumbe
+Axozap;5;Zarpazos
 Axozap;5;Chorro rápido
-Axozap;5;Manantial
-Axozap;7;Ráfaga de burbujas
-Axozap;9;Escarcha
-Axozap;12;Oleaje
-Axozap;15;Aliento helado
-Axozap;18;Torrente
+Axozap;7;Manantial
+Axozap;9;Salto rápido
+Axozap;12;Ráfaga de burbujas
+Axozap;15;Escarcha
+Axozap;18;Oleaje
 Axozap;22;Chispa
-Axozap;26;Tromba
-Axozap;30;Alud
-Cuprynx;5;Chispa
+Axozap;26;Aliento helado
+Axozap;30;Torrente
 Cuprynx;5;Zarpazos
-Cuprynx;7;Chispazo veloz
+Cuprynx;5;Chispa
+Cuprynx;7;Salto rápido
 Cuprynx;9;Calambre
-Cuprynx;12;Sobrecarga
-Cuprynx;15;Relámpago
+Cuprynx;12;Chispazo veloz
+Cuprynx;15;Sobrecarga
 Cuprynx;18;Filo de viento
 Cuprynx;22;Sierra circular
-Cuprynx;26;Fulminar
-Cuprynx;30;Carga salvaje
+Cuprynx;26;Relámpago
+Cuprynx;30;Fulminar
+Umbrake;5;Salto rápido
 Umbrake;5;Arañazo oscuro
-Umbrake;5;Nana oscura
-Umbrake;7;Golpe de viento
-Umbrake;9;Mordisco vampiro
-Umbrake;12;Niebla tóxica
-Umbrake;15;Emboscada
-Umbrake;18;Rayo de luz
-Umbrake;22;Filo de viento
-Umbrake;26;Abismo
-Umbrake;30;Supernova
+Umbrake;7;Nana oscura
+Umbrake;9;Zarpazos
+Umbrake;12;Mordisco vampiro
+Umbrake;15;Golpe de viento
+Umbrake;18;Niebla tóxica
+Umbrake;22;Emboscada
+Umbrake;26;Filo de viento
+Umbrake;30;Abismo
+Tigrit;5;Salto rápido
 Tigrit;5;Directo
-Tigrit;5;Tensar músculos
-Tigrit;7;Ráfaga de puños
-Tigrit;9;Brasa
-Tigrit;12;Agarrón
-Tigrit;15;Rodillazo
-Tigrit;18;Salto rápido
-Tigrit;22;Látigo de lava
-Tigrit;26;Embestida total
-Tigrit;30;Fogonazo
+Tigrit;7;Tensar músculos
+Tigrit;9;Zarpazos
+Tigrit;12;Brasa
+Tigrit;15;Ráfaga de puños
+Tigrit;18;Agarrón
+Tigrit;22;Rodillazo
+Tigrit;26;Látigo de lava
+Tigrit;30;Embestida total
+Magmanis;5;Zarpazos
 Magmanis;5;Brasa
-Magmanis;5;Chamuscar
 Magmanis;7;Coraza de roca
-Magmanis;9;Pedrada
-Magmanis;12;Látigo de lava
-Magmanis;15;Raíz sedienta
-Magmanis;18;Avivar
-Magmanis;22;Fogonazo
-Magmanis;26;Sacudida
+Magmanis;9;Lamer heridas
+Magmanis;12;Chamuscar
+Magmanis;15;Pedrada
+Magmanis;18;Látigo de lava
+Magmanis;22;Avivar
+Magmanis;26;Fogonazo
 Magmanis;30;Embestida ardiente

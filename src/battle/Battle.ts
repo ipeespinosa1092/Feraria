@@ -4,6 +4,7 @@ import { BATTLE } from '../data/battleConfig';
 import type { CreatureData } from '../data/creatures';
 import { getMove, isDamaging, type MoveData, type StatId, type StatusId } from '../data/moves';
 import { knownMovesAt } from '../data/learnsets';
+import { ivMultiplier, rollIVs, type IVs } from '../data/individuals';
 import { typeEffect, type Effect } from '../data/types';
 
 export type Side = 'player' | 'enemy';
@@ -12,6 +13,7 @@ export type Rng = () => number; // número al azar entre 0 y 1
 export interface Fighter {
   data: CreatureData;
   level: number;
+  ivs: IVs; // valores individuales (1 a 10), fijos de esta criatura concreta
   maxHp: number;
   hp: number;
   moves: MoveData[];
@@ -43,11 +45,12 @@ export function maxHpFor(baseHp: number, level: number): number {
   return Math.floor((baseHp * hpMul * level) / hpDiv + level + hpAdd);
 }
 
-export function createFighter(data: CreatureData, level = BATTLE.level): Fighter {
-  const maxHp = maxHpFor(data.stats.hp, level);
+export function createFighter(data: CreatureData, level = BATTLE.level, ivs: IVs = rollIVs()): Fighter {
+  const maxHp = maxHpFor(data.stats.hp * ivMultiplier(ivs.hp), level);
   return {
     data,
     level,
+    ivs,
     maxHp,
     hp: maxHp,
     moves: knownMovesAt(data.id, level).map(getMove), // los últimos 4 aprendidos hasta su nivel
@@ -63,7 +66,7 @@ export function stageMul(stage: number): number {
 
 /** Estadística con los escalones y el estado aplicados. */
 export function effectiveStat(f: Fighter, stat: StatId): number {
-  let v = f.data.stats[stat] * stageMul(f.stages[stat]);
+  let v = f.data.stats[stat] * ivMultiplier(f.ivs[stat]) * stageMul(f.stages[stat]);
   if (stat === 'attack' && f.status === 'burn') v *= FX.burnAttackMul;
   if (stat === 'speed' && f.status === 'paralysis') v *= FX.paralysisSpeedMul;
   return v;
@@ -97,9 +100,10 @@ export class Battle {
   private rng: Rng;
   private firstFainted: Side | null = null;
 
-  constructor(player: CreatureData, enemy: CreatureData, rng: Rng = Math.random) {
-    this.player = createFighter(player);
-    this.enemy = createFighter(enemy);
+  /** ivs: los de cada criatura concreta; si no se dan, se sortean (combates de prueba). */
+  constructor(player: CreatureData, enemy: CreatureData, rng: Rng = Math.random, ivs: { player?: IVs; enemy?: IVs } = {}) {
+    this.player = createFighter(player, BATTLE.level, ivs.player ?? rollIVs(rng));
+    this.enemy = createFighter(enemy, BATTLE.level, ivs.enemy ?? rollIVs(rng));
     this.rng = rng;
   }
 

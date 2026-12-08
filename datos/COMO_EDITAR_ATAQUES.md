@@ -1,5 +1,17 @@
 # Cómo cambiar los ataques
 
+## Lo normal: editar dentro del juego
+Menú de mapas → **Enciclopedia**. Ahí se cambia todo sin tocar ningún archivo:
+- **Criaturas**: toca la ficha de una criatura → estadísticas, habilidades (rangos C, B, A y S), tipos de disco y ataques por nivel (cambiar nivel con − y +, tocar el nombre para cambiar el ataque, ✕ para quitarlo, «+ Añadir ataque»).
+- **Ataques**: toca un ataque → **Editar** → nombre, tipo, potencia, precisión, descripción y efectos.
+- **Habilidades**: toca una → nombre y qué hace.
+
+Lo que cambias se guarda en ese móvil o PC y se usa al momento (también en combate). Las filas cambiadas llevan una marca naranja.
+Para que valga **para todos** (y tu hermano lo vea): botón **Cambios** → «Copiar cambios para Claude» → pégale el texto a Claude en el chat. Claude lo guarda en `datos/cambios.json` y lo publica.
+
+---
+Lo de abajo es para Claude (las tablas base). No hace falta tocarlas.
+
 Todos los ataques del juego están en **`ataques.csv`** (esta misma carpeta).
 Ábrelo con Excel (doble clic) o súbelo a Google Sheets. Cada fila es un ataque.
 
@@ -39,4 +51,7 @@ Hay tres tablas más en esta carpeta, también para Excel (separadas por `;`). E
 - **`discos.csv`** — los discos de ataque. Columnas: `Disco;Ataque` (por ejemplo `D01;Embestida ardiente`). No se gastan al usarlos.
 - **`discos_por_criatura.csv`** — qué discos puede usar cada criatura: los de su tipo y los de los tipos que pongas (por ejemplo `Creddie;Fortis y Terra`).
 
-Todo esto se ve en el juego en **Enciclopedia** (menú de mapas): pestaña *Criaturas* (qué aprende cada una) y pestaña *Ataques* (todos, por tipo, y el filtro *Discos*). Toca un ataque para ver su ficha y quién lo aprende.
+
+- **`habilidades.csv`** — todas las habilidades: `Clave;Nombre;Descripción`.
+- **`habilidades_por_criatura.csv`** — `Criatura;Rango C;Rango B;Rango A;Rango S` (nombres de habilidad).
+- **`cambios.json`** — cambios hechos desde el juego que ya valen para todos (van encima de las tablas).

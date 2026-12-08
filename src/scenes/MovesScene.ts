@@ -3,13 +3,14 @@ import { DISCS, discForMove } from '../data/learnsets';
 import { ALL_MOVES, type MoveData } from '../data/moves';
 import { TYPES, type TypeId } from '../data/types';
 import { Button } from '../ui/Button';
-import { DEPTH_TOP, FilterPill, makeTabs, MoveRow, MoveSheet } from '../ui/dexParts';
+import { DEPTH_TOP, FilterPill, layoutHeader, makeTabs, MoveRow, MoveSheet, type Tabs } from '../ui/dexParts';
+import { moveForm, openForm } from '../ui/editForms';
 import { COLORS, FONT_FAMILY, TEXT_RESOLUTION } from '../ui/theme';
 
 const TYPE_IDS = Object.keys(TYPES) as TypeId[];
 type Filter = TypeId | 'all' | 'discs';
 type SortMode = 'type' | 'power' | 'name';
-const SORT_LABEL: Record<SortMode, string> = { type: 'Orden: tipo', power: 'Orden: potencia', name: 'Orden: nombre' };
+const SORT_LABEL: Record<SortMode, string> = { type: 'Por tipo', power: 'Por potencia', name: 'Por nombre' };
 const SORT_NEXT: Record<SortMode, SortMode> = { type: 'power', power: 'name', name: 'type' };
 const TAP_SLOP = 8; // si el dedo se mueve menos que esto, es un toque (no un arrastre)
 
@@ -21,7 +22,7 @@ export class MovesScene extends Phaser.Scene {
   private rows: MoveRow[] = [];
   private visible: MoveRow[] = [];
   private topBg!: Phaser.GameObjects.Graphics;
-  private tabs!: { creatures: Button; moves: Button };
+  private tabs!: Tabs;
   private colHeads!: { power: Phaser.GameObjects.Text; acc: Phaser.GameObjects.Text };
   private backButton!: Button;
   private sortButton!: Button;
@@ -75,6 +76,7 @@ export class MovesScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setResolution(TEXT_RESOLUTION);
     this.sheet = new MoveSheet(this);
+    this.sheet.onEdit = (m) => openForm(this, moveForm(m.id, { key: 'Moves' }));
 
     // Arrastrar mueve la lista; un toque sin arrastrar abre la ficha del ataque.
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
@@ -185,13 +187,7 @@ export class MovesScene extends Phaser.Scene {
 
     // Fila de arriba: Volver · pestañas · orden.
     const btnH = Math.round(Phaser.Math.Clamp(short * 0.1, 36, 50));
-    const backW = Math.round(btnH * 2.1);
-    const sortW = Math.round(btnH * 3.5);
-    this.backButton.resize(backW, btnH).setPosition(margin + backW / 2, margin + btnH / 2);
-    this.sortButton.resize(sortW, btnH).setPosition(width - margin - sortW / 2, margin + btnH / 2);
-    const tabW = Math.min(Math.round(btnH * 3), (width - backW - sortW - margin * 4 - gap) / 2);
-    this.tabs.creatures.resize(tabW, btnH).setPosition(width / 2 - gap / 2 - tabW / 2, margin + btnH / 2);
-    this.tabs.moves.resize(tabW, btnH).setPosition(width / 2 + gap / 2 + tabW / 2, margin + btnH / 2);
+    layoutHeader(this, this.backButton, this.tabs, this.sortButton);
 
     // Filtros: en una fila si caben; si no, en dos.
     const pillH = Math.round(Phaser.Math.Clamp(short * 0.075, 28, 38));
