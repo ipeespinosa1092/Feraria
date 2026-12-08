@@ -31,7 +31,7 @@ const STATUS: Record<string, StatusId> = {
 const STATS: Record<string, StatId> = { ataque: 'attack', defensa: 'defense', velocidad: 'speed' };
 
 /** Minúsculas y sin tildes, para comparar sin que importe cómo se escriba. */
-const plain = (s: string) =>
+export const plain = (s: string) =>
   s
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
@@ -39,7 +39,7 @@ const plain = (s: string) =>
     .trim();
 
 /** Separa el texto en filas y celdas. Acepta ";" (Excel en español) o "," como separador. */
-function splitCsv(text: string): string[][] {
+export function splitCsv(text: string): string[][] {
   const firstLine = text.slice(0, text.search(/\r?\n|$/));
   const sep = (firstLine.match(/;/g)?.length ?? 0) >= (firstLine.match(/,/g)?.length ?? 0) ? ';' : ',';
   const rows: string[][] = [];

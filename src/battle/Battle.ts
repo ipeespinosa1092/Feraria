@@ -3,6 +3,7 @@
 import { BATTLE } from '../data/battleConfig';
 import type { CreatureData } from '../data/creatures';
 import { getMove, isDamaging, type MoveData, type StatId, type StatusId } from '../data/moves';
+import { knownMovesAt } from '../data/learnsets';
 import { typeEffect, type Effect } from '../data/types';
 
 export type Side = 'player' | 'enemy';
@@ -49,7 +50,7 @@ export function createFighter(data: CreatureData, level = BATTLE.level): Fighter
     level,
     maxHp,
     hp: maxHp,
-    moves: data.moves.slice(0, BATTLE.movesPerCreature).map(getMove),
+    moves: knownMovesAt(data.id, level).map(getMove), // los últimos 4 aprendidos hasta su nivel
     stages: { attack: 0, defense: 0, speed: 0 },
     status: null,
     sleepTurns: 0,
