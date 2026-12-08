@@ -65,9 +65,17 @@ class CreatureCard extends Phaser.GameObjects.Container {
     const textH = h - spritePx;
     const fs = Math.round(Phaser.Math.Clamp(w * 0.13, 11, 18));
     this.sprite.setDisplaySize(spritePx, spritePx).setPosition(0, -h / 2 + spritePx / 2 + 2);
-    const chipD = Math.round(fs * 1.25);
-    this.chip.setDiameter(chipD);
+    let chipD = Math.round(fs * 1.25);
     this.nameText.setFontSize(fs);
+    // Si icono + nombre no caben en la tarjeta, se encogen los dos.
+    const maxRow = w - 10;
+    const need = chipD + 6 + this.nameText.width;
+    if (need > maxRow) {
+      const k = maxRow / need;
+      this.nameText.setFontSize(Math.max(8, Math.floor(fs * k)));
+      chipD = Math.max(10, Math.round(chipD * k));
+    }
+    this.chip.setDiameter(chipD);
     const rowW = chipD + 6 + this.nameText.width;
     const rowY = h / 2 - textH / 2 - 2;
     this.chip.setPosition(-rowW / 2 + chipD / 2, rowY);

@@ -18,6 +18,8 @@ export const CREATURES: CreatureData[] = [
   { id: 'axozap', name: 'Axozap', type: 'Aqua', role: 'Equilibrado', stats: { hp: 57, attack: 56, defense: 56, speed: 56 }, moves: ['oleaje', 'torrente', 'manantial', 'aliento-helado'] },
   { id: 'cuprynx', name: 'Cuprynx', type: 'Fulgur', role: 'Atacante', stats: { hp: 50, attack: 70, defense: 40, speed: 65 }, moves: ['relampago', 'calambre', 'fulminar', 'filo-viento'] },
   { id: 'umbrake', name: 'Umbrake', type: 'Umbra', role: 'Atacante', stats: { hp: 50, attack: 70, defense: 40, speed: 65 }, moves: ['mordisco-vampiro', 'nana-oscura', 'abismo', 'rayo-luz'] },
+  { id: 'tigrit', name: 'Tigrit', type: 'Fortis', role: 'Atacante', stats: { hp: 50, attack: 70, defense: 40, speed: 65 }, moves: ['rafaga-punos', 'rodillazo', 'tensar-musculos', 'brasa'] },
+  { id: 'magmanis', name: 'Magmanis', type: 'Ignis', role: 'Defensivo', stats: { hp: 65, attack: 45, defense: 75, speed: 40 }, moves: ['brasa', 'chamuscar', 'embestida-ardiente', 'coraza-roca'] },
 ];
 
 export function getCreature(id: string): CreatureData {
