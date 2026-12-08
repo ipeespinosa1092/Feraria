@@ -24,10 +24,47 @@
         position: fixed;
         inset: 0;
       }
+      /* En el móvil se juega en horizontal: en vertical se tapa el juego con un aviso. */
+      #girar {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        background: #F6F4EF;
+        color: #1f2430;
+        font-family: Poppins, sans-serif;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        text-align: center;
+        padding: 24px;
+      }
+      #girar .movil {
+        width: 54px;
+        height: 92px;
+        border: 5px solid #1f2430;
+        border-radius: 12px;
+        animation: girar 2.2s ease-in-out infinite;
+      }
+      #girar p { margin: 0; font-size: 20px; font-weight: 600; }
+      #girar small { font-size: 14px; color: #7a7f8c; }
+      @keyframes girar {
+        0%, 25% { transform: rotate(0deg); }
+        55%, 100% { transform: rotate(-90deg); }
+      }
+      @media (orientation: portrait) and (pointer: coarse) and (max-width: 600px) {
+        #girar { display: flex; }
+      }
     </style>
   </head>
   <body>
     <div id="game"></div>
+    <div id="girar">
+      <div class="movil"></div>
+      <p>Gira el móvil</p>
+      <small>Feraria se juega en horizontal</small>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
