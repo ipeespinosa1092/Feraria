@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { Button } from '../ui/Button';
 import { preloadCreatureSprites } from '../ui/creatureSprites';
+import { preloadTypeIcons } from '../ui/TypeChip';
 import { COLORS, FONT_FAMILY, TEXT_RESOLUTION } from '../ui/theme';
 
 /** Pantalla de título: nombre del juego y botón "Empezar". */
@@ -14,6 +15,7 @@ export class TitleScene extends Phaser.Scene {
 
   preload(): void {
     preloadCreatureSprites(this);
+    preloadTypeIcons(this);
   }
 
   create(): void {

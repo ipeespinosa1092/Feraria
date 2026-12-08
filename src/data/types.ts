@@ -17,24 +17,24 @@ export type TypeId =
 
 export interface TypeInfo {
   id: TypeId;
-  color: number; // color de fondo del chip
+  color: number; // color del tipo (sacado de los iconos de public/assets/tipos)
   textColor: string; // color del símbolo sobre ese fondo
-  symbol: string; // símbolo simple provisional (la inicial)
+  symbol: string; // inicial, solo de reserva si no carga el icono
 }
 
 export const TYPES: Record<TypeId, TypeInfo> = {
-  Ignis: { id: 'Ignis', color: 0xe4572e, textColor: '#ffffff', symbol: 'I' },
-  Aqua: { id: 'Aqua', color: 0x2f7fd8, textColor: '#ffffff', symbol: 'A' },
-  Natura: { id: 'Natura', color: 0x4caf50, textColor: '#ffffff', symbol: 'N' },
-  Terra: { id: 'Terra', color: 0x9a6b3f, textColor: '#ffffff', symbol: 'T' },
-  Ventus: { id: 'Ventus', color: 0x7cc6e8, textColor: '#1f2430', symbol: 'V' },
-  Glacies: { id: 'Glacies', color: 0xa8e0f0, textColor: '#1f2430', symbol: 'G' },
-  Fulgur: { id: 'Fulgur', color: 0xf2c418, textColor: '#1f2430', symbol: 'F' },
-  Machina: { id: 'Machina', color: 0x8a94a3, textColor: '#ffffff', symbol: 'M' },
-  Fortis: { id: 'Fortis', color: 0xf08a24, textColor: '#ffffff', symbol: 'Fo' },
-  Umbra: { id: 'Umbra', color: 0x4b3869, textColor: '#ffffff', symbol: 'U' },
-  Lux: { id: 'Lux', color: 0xf3dc7a, textColor: '#1f2430', symbol: 'L' },
-  Fera: { id: 'Fera', color: 0xd9c5a0, textColor: '#1f2430', symbol: 'Fe' },
+  Ignis: { id: 'Ignis', color: 0xd35126, textColor: '#ffffff', symbol: 'I' },
+  Aqua: { id: 'Aqua', color: 0x2979ce, textColor: '#ffffff', symbol: 'A' },
+  Natura: { id: 'Natura', color: 0x4ca14c, textColor: '#ffffff', symbol: 'N' },
+  Terra: { id: 'Terra', color: 0x95673f, textColor: '#ffffff', symbol: 'T' },
+  Ventus: { id: 'Ventus', color: 0x3acdd3, textColor: '#1f2430', symbol: 'V' },
+  Glacies: { id: 'Glacies', color: 0x97dbea, textColor: '#1f2430', symbol: 'G' },
+  Fulgur: { id: 'Fulgur', color: 0xf7bc06, textColor: '#1f2430', symbol: 'F' },
+  Machina: { id: 'Machina', color: 0x808b9a, textColor: '#ffffff', symbol: 'M' },
+  Fortis: { id: 'Fortis', color: 0xe57e1b, textColor: '#ffffff', symbol: 'Fo' },
+  Umbra: { id: 'Umbra', color: 0x4d376a, textColor: '#ffffff', symbol: 'U' },
+  Lux: { id: 'Lux', color: 0xfbe3ee, textColor: '#1f2430', symbol: 'L' },
+  Fera: { id: 'Fera', color: 0xd2bc9b, textColor: '#1f2430', symbol: 'Fe' },
 };
 
 /** "X vence a [...]": el ataque de X contra ellos hace ×eficaz; el de ellos contra X, ×resistido. */
