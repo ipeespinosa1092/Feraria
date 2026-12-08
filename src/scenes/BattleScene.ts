@@ -29,6 +29,8 @@ export class BattleScene extends Phaser.Scene {
   private bg!: Phaser.GameObjects.Graphics;
   private back!: BattlebackData;
   private backImg: Phaser.GameObjects.Sprite | null = null;
+  private backFill: Phaser.GameObjects.Sprite | null = null; // relleno de los bordes que sobran
+  private backShade!: Phaser.GameObjects.Graphics;
   private shadows!: Record<Side, Phaser.GameObjects.Ellipse>;
   private sprites!: Record<Side, Phaser.GameObjects.Image>;
   private panels!: Record<Side, HpPanel>;
@@ -80,6 +82,8 @@ export class BattleScene extends Phaser.Scene {
 
   create(): void {
     this.bg = this.add.graphics();
+    this.backFill = addBattleback(this, this.back);
+    this.backShade = this.add.graphics();
     this.backImg = addBattleback(this, this.back);
 
     this.shadows = {
@@ -484,44 +488,45 @@ export class BattleScene extends Phaser.Scene {
     const panelH = Math.round(Phaser.Math.Clamp(h * 0.14, 48, 112));
     const panelW = Math.round(Phaser.Math.Clamp(w * 0.25, 170, 420));
 
-    // ----- Fondo: cubre la pantalla sin deformarse -----
+    // ----- Fondo: se ve entero, sin recortar, centrado -----
+    // Lo que sobra a los lados (o arriba y abajo) se rellena con el mismo fondo ampliado y oscurecido.
     const img = this.backImg;
     const fw = img ? img.frame.realWidth : 320;
     const fh = img ? img.frame.realHeight : 240;
-    // Si la pantalla es estrecha (móvil en vertical), no se amplía tanto que los círculos no quepan.
-    const span = PLATFORM.enemy.x - PLATFORM.player.x;
-    const s = Math.min(Math.max(w / fw, h / fh), w / (fw * (span + 0.3)));
+    const s = Math.min(w / fw, h / fh);
     const dw = fw * s;
     const dh = fh * s;
-    const ox = Phaser.Math.Clamp(w / 2 - ((PLATFORM.enemy.x + PLATFORM.player.x) / 2) * dw, Math.min(0, w - dw), 0);
-    // El centro del círculo de la tuya, justo encima de su cuadro de vida.
-    const playerFoot = h - margin - panelH * 0.85;
-    let oy = playerFoot - PLATFORM.player.y * dh;
-    oy = dh >= h ? Phaser.Math.Clamp(oy, h - dh, 0) : h - dh;
+    const ox = Math.round((w - dw) / 2);
+    const oy = Math.round((h - dh) / 2);
     if (img) img.setScale(s).setPosition(ox, oy);
-    // La rival se apoya un poco por delante del centro de su círculo (le deja más sitio por arriba).
-    const platE = { x: ox + PLATFORM.enemy.x * dw, y: oy + PLATFORM.enemy.y * dh + dh * 0.04 };
+    if (this.backFill) {
+      const sf = Math.max(w / fw, h / fh) * 1.1;
+      this.backFill.setScale(sf).setPosition((w - fw * sf) / 2, (h - fh * sf) / 2);
+    }
+    this.backShade.clear();
+    this.backShade.fillStyle(COLORS.shadow, 0.65);
+    this.backShade.fillRect(0, 0, w, h);
+    // Sombra suave en los bordes del fondo para que no quede un corte seco.
+    this.backShade.fillStyle(COLORS.shadow, 0.25);
+    this.backShade.fillRect(ox - 4, oy - 4, dw + 8, dh + 8);
+
+    // Las criaturas, de pie en el centro de sus círculos claros.
+    const platE = { x: ox + PLATFORM.enemy.x * dw, y: oy + PLATFORM.enemy.y * dh };
+    const platP = { x: ox + PLATFORM.player.x * dw, y: oy + PLATFORM.player.y * dh };
 
     this.panels.enemy.layout(panelW, panelH);
     this.panels.player.layout(panelW, panelH);
     this.panels.enemy.setPosition(w - margin - panelW / 2, margin + panelH / 2);
 
     // ----- Tamaño de las criaturas, según lo grande que se vea el fondo -----
-    // La rival ocupa la cuarta parte del alto del fondo y la tuya, un tercio (más cerca);
-    // la rival nunca sube hasta su cuadro de vida.
+    // La rival, la cuarta parte del alto del fondo; la tuya, un tercio (está más cerca).
+    // Si el cuadro de vida de la rival le queda encima, la rival se hace un poco más pequeña.
+    const panelLeft = w - margin - panelW;
     const enemyTarget = dh * 0.24;
     const underPanel = platE.y - (margin + panelH + gap);
-    // Si debajo de su cuadro no cabe a su tamaño, se corre un poco a la izquierda dentro de su
-    // círculo (como mucho el 10 % del ancho del fondo) para que el cuadro no le quede encima.
-    const panelLeft = w - margin - panelW;
-    const shiftedX = panelLeft - gap - enemyTarget * 0.42;
-    const shift = underPanel >= enemyTarget * 0.95 ? 0 : platE.x - shiftedX;
-    const canShift = shift > 0 && shift <= dw * 0.1;
-    if (canShift) platE.x = shiftedX;
-    const enemyMax = canShift ? platE.y - margin : underPanel;
+    const panelOver = platE.x + enemyTarget * 0.42 > panelLeft;
+    const enemyMax = panelOver ? Math.max(48, underPanel) : platE.y - margin;
     const enemyPx = pixelSize(Math.min(enemyTarget, enemyMax), enemyMax);
-    // La tuya, de pie en el centro de su círculo.
-    const platP = { x: ox + PLATFORM.player.x * dw, y: oy + PLATFORM.player.y * dh };
     const playerMax = platP.y - margin;
     const playerPx = pixelSize(Math.min(dh * 0.33, enemyPx * 1.5, playerMax), playerMax);
     this.spritePx = { player: playerPx, enemy: enemyPx };
