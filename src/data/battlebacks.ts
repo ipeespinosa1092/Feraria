@@ -32,10 +32,13 @@ export const BATTLEBACKS: BattlebackData[] = [
 export const THUMB_ORDER = [...BATTLEBACKS].map((b) => b.file).sort();
 export const THUMB_SIZE = { w: 160, h: 120 };
 
-/** Dónde están las dos "plataformas" claras dentro de la imagen (de 0 a 1). */
+/**
+ * Dónde se apoyan las criaturas: el centro de los dos círculos claros de los fondos
+ * (de 0 a 1 sobre el ancho y el alto de la imagen; es igual en todos los fondos).
+ */
 export const PLATFORM = {
-  enemy: { x: 0.72, y: 0.5 },
-  player: { x: 0.25, y: 0.86 },
+  enemy: { x: 0.755, y: 0.49 },
+  player: { x: 0.31, y: 0.82 },
 };
 
 export const DEFAULT_BATTLEBACK = 'trigo';

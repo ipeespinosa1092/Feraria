@@ -168,7 +168,14 @@ class SlotBox extends Phaser.GameObjects.Container {
     this.nameText.setFontSize(nameFs);
     const spritePx = spriteDisplaySize(h - fs * 1.6 - nameFs * 1.8 - 12);
     this.sprite.setDisplaySize(spritePx, spritePx).setPosition(0, -h / 2 + fs * 1.6 + 6 + spritePx / 2);
-    const chipD = Math.round(nameFs * 1.2);
+    let chipD = Math.round(nameFs * 1.2);
+    // Si icono + nombre no caben, se encogen.
+    const need = chipD + 6 + this.nameText.width;
+    if (need > w - 12) {
+      const k = (w - 12) / need;
+      this.nameText.setFontSize(Math.max(9, Math.floor(nameFs * k)));
+      chipD = Math.max(10, Math.round(chipD * k));
+    }
     this.chip.setDiameter(chipD);
     const rowW = chipD + 6 + this.nameText.width;
     const rowY = h / 2 - nameFs * 0.9 - 6;

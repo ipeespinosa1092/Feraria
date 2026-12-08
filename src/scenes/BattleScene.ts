@@ -36,6 +36,7 @@ export class BattleScene extends Phaser.Scene {
   private msgBox!: Phaser.GameObjects.Graphics;
   private msgText!: Phaser.GameObjects.Text;
   private msgArrow!: Phaser.GameObjects.Text;
+  private band: { top: number; h: number; margin: number; gap: number; promptFs: number; landscape: boolean } | null = null;
 
   private home = { player: { x: 0, y: 0 }, enemy: { x: 0, y: 0 } };
   private spritePx = SPRITE_SIZE;
@@ -98,7 +99,6 @@ export class BattleScene extends Phaser.Scene {
       .setOrigin(1, 1)
       .setResolution(TEXT_RESOLUTION)
       .setVisible(false);
-    this.tweens.add({ targets: this.msgArrow, y: '+=4', duration: 450, yoyo: true, repeat: -1 });
 
     // Tocar en cualquier sitio (o Enter/Espacio) hace avanzar los mensajes.
     this.input.on('pointerdown', () => this.advance());
@@ -114,6 +114,7 @@ export class BattleScene extends Phaser.Scene {
     [this.panels.player, this.panels.enemy, this.msgBox, this.msgText, this.msgArrow, ...this.moveButtons].forEach((o) =>
       o.setDepth(DEPTH_UI),
     );
+    this.msgBox.setDepth(DEPTH_UI - 1); // la franja va debajo de sus botones y textos
     this.fx = new BattleAnims(
       this,
       {
@@ -165,8 +166,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private askForMove(): void {
-    this.setMessage(`¿Qué hará ${this.displayName('player')}?`);
     this.choosing = true;
+    this.setMessage(`¿Qué hará ${this.displayName('player')}?`);
     this.setButtonsEnabled(true);
   }
 
@@ -301,6 +302,7 @@ export class BattleScene extends Phaser.Scene {
 
   private setButtonsEnabled(on: boolean): void {
     this.moveButtons.forEach((b) => b.setEnabled(on));
+    this.layoutMessage(); // los botones solo se ven mientras eliges; si no, el mensaje ocupa la franja
   }
 
   // ---------- Animaciones ----------
@@ -421,122 +423,125 @@ export class BattleScene extends Phaser.Scene {
   }
 
   // ---------- Colocación según el tamaño de pantalla ----------
-
-  /**
-   * El fondo cubre toda la pantalla sin deformarse. Se mueve para que sus dos "plataformas"
-   * queden lo más cerca posible de donde están las criaturas, sin dejar huecos en los bordes.
-   */
-  private placeBack(w: number, h: number): void {
-    const img = this.backImg;
-    if (!img) return;
-    const fw = img.frame.realWidth;
-    const fh = img.frame.realHeight;
-    // Algo más grande que lo justo, para tener margen al moverlo hacia las criaturas.
-    const scale = Math.max(w / fw, h / fh) * 1.08;
-    const dw = fw * scale;
-    const dh = fh * scale;
-    img.setScale(scale);
-    const want = (side: Side, axis: 'x' | 'y') => this.home[side][axis] - PLATFORM[side][axis] * (axis === 'x' ? dw : dh);
-    const x = (want('enemy', 'x') + want('player', 'x')) / 2;
-    const y = (want('enemy', 'y') + want('player', 'y')) / 2;
-    img.setPosition(Phaser.Math.Clamp(x, w - dw, 0), Phaser.Math.Clamp(y, h - dh, 0));
-  }
+  //
+  // Arriba, la escena: el fondo, las dos criaturas sobre sus círculos claros y los cuadros de vida.
+  // Abajo, fuera de la escena, una franja: mientras eliges, "¿Qué hará…?" en pequeño y los ataques;
+  // durante el turno, los mensajes en lugar de los botones.
 
   private layout(): void {
     const { width: w, height: h } = this.scale;
     const short = Math.min(w, h);
-    const margin = Math.round(Phaser.Math.Clamp(short * 0.035, 10, 24));
+    const margin = Math.round(Phaser.Math.Clamp(short * 0.03, 8, 20));
     const gap = Math.round(margin * 0.7);
     const landscape = w > h * 1.15;
 
-    // Fondo de reserva (si la imagen no cargara): degradado suave y neutro.
-    this.bg.clear();
-    this.bg.fillGradientStyle(COLORS.battleTop, COLORS.battleTop, COLORS.battleBottom, COLORS.battleBottom, 1);
-    this.bg.fillRect(0, 0, w, h);
-
-    // Zona inferior: caja de mensajes y botones de ataque.
-    let arenaBottom: number;
-    let msg: { x: number; y: number; w: number; h: number };
-    if (landscape) {
-      const bandH = Math.round(Phaser.Math.Clamp(h * 0.3, 96, 200));
-      const top = h - margin - bandH;
-      const msgW = Math.round((w - margin * 2 - gap) * 0.5);
-      msg = { x: margin, y: top, w: msgW, h: bandH };
-      const btnW = (w - margin * 2 - gap - msgW - gap) / 2;
-      const btnH = (bandH - gap) / 2;
-      this.moveButtons.forEach((b, i) => {
-        const col = i % 2;
-        const row = Math.floor(i / 2);
-        b.layout(btnW, btnH);
-        b.setPosition(margin + msgW + gap + btnW / 2 + col * (btnW + gap), top + btnH / 2 + row * (btnH + gap));
-      });
-      arenaBottom = top - gap;
-    } else {
-      // Botones en una cuadrícula de 2 × 2.
-      const btnH = Math.round(Phaser.Math.Clamp(h * 0.085, 56, 88));
-      const msgH = Math.round(Phaser.Math.Clamp(h * 0.11, 64, 120));
-      const rows = Math.ceil(this.moveButtons.length / 2);
-      const btnsTop = h - margin - rows * btnH - (rows - 1) * gap;
-      const btnW = (w - margin * 2 - gap) / 2;
-      this.moveButtons.forEach((b, i) => {
-        b.layout(btnW, btnH);
-        const col = i % 2;
-        const row = Math.floor(i / 2);
-        b.setPosition(margin + btnW / 2 + col * (btnW + gap), btnsTop + btnH / 2 + row * (btnH + gap));
-      });
-      msg = { x: margin, y: btnsTop - gap - msgH, w: w - margin * 2, h: msgH };
-      arenaBottom = msg.y - gap;
-    }
-
+    // ----- Franja de abajo -----
+    const promptFs = Math.round(Phaser.Math.Clamp(short * 0.036, 12, 18));
+    const cols = landscape ? 4 : 2;
+    const rows = Math.ceil(this.moveButtons.length / cols);
+    const btnH = Math.round(Phaser.Math.Clamp(short * (landscape ? 0.14 : 0.075), 44, 68));
+    const bandH = Math.round(gap + promptFs * 1.5 + rows * btnH + (rows - 1) * gap + margin);
+    const bandTop = h - bandH;
+    this.band = { top: bandTop, h: bandH, margin, gap, promptFs, landscape };
     this.msgBox.clear();
-    this.msgBox.fillStyle(COLORS.shadow, 0.08);
-    this.msgBox.fillRoundedRect(msg.x + 2, msg.y + 4, msg.w, msg.h, 18);
-    this.msgBox.fillStyle(COLORS.panel, 1);
-    this.msgBox.fillRoundedRect(msg.x, msg.y, msg.w, msg.h, 18);
-    const msgFs = Math.round(Phaser.Math.Clamp(Math.min(msg.h * 0.22, msg.w * 0.05), 14, 26));
-    const pad = Math.round(msgFs * 1.1);
-    this.msgText
-      .setFontSize(msgFs)
-      .setWordWrapWidth(msg.w - pad * 2 - msgFs)
-      .setPosition(msg.x + pad, msg.y + msg.h / 2);
-    this.msgArrow.setFontSize(Math.round(msgFs * 0.8)).setPosition(msg.x + msg.w - pad * 0.7, msg.y + msg.h - pad * 0.5);
+    this.msgBox.fillStyle(COLORS.background, 1);
+    this.msgBox.fillRect(0, bandTop, w, bandH);
+    this.msgBox.fillStyle(COLORS.shadow, 0.12);
+    this.msgBox.fillRect(0, bandTop, w, 2);
+    const btnW = (w - margin * 2 - gap * (cols - 1)) / cols;
+    const btnsTop = bandTop + gap + promptFs * 1.5;
+    this.moveButtons.forEach((b, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      b.layout(btnW, btnH);
+      b.setPosition(margin + btnW / 2 + col * (btnW + gap), btnsTop + btnH / 2 + row * (btnH + gap));
+    });
+    this.layoutMessage();
 
-    // Zona de combate: rival arriba a la derecha, la tuya abajo a la izquierda.
-    const arenaH = arenaBottom - margin;
-    const panelH = Math.round(Phaser.Math.Clamp(arenaH * 0.2, 64, 104));
-    this.spritePx = spriteDisplaySize(Math.min(arenaH * 0.42, w * (landscape ? 0.3 : 0.4)));
-    // El panel de la tuya va a la derecha de su sprite: que no se pisen.
-    const playerX = Math.round(Math.max(w * (landscape ? 0.3 : 0.27), margin + this.spritePx / 2));
+    // ----- Escena -----
+    const arenaH = bandTop;
+    const img = this.backImg;
+    const fw = img ? img.frame.realWidth : 320;
+    const fh = img ? img.frame.realHeight : 240;
+    // El fondo cubre la escena sin deformarse; si la pantalla es estrecha (móvil en vertical),
+    // no se amplía tanto que los dos círculos dejen de caber a lo ancho.
+    const span = PLATFORM.enemy.x - PLATFORM.player.x;
+    const s = Math.min(Math.max(w / fw, arenaH / fh), w / (fw * (span + 0.3)));
+    const dw = fw * s;
+    const dh = fh * s;
+    const ox = Phaser.Math.Clamp(w / 2 - ((PLATFORM.enemy.x + PLATFORM.player.x) / 2) * dw, Math.min(0, w - dw), 0);
+    // La tuya, lo más abajo posible (sin salirse); si sobra alto, el fondo se apoya en la franja.
+    let oy = arenaH - margin * 0.5 - PLATFORM.player.y * dh;
+    oy = dh >= arenaH ? Phaser.Math.Clamp(oy, arenaH - dh, 0) : arenaH - dh;
+    if (img) img.setScale(s).setPosition(ox, oy);
+
+    this.home.enemy = { x: Math.round(ox + PLATFORM.enemy.x * dw), y: Math.round(oy + PLATFORM.enemy.y * dh) };
+    this.home.player = { x: Math.round(ox + PLATFORM.player.x * dw), y: Math.round(oy + PLATFORM.player.y * dh) };
+
+    // Tamaño de las criaturas: que quepan sobre su círculo sin salirse por arriba.
+    const roomEnemy = this.home.enemy.y - margin * 0.5;
+    const roomPlayer = this.home.player.y - this.home.enemy.y + this.spritePxGuess(dh);
+    this.spritePx = spriteDisplaySize(Math.min(arenaH * 0.45, w * (landscape ? 0.3 : 0.4), roomEnemy, roomPlayer));
+
+    // Cuadros de vida: la rival arriba a la izquierda; la tuya abajo a la derecha de la escena.
+    const panelH = Math.round(Phaser.Math.Clamp(arenaH * 0.2, 56, 96));
     const panelW = Math.round(
-      Math.min(landscape ? Math.min(w * 0.3, 340) : 340, w - (playerX + this.spritePx / 2) - gap - margin),
+      Math.min(landscape ? Math.min(w * 0.3, 320) : 320, w - (this.home.player.x + this.spritePx / 2) - gap - margin),
     );
-
     this.panels.enemy.layout(panelW, panelH);
     this.panels.enemy.setPosition(margin + panelW / 2, margin + panelH / 2);
     this.panels.player.layout(panelW, panelH);
-    this.panels.player.setPosition(w - margin - panelW / 2, arenaBottom - panelH / 2);
-
-    this.home.enemy = {
-      x: Math.round(Math.min(w * (landscape ? 0.68 : 0.72), w - margin - this.spritePx / 2)),
-      y: Math.round(margin + Math.max(panelH * 0.55 + this.spritePx, arenaH * 0.45)),
-    };
-    this.home.player = {
-      x: playerX,
-      y: Math.round(arenaBottom - Math.min(arenaH * 0.05, gap)),
-    };
-    // Que la tuya no quede por encima de la rival en pantallas muy bajas.
-    this.home.player.y = Math.max(this.home.player.y, this.home.enemy.y + this.spritePx * 0.25);
-
-    this.placeBack(w, h);
+    this.panels.player.setPosition(w - margin - panelW / 2, arenaH - margin - panelH / 2);
+    // Pantalla alta (móvil en vertical): si sobra hueco encima del fondo, los dos cuadros van ahí
+    // para no tapar a las criaturas.
+    if (oy >= margin * 3 + panelH * 2) {
+      const pw = Math.min(320, w - margin * 2);
+      this.panels.enemy.layout(pw, panelH);
+      this.panels.player.layout(pw, panelH);
+      this.panels.enemy.setPosition(margin + pw / 2, oy - margin * 2 - panelH * 1.5);
+      this.panels.player.setPosition(w - margin - pw / 2, oy - margin - panelH / 2);
+    }
 
     for (const side of SIDES) {
-      const s = this.sprites[side];
-      s.setScale(this.baseScale());
-      if (!this.fainted.has(side)) s.setPosition(this.home[side].x, this.home[side].y);
+      const sp = this.sprites[side];
+      sp.setScale(this.baseScale());
+      if (!this.fainted.has(side)) sp.setPosition(this.home[side].x, this.home[side].y);
       this.shadows[side]
-        .setSize(this.spritePx * 0.75, this.spritePx * 0.14)
-        .setPosition(this.home[side].x, this.home[side].y - this.spritePx * 0.04);
+        .setSize(this.spritePx * 0.7, this.spritePx * 0.12)
+        .setPosition(this.home[side].x, this.home[side].y - this.spritePx * 0.03);
       if (this.breathe[side]) this.startBreathing(side);
+    }
+  }
+
+  /** Cuánto se puede subir la tuya por encima de la rival (para no taparla del todo). */
+  private spritePxGuess(dh: number): number {
+    return dh * 0.12;
+  }
+
+  /** Coloca el texto de la franja según se esté eligiendo ataque o leyendo mensajes. */
+  private layoutMessage(): void {
+    const b = this.band;
+    if (!b) return;
+    const { width: w } = this.scale;
+    const choosing = this.choosing;
+    this.moveButtons.forEach((btn) => btn.setVisible(choosing));
+    if (choosing) {
+      this.msgText
+        .setFontSize(b.promptFs)
+        .setColor(COLORS.textSoft)
+        .setWordWrapWidth(w - b.margin * 2)
+        .setPosition(b.margin + 4, b.top + b.gap / 2 + b.promptFs * 0.75);
+    } else {
+      const fs = Math.round(Phaser.Math.Clamp(b.h * 0.2, 15, 26));
+      this.msgText
+        .setFontSize(fs)
+        .setColor(COLORS.text)
+        .setWordWrapWidth(w - b.margin * 2 - fs * 2)
+        .setPosition(b.margin + 4, b.top + b.h / 2);
+      // La flechita "toca para seguir" bota un poco; se rehace el bote en su sitio nuevo.
+      this.tweens.killTweensOf(this.msgArrow);
+      this.msgArrow.setFontSize(Math.round(fs * 0.8)).setPosition(w - b.margin, b.top + b.h - b.margin * 0.6);
+      this.tweens.add({ targets: this.msgArrow, y: '+=4', duration: 450, yoyo: true, repeat: -1 });
     }
   }
 }
