@@ -123,30 +123,35 @@ export function decodePNG(buf) {
     else if (type === 'IEND') break;
     pos += 12 + len;
   }
-  if (interlace) throw new Error('PNG entrelazado: no soportado');
   const channels = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[ctype];
   const bpp = Math.max(1, (channels * depth) / 8); // bytes por píxel para el filtro
-  const stride = Math.ceil((w * channels * depth) / 8);
   const raw = inflateSync(Buffer.concat(idat));
-  const rows = new Uint8Array(stride * h);
-  let prev = new Uint8Array(stride);
-  for (let y = 0; y < h; y++) {
-    const ft = raw[y * (stride + 1)];
-    const line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
-    const out = rows.subarray(y * stride, (y + 1) * stride);
-    for (let i = 0; i < stride; i++) {
-      const a = i >= bpp ? out[i - bpp] : 0;
-      const b = prev[i];
-      const c = i >= bpp ? prev[i - bpp] : 0;
-      let v = line[i];
-      if (ft === 1) v += a;
-      else if (ft === 2) v += b;
-      else if (ft === 3) v += (a + b) >> 1;
-      else if (ft === 4) v += paeth(a, b, c);
-      out[i] = v & 255;
+  let rawPos = 0;
+  // Quita los filtros de un bloque de pw × ph píxeles que empieza en rawPos.
+  const unfilter = (pw, ph) => {
+    const stride = Math.ceil((pw * channels * depth) / 8);
+    const rows = new Uint8Array(stride * ph);
+    let prev = new Uint8Array(stride);
+    for (let y = 0; y < ph; y++) {
+      const ft = raw[rawPos];
+      const line = raw.subarray(rawPos + 1, rawPos + 1 + stride);
+      rawPos += stride + 1;
+      const out = rows.subarray(y * stride, (y + 1) * stride);
+      for (let i = 0; i < stride; i++) {
+        const a = i >= bpp ? out[i - bpp] : 0;
+        const b = prev[i];
+        const c = i >= bpp ? prev[i - bpp] : 0;
+        let v = line[i];
+        if (ft === 1) v += a;
+        else if (ft === 2) v += b;
+        else if (ft === 3) v += (a + b) >> 1;
+        else if (ft === 4) v += paeth(a, b, c);
+        out[i] = v & 255;
+      }
+      prev = out;
     }
-    prev = out;
-  }
+    return { rows, stride };
+  };
   const img = new Img(w, h);
   const sample = (row, i) => {
     // i = índice de muestra dentro de la fila
@@ -158,30 +163,47 @@ export function decodePNG(buf) {
     return (byte >> shift) & ((1 << depth) - 1);
   };
   const scaleBits = (v) => (depth >= 8 ? v : Math.round((v * 255) / ((1 << depth) - 1)));
-  for (let y = 0; y < h; y++) {
-    const row = rows.subarray(y * stride, (y + 1) * stride);
-    for (let x = 0; x < w; x++) {
-      const i = img.idx(x, y);
-      let r, g, b, a = 255;
-      if (ctype === 3) {
-        const p = sample(row, x);
-        r = palette[p * 3];
-        g = palette[p * 3 + 1];
-        b = palette[p * 3 + 2];
-        if (trns && p < trns.length) a = trns[p];
-      } else if (ctype === 0 || ctype === 4) {
-        r = g = b = scaleBits(sample(row, x * channels));
-        if (ctype === 4) a = sample(row, x * channels + 1);
-      } else {
-        r = sample(row, x * channels);
-        g = sample(row, x * channels + 1);
-        b = sample(row, x * channels + 2);
-        if (ctype === 6) a = sample(row, x * channels + 3);
+  // Pasa al resultado un bloque ya sin filtros: el píxel (x, y) del bloque va a (x0 + x·dx, y0 + y·dy).
+  const place = (rows, stride, pw, ph, x0, y0, dx, dy) => {
+    for (let y = 0; y < ph; y++) {
+      const row = rows.subarray(y * stride, (y + 1) * stride);
+      for (let x = 0; x < pw; x++) {
+        const i = img.idx(x0 + x * dx, y0 + y * dy);
+        let r, g, b, a = 255;
+        if (ctype === 3) {
+          const p = sample(row, x);
+          r = palette[p * 3];
+          g = palette[p * 3 + 1];
+          b = palette[p * 3 + 2];
+          if (trns && p < trns.length) a = trns[p];
+        } else if (ctype === 0 || ctype === 4) {
+          r = g = b = scaleBits(sample(row, x * channels));
+          if (ctype === 4) a = sample(row, x * channels + 1);
+        } else {
+          r = sample(row, x * channels);
+          g = sample(row, x * channels + 1);
+          b = sample(row, x * channels + 2);
+          if (ctype === 6) a = sample(row, x * channels + 3);
+        }
+        img.px[i] = r;
+        img.px[i + 1] = g;
+        img.px[i + 2] = b;
+        img.px[i + 3] = a;
       }
-      img.px[i] = r;
-      img.px[i + 1] = g;
-      img.px[i + 2] = b;
-      img.px[i + 3] = a;
+    }
+  };
+  if (!interlace) {
+    const { rows, stride } = unfilter(w, h);
+    place(rows, stride, w, h, 0, 0, 1, 1);
+  } else {
+    // PNG entrelazado (Adam7): 7 pasadas, cada una con una rejilla de píxeles distinta.
+    const passes = [[0, 0, 8, 8], [4, 0, 8, 8], [0, 4, 4, 8], [2, 0, 4, 4], [0, 2, 2, 4], [1, 0, 2, 2], [0, 1, 1, 2]];
+    for (const [x0, y0, dx, dy] of passes) {
+      const pw = Math.ceil((w - x0) / dx);
+      const ph = Math.ceil((h - y0) / dy);
+      if (pw <= 0 || ph <= 0) continue;
+      const { rows, stride } = unfilter(pw, ph);
+      place(rows, stride, pw, ph, x0, y0, dx, dy);
     }
   }
   return img;
