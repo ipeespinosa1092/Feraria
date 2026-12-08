@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { Battle, type BattleEvent, type Side } from '../battle/Battle';
 import { BATTLE_TEXT, BATTLE_UI } from '../data/battleConfig';
 import { getCreature } from '../data/creatures';
+import { EFFECT_ANIMS, MOVE_ANIMS } from '../data/moveAnims';
+import { BattleAnims, preloadBattleAnims } from '../ui/BattleAnims';
 import { spriteDisplaySize, spriteKey } from '../ui/creatureSprites';
 import { HpPanel } from '../ui/HpPanel';
 import { MoveButton } from '../ui/MoveButton';
@@ -13,6 +15,8 @@ export interface BattleData {
 }
 
 const SIDES: Side[] = ['player', 'enemy'];
+const DEPTH_FX = 5; // animaciones: encima de las criaturas…
+const DEPTH_UI = 10; // …y debajo de paneles, mensajes y botones
 
 /** Pantalla de combate uno contra uno. */
 export class BattleScene extends Phaser.Scene {
@@ -34,6 +38,7 @@ export class BattleScene extends Phaser.Scene {
   private choosing = false;
   private tapResolver: (() => void) | null = null;
   private tapReadyAt = 0;
+  private fx!: BattleAnims;
 
   constructor() {
     super('Battle');
@@ -47,6 +52,10 @@ export class BattleScene extends Phaser.Scene {
     this.fainted = new Set();
     this.choosing = false;
     this.tapResolver = null;
+  }
+
+  preload(): void {
+    preloadBattleAnims(this);
   }
 
   create(): void {
@@ -92,6 +101,18 @@ export class BattleScene extends Phaser.Scene {
       kb?.on(`keydown-${k}`, () => this.moveButtons[i]?.press());
       kb?.on(`keydown-NUMPAD_${k}`, () => this.moveButtons[i]?.press());
     });
+
+    [this.panels.player, this.panels.enemy, this.msgBox, this.msgText, this.msgArrow, ...this.moveButtons].forEach((o) =>
+      o.setDepth(DEPTH_UI),
+    );
+    this.fx = new BattleAnims(
+      this,
+      {
+        center: (side) => ({ x: this.home[side].x, y: this.home[side].y - this.spritePx / 2 }),
+        size: () => this.spritePx,
+      },
+      DEPTH_FX,
+    );
 
     this.setButtonsEnabled(false);
     this.layout();
@@ -145,7 +166,7 @@ export class BattleScene extends Phaser.Scene {
     this.choosing = false;
     this.setButtonsEnabled(false);
     const events = this.battle.playTurn(index);
-    for (const ev of events) await this.playEvent(ev);
+    for (let i = 0; i < events.length; i++) await this.playEvent(events[i], events[i + 1]);
 
     if (this.battle.isOver) {
       const winner = this.battle.winner ?? 'enemy';
@@ -160,11 +181,13 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  private async playEvent(ev: BattleEvent): Promise<void> {
+  private async playEvent(ev: BattleEvent, next?: BattleEvent): Promise<void> {
     switch (ev.kind) {
       case 'use':
         this.setMessage(`¡${this.displayName(ev.side)} usa ${ev.move.name}!`);
         await this.lunge(ev.side);
+        // La animación solo se ve si el ataque acierta.
+        if (next?.kind !== 'miss' && MOVE_ANIMS[ev.move.id]) await this.fx.play(MOVE_ANIMS[ev.move.id], ev.side);
         break;
       case 'miss':
         await this.wait(250);
@@ -182,8 +205,9 @@ export class BattleScene extends Phaser.Scene {
         await this.say(fill(BATTLE_TEXT.hits, { x: String(ev.count) }));
         break;
       case 'hp':
+        if (ev.reason === 'burn' || ev.reason === 'poison') await this.fx.play(EFFECT_ANIMS[ev.reason], ev.side);
         if (ev.amount < 0) await Promise.all([this.hit(ev.side), this.panels[ev.side].animateTo(ev.hpAfter)]);
-        else await this.panels[ev.side].animateTo(ev.hpAfter);
+        else await Promise.all([this.panels[ev.side].animateTo(ev.hpAfter), this.fx.play(EFFECT_ANIMS.heal, ev.side)]);
         await this.say(fill(BATTLE_TEXT.hp[ev.reason], { n: this.displayName(ev.side) }));
         break;
       case 'stat': {
@@ -194,15 +218,23 @@ export class BattleScene extends Phaser.Scene {
         else if (ev.change > 0) text = ev.change >= 2 ? BATTLE_TEXT.statUpMuch : BATTLE_TEXT.statUp;
         else text = ev.change <= -2 ? BATTLE_TEXT.statDownMuch : BATTLE_TEXT.statDown;
         this.setMessage(fill(text, vars));
-        if (!ev.blocked) await this.statBump(ev.side, ev.change > 0);
+        if (!ev.blocked) {
+          await Promise.all([
+            this.statBump(ev.side, ev.change > 0),
+            this.fx.play(ev.change > 0 ? EFFECT_ANIMS.statUp : EFFECT_ANIMS.statDown, ev.side),
+          ]);
+        }
         await this.waitTap();
         break;
       }
       case 'status':
         this.panels[ev.side].setStatus(ev.status);
+        this.setMessage('');
+        await this.fx.play(EFFECT_ANIMS[ev.status], ev.side);
         await this.say(fill(BATTLE_TEXT.statusGot[ev.status], { n: this.displayName(ev.side) }));
         break;
       case 'cant':
+        await this.fx.play(EFFECT_ANIMS[ev.reason], ev.side);
         await this.say(
           fill(ev.reason === 'sleep' ? BATTLE_TEXT.cantSleep : BATTLE_TEXT.cantParalysis, { n: this.displayName(ev.side) }),
         );
