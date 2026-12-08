@@ -4,6 +4,7 @@ import { BATTLE_TEXT, BATTLE_UI } from '../data/battleConfig';
 import { getBattleback, PLATFORM, type BattlebackData } from '../data/battlebacks';
 import { getCreature } from '../data/creatures';
 import { EFFECT_ANIMS, MOVE_ANIMS } from '../data/moveAnims';
+import { ALL_MOVES, isDamaging, type MoveData } from '../data/moves';
 import { BattleAnims, preloadBattleAnims } from '../ui/BattleAnims';
 import { addBattleback, preloadBattleback } from '../ui/battlebackImages';
 import { spriteDisplaySize, spriteKey } from '../ui/creatureSprites';
@@ -196,7 +197,10 @@ export class BattleScene extends Phaser.Scene {
         this.setMessage(`¡${this.displayName(ev.side)} usa ${ev.move.name}!`);
         await this.lunge(ev.side);
         // La animación solo se ve si el ataque acierta.
-        if (next?.kind !== 'miss' && MOVE_ANIMS[ev.move.id]) await this.fx.play(MOVE_ANIMS[ev.move.id], ev.side);
+        {
+          const anim = moveAnimFor(ev.move);
+          if (next?.kind !== 'miss' && anim) await this.fx.play(anim, ev.side);
+        }
         break;
       case 'miss':
         await this.wait(250);
@@ -535,6 +539,16 @@ export class BattleScene extends Phaser.Scene {
       if (this.breathe[side]) this.startBreathing(side);
     }
   }
+}
+
+/**
+ * Animación de un ataque. Si es un ataque nuevo de la tabla y aún no tiene la suya,
+ * usa la de otro ataque de su mismo tipo (y que también haga daño o no, como él).
+ */
+function moveAnimFor(move: MoveData) {
+  if (MOVE_ANIMS[move.id]) return MOVE_ANIMS[move.id];
+  const twin = ALL_MOVES.find((m) => m.type === move.type && isDamaging(m) === isDamaging(move) && MOVE_ANIMS[m.id]);
+  return twin ? MOVE_ANIMS[twin.id] : undefined;
 }
 
 /** Rellena los huecos {n}, {s}… de un texto. */

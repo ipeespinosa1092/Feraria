@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-    "build": "tsc --noEmit && vite build",
+    "build": "node tools/run-sim.mjs comprobar-ataques && tsc --noEmit && vite build",
+    "comprobar": "node tools/run-sim.mjs comprobar-ataques",
     "preview": "vite preview --host"
   },
   "dependencies": {

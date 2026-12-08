@@ -1,0 +1,73 @@
+﻿Clave (no cambiar);Nombre;Tipo;Potencia;Precisión %;Estado;Prob. estado %;Estadísticas;Curar;Drenar;Rebote;Ataca primero;Crítico fácil;Golpes;Descripción
+brasa;Brasa;Ignis;40;100;quemar;10;;;;;;;;Una brasa pequeña. Puede quemar (10 %).
+latigo-lava;Látigo de lava;Ignis;65;95;;;;;;;;sí;;Latigazo de roca fundida. Crítico fácil.
+fogonazo;Fogonazo;Ignis;90;85;quemar;20;;;;;;;;Llama enorme. Puede quemar (20 %).
+embestida-ardiente;Embestida ardiente;Ignis;120;90;;;;;;sí;;;;Carga envuelta en fuego. Quien la usa recibe rebote.
+chamuscar;Chamuscar;Ignis;0;85;quemar;100;;;;;;;;Llamitas que se pegan. Quema a la rival.
+avivar;Avivar;Ignis;0;100;;;yo +1 Ataque y yo +1 Velocidad;;;;;;;Aviva su fuego interior. Sube Ataque y Velocidad.
+chorro-rapido;Chorro rápido;Aqua;40;100;;;;;;;sí;;;Chorro a presión. Ataca primero.
+rafaga-burbujas;Ráfaga de burbujas;Aqua;20;90;;;;;;;;;2 a 3;Golpea 2 o 3 veces.
+oleaje;Oleaje;Aqua;65;100;;;rival -1 Velocidad 20%;;;;;;;Ola que arrastra. Puede bajar la Velocidad (20 %).
+torrente;Torrente;Aqua;95;85;;;;;;;;;;Agua con muchísima fuerza.
+tromba;Tromba;Aqua;110;75;;;;;;;;;;Tromba de agua. Muy fuerte, pero falla a menudo.
+manantial;Manantial;Aqua;0;100;;;;sí;;;;;;Agua fresca que cura la mitad de la vida.
+pincho-espino;Pincho de espino;Natura;45;100;envenenar;30;;;;;;;;Espina venenosa. Puede envenenar (30 %).
+hoja-afilada;Hoja afilada;Natura;55;95;;;;;;;;sí;;Hoja como una cuchilla. Crítico fácil.
+raiz-sedienta;Raíz sedienta;Natura;60;100;;;;;sí;;;;;Raíces que chupan energía. Recupera la mitad del daño.
+golpe-tronco;Golpe de tronco;Natura;100;85;;;;;;;;;;Un tronco entero contra la rival.
+polen-dormilon;Polen dormilón;Natura;0;70;dormir;100;;;;;;;;Polen que da sueño. Duerme a la rival.
+brotar;Brotar;Natura;0;100;;;;sí;;;;;;Le salen hojas nuevas. Cura la mitad de la vida.
+pedrada;Pedrada;Terra;40;100;;;;;;;;;;Lanza una piedra.
+lluvia-guijarros;Lluvia de guijarros;Terra;20;90;;;;;;;;;2 a 3;Golpea 2 o 3 veces.
+barro-pegajoso;Barro pegajoso;Terra;50;95;;;rival -1 Velocidad;;;;;;;Barro que frena. Baja la Velocidad de la rival.
+sacudida;Sacudida;Terra;90;90;;;;;;;;;;El suelo tiembla con fuerza.
+derrumbe;Derrumbe;Terra;120;75;;;;;;;;;;Cae medio monte. Muy fuerte, pero falla a menudo.
+coraza-roca;Coraza de roca;Terra;0;100;;;yo +2 Defensa;;;;;;;Se cubre de roca. Sube mucho la Defensa.
+golpe-viento;Golpe de viento;Ventus;40;100;;;;;;;sí;;;Ráfaga repentina. Ataca primero.
+torbellino-plumas;Torbellino de plumas;Ventus;25;90;;;;;;;;;2 a 3;Golpea 2 o 3 veces.
+filo-viento;Filo de viento;Ventus;70;95;;;;;;;;sí;;Corte de aire. Crítico fácil.
+picado;Picado;Ventus;100;90;;;;;;sí;;;;Se lanza en picado. Quien lo usa recibe rebote.
+ciclon;Ciclón;Ventus;110;75;;;;;;;;;;Remolino gigante. Muy fuerte, pero falla a menudo.
+corriente-favor;Corriente a favor;Ventus;0;100;;;yo +2 Velocidad;;;;;;;El viento le empuja. Sube mucho la Velocidad.
+escarcha;Escarcha;Glacies;40;100;;;rival -1 Velocidad 10%;;;;;;;Frío ligero. Puede bajar la Velocidad (10 %).
+dardos-hielo;Dardos de hielo;Glacies;25;90;;;;;;;;;2 a 3;Golpea 2 o 3 veces.
+aliento-helado;Aliento helado;Glacies;65;100;;;rival -1 Velocidad 30%;;;;;;;Soplo gélido. Puede bajar la Velocidad (30 %).
+tempano;Témpano;Glacies;75;95;;;;;;;;sí;;Bloque de hielo afilado. Crítico fácil.
+alud;Alud;Glacies;110;80;;;;;;;;;;Avalancha de nieve. Muy fuerte, pero falla a veces.
+niebla-fria;Niebla fría;Glacies;0;90;;;rival -2 Velocidad;;;;;;;Niebla que entumece. Baja mucho la Velocidad de la rival.
+chispa;Chispa;Fulgur;40;100;paralizar;10;;;;;;;;Chispa eléctrica. Puede paralizar (10 %).
+chispazo-veloz;Chispazo veloz;Fulgur;40;100;;;;;;;sí;;;Descarga instantánea. Ataca primero.
+relampago;Relámpago;Fulgur;90;85;paralizar;20;;;;;;;;Rayo potente. Puede paralizar (20 %).
+fulminar;Fulminar;Fulgur;120;90;;;;;;sí;;;;Descarga total. Quien la usa recibe rebote.
+calambre;Calambre;Fulgur;0;90;paralizar;100;;;;;;;;Corriente que agarrota. Paraliza a la rival.
+sobrecarga;Sobrecarga;Fulgur;0;100;;;yo +2 Velocidad;;;;;;;Se carga de energía. Sube mucho la Velocidad.
+tuerca;Tuerca lanzada;Machina;40;100;;;;;;;;;;Lanza una tuerca.
+remaches;Remaches;Machina;25;90;;;;;;;;;2 a 3;Golpea 2 o 3 veces.
+sierra-circular;Sierra circular;Machina;70;95;;;;;;;;sí;;Disco giratorio. Crítico fácil.
+martillo-pilon;Martillo pilón;Machina;100;85;;;;;;;;;;Golpe de martillo enorme.
+blindaje;Blindaje;Machina;0;100;;;yo +2 Defensa;;;;;;;Se cubre de placas. Sube mucho la Defensa.
+puesta-punto;Puesta a punto;Machina;0;100;;;yo +1 Ataque y yo +1 Defensa;;;;;;;Ajusta sus piezas. Sube Ataque y Defensa.
+directo;Directo;Fortis;40;100;;;;;;;;;;Un puñetazo limpio.
+rafaga-punos;Ráfaga de puños;Fortis;20;90;;;;;;;;;2 a 3;Golpea 2 o 3 veces.
+agarron;Agarrón;Fortis;60;100;;;rival -1 Velocidad 30%;;;;;;;Agarra con fuerza. Puede bajar la Velocidad (30 %).
+rodillazo;Rodillazo;Fortis;85;90;;;;;;;;sí;;Rodillazo en salto. Crítico fácil.
+embestida-total;Embestida total;Fortis;120;90;;;yo -1 Defensa;;;;;;;Lo da todo. Muy fuerte, pero baja su propia Defensa.
+tensar-musculos;Tensar músculos;Fortis;0;100;;;yo +2 Ataque;;;;;;;Se prepara para golpear. Sube mucho el Ataque.
+aranazo-oscuro;Arañazo oscuro;Umbra;40;100;;;;;;;;sí;;Zarpazo desde la sombra. Crítico fácil.
+mordisco-vampiro;Mordisco vampiro;Umbra;60;100;;;;;sí;;;;;Muerde y absorbe. Recupera la mitad del daño.
+emboscada;Emboscada;Umbra;75;95;;;rival -1 Defensa 30%;;;;;;;Ataque por sorpresa. Puede bajar la Defensa (30 %).
+abismo;Abismo;Umbra;110;80;;;;;;;;;;Oscuridad que engulle. Muy fuerte, pero falla a veces.
+niebla-toxica;Niebla tóxica;Umbra;0;85;envenenar;100;;;;;;;;Humo venenoso. Envenena a la rival.
+nana-oscura;Nana oscura;Umbra;0;70;dormir;100;;;;;;;;Canción de cuna sombría. Duerme a la rival.
+destello;Destello;Lux;40;100;;;;;;;;;;Un golpe de luz.
+rayo-vital;Rayo vital;Lux;60;100;;;;;sí;;;;;Luz que da fuerzas. Recupera la mitad del daño.
+rayo-luz;Rayo de luz;Lux;90;90;;;;;;;;;;Haz de luz concentrada.
+supernova;Supernova;Lux;120;75;;;;;;;;;;Explosión de luz. Muy fuerte, pero falla a menudo.
+deslumbrar;Deslumbrar;Lux;0;90;paralizar;100;;;;;;;;Luz cegadora. Paraliza a la rival.
+aura-curativa;Aura curativa;Lux;0;100;;;;sí;;;;;;Luz cálida que cura la mitad de la vida.
+topetazo;Topetazo;Fera;60;100;;;rival -1 Defensa 10%;;;;;;;Cabezazo. Puede bajar la Defensa (10 %).
+salto-rapido;Salto rápido;Fera;40;100;;;;;;;sí;;;Salto por sorpresa. Ataca primero.
+zarpazos;Zarpazos;Fera;20;90;;;;;;;;;2 a 3;Golpea 2 o 3 veces.
+carga-salvaje;Carga salvaje;Fera;110;95;;;;;;sí;;;;Carga sin frenos. Quien la usa recibe rebote.
+bufido;Bufido;Fera;0;100;;;rival -1 Ataque y rival -1 Defensa;;;;;;;Bufa amenazante. Baja Ataque y Defensa de la rival.
+lamer-heridas;Lamer heridas;Fera;0;100;;;;sí;;;;;;Se cuida las heridas. Cura la mitad de la vida.
