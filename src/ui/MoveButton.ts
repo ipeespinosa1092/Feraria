@@ -5,7 +5,14 @@ import { makePressable } from './pressable';
 import { COLORS, FONT_FAMILY, TEXT_RESOLUTION } from './theme';
 import { TypeChip } from './TypeChip';
 
-/** Botón grande de ataque: nombre, tipo (color), potencia y precisión. */
+/** Mezcla un color con blanco (`amount` = cuánto blanco, de 0 a 1). */
+function lighten(color: number, amount: number): number {
+  const c = Phaser.Display.Color.IntegerToColor(color);
+  const mix = (v: number) => Math.round(v + (255 - v) * amount);
+  return Phaser.Display.Color.GetColor(mix(c.red), mix(c.green), mix(c.blue));
+}
+
+/** Botón de ataque: del color de su tipo, con su icono, el nombre y debajo potencia y precisión. */
 export class MoveButton extends Phaser.GameObjects.Container {
   private bg: Phaser.GameObjects.Graphics;
   private nameText: Phaser.GameObjects.Text;
@@ -27,11 +34,7 @@ export class MoveButton extends Phaser.GameObjects.Container {
       .setOrigin(0, 0.5)
       .setResolution(TEXT_RESOLUTION);
     this.infoText = scene.add
-      .text(0, 0, '', {
-        fontFamily: FONT_FAMILY,
-        fontStyle: '400',
-        color: COLORS.textSoft,
-      })
+      .text(0, 0, '', { fontFamily: FONT_FAMILY, fontStyle: '500', color: COLORS.textSoft })
       .setOrigin(0, 0.5)
       .setResolution(TEXT_RESOLUTION);
     this.chip = new TypeChip(scene, move.type);
@@ -43,11 +46,12 @@ export class MoveButton extends Phaser.GameObjects.Container {
     });
   }
 
-  /** "Pot. 60 · Prec. 100 %" o, si no cabe, "60 · 100 %". */
+  /** "Po: 60 · Prec: 100" o, si no cabe, "60 · 100". */
   private infoLine(short: boolean): string {
     const m = this.move;
-    if (short) return `${m.power > 0 ? m.power : '—'} · ${m.accuracy} %`;
-    return `${m.power > 0 ? `Pot. ${m.power}` : 'Sin daño'} · Prec. ${m.accuracy} %`;
+    const po = m.power > 0 ? String(m.power) : '—';
+    if (short) return `${po} · ${m.accuracy}`;
+    return `Po: ${po} · Prec: ${m.accuracy}`;
   }
 
   press(): void {
@@ -63,16 +67,15 @@ export class MoveButton extends Phaser.GameObjects.Container {
   layout(w: number, h: number): void {
     this.setSize(w, h);
     this.hitZone.setSize(w, h);
-    const stripe = 10; // franja de color de la izquierda
-    const pad = Math.round(Math.min(h * 0.16, 12));
-    const chipD = Math.round(Phaser.Math.Clamp(Math.min(h * 0.36, w * 0.14), 16, 30));
-    const left = -w / 2 + stripe + pad;
+    const pad = Math.round(Phaser.Math.Clamp(h * 0.2, 6, 12));
+    const chipD = Math.round(Phaser.Math.Clamp(h * 0.6, 18, 40));
+    const left = -w / 2 + pad;
     this.chip.setDiameter(chipD).setPosition(left + chipD / 2, 0);
-    const tx = left + chipD + pad;
+    const tx = left + chipD + pad * 0.8;
     const avail = w / 2 - pad - tx; // ancho libre para el texto, sin salirse del botón
-    const fs = Math.round(Phaser.Math.Clamp(Math.min(h * 0.24, avail / 6.5), 11, 22));
+    const fs = Math.round(Phaser.Math.Clamp(Math.min(h * 0.32, avail / 6), 11, 24));
     this.nameText.setFontSize(fs);
-    this.infoText.setText(this.infoLine(false)).setFontSize(Math.max(9, Math.round(fs * 0.7)));
+    this.infoText.setText(this.infoLine(false)).setFontSize(Math.max(9, Math.round(fs * 0.68)));
     // Si el nombre no cabe, se encoge.
     if (this.nameText.width > avail) {
       this.nameText.setFontSize(Math.max(9, Math.floor((fs * avail) / this.nameText.width)));
@@ -84,25 +87,27 @@ export class MoveButton extends Phaser.GameObjects.Container {
       if (this.infoText.width > avail) this.infoText.setText(this.infoLine(true));
     }
     const nfs = Number(this.nameText.style.fontSize.toString().replace('px', ''));
-    this.nameText.setPosition(tx, -nfs * 0.55);
-    this.infoText.setPosition(tx, nfs * 0.65);
+    const ifs = Number(this.infoText.style.fontSize.toString().replace('px', ''));
+    // Las dos líneas, centradas juntas en el alto del botón.
+    const block = nfs * 1.1 + ifs * 1.15;
+    this.nameText.setPosition(tx, -block / 2 + nfs * 0.55);
+    this.infoText.setPosition(tx, block / 2 - ifs * 0.55);
     this.redraw();
   }
 
   private redraw(): void {
     const w = this.width;
     const h = this.height;
-    const r = Math.min(18, h * 0.3);
+    const r = Math.min(14, h * 0.32);
     const color = TYPES[this.move.type].color;
+    const border = Math.max(2, Math.round(h * 0.05));
     this.bg.clear();
-    this.bg.fillStyle(COLORS.shadow, 0.08);
-    this.bg.fillRoundedRect(-w / 2 + 2, -h / 2 + 4, w, h, r);
-    // Fondo del color del tipo y encima la parte blanca, dejando una franja de color a la izquierda.
-    this.bg.fillStyle(color, 1);
+    this.bg.fillStyle(COLORS.shadow, 0.14);
+    this.bg.fillRoundedRect(-w / 2 + 1, -h / 2 + 3, w, h, r);
+    // Relleno claro del color del tipo y borde del color fuerte.
+    this.bg.fillStyle(lighten(color, this.hovered && this.enabled ? 0.62 : 0.78), 1);
     this.bg.fillRoundedRect(-w / 2, -h / 2, w, h, r);
-    this.bg.fillStyle(this.hovered && this.enabled ? 0xfbfaf7 : COLORS.panel, 1);
-    this.bg.fillRoundedRect(-w / 2 + 10, -h / 2, w - 10, h, { tl: 0, bl: 0, tr: r, br: r });
-    this.bg.lineStyle(2, color, 1);
-    this.bg.strokeRoundedRect(-w / 2, -h / 2, w, h, r);
+    this.bg.lineStyle(border, color, 1);
+    this.bg.strokeRoundedRect(-w / 2 + border / 2, -h / 2 + border / 2, w - border, h - border, r);
   }
 }

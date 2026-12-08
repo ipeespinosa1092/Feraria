@@ -28,7 +28,7 @@ export function preloadBattleAnims(scene: Phaser.Scene): void {
 /** Dónde está cada criatura en pantalla. */
 export interface AnimStage {
   center(side: 'player' | 'enemy'): { x: number; y: number };
-  size(): number; // tamaño en pantalla de las criaturas
+  size(side: 'player' | 'enemy'): number; // tamaño en pantalla de cada criatura
 }
 
 export class BattleAnims {
@@ -65,7 +65,8 @@ export class BattleAnims {
     const foe = user === 'player' ? 'enemy' : 'player';
     const ms = step.ms ?? ANIM_DEFAULTS.frameMs;
     const total = ms * step.frames.length;
-    const size = this.stage.size();
+    // La animación se ajusta al tamaño de la criatura sobre la que empieza.
+    const size = this.stage.size(step.at === 'target' || step.at === 'back' ? foe : user);
     const dy = (step.dy ?? 0) * size;
     const at = (side: 'player' | 'enemy') => {
       const c = this.stage.center(side);

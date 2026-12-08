@@ -7,7 +7,7 @@ import { EFFECT_ANIMS, MOVE_ANIMS } from '../data/moveAnims';
 import { ALL_MOVES, isDamaging, type MoveData } from '../data/moves';
 import { BattleAnims, preloadBattleAnims } from '../ui/BattleAnims';
 import { addBattleback, preloadBattleback } from '../ui/battlebackImages';
-import { spriteDisplaySize, spriteKey } from '../ui/creatureSprites';
+import { spriteKey } from '../ui/creatureSprites';
 import { HpPanel } from '../ui/HpPanel';
 import { MoveButton } from '../ui/MoveButton';
 import { COLORS, FONT_FAMILY, SPRITE_SIZE, TEXT_RESOLUTION } from '../ui/theme';
@@ -36,10 +36,14 @@ export class BattleScene extends Phaser.Scene {
   private msgBox!: Phaser.GameObjects.Graphics;
   private msgText!: Phaser.GameObjects.Text;
   private msgArrow!: Phaser.GameObjects.Text;
-  private band: { top: number; h: number; margin: number; gap: number; promptFs: number; landscape: boolean } | null = null;
+  private ui: {
+    msg: { x: number; y: number; w: number; h: number; fs: number };
+    prompt: { x: number; y: number; w: number; fs: number } | null;
+    margin: number;
+  } | null = null;
 
   private home = { player: { x: 0, y: 0 }, enemy: { x: 0, y: 0 } };
-  private spritePx = SPRITE_SIZE;
+  private spritePx: Record<Side, number> = { player: SPRITE_SIZE, enemy: SPRITE_SIZE };
   private breathe: Partial<Record<Side, Phaser.Tweens.Tween>> = {};
   private fainted = new Set<Side>();
   private choosing = false;
@@ -114,12 +118,12 @@ export class BattleScene extends Phaser.Scene {
     [this.panels.player, this.panels.enemy, this.msgBox, this.msgText, this.msgArrow, ...this.moveButtons].forEach((o) =>
       o.setDepth(DEPTH_UI),
     );
-    this.msgBox.setDepth(DEPTH_UI - 1); // la franja va debajo de sus botones y textos
+    this.msgBox.setDepth(DEPTH_UI - 1); // la caja va debajo de su texto
     this.fx = new BattleAnims(
       this,
       {
-        center: (side) => ({ x: this.home[side].x, y: this.home[side].y - this.spritePx / 2 }),
-        size: () => this.spritePx,
+        center: (side) => ({ x: this.home[side].x, y: this.home[side].y - this.spritePx[side] / 2 }),
+        size: (side) => this.spritePx[side],
       },
       DEPTH_FX,
     );
@@ -149,8 +153,8 @@ export class BattleScene extends Phaser.Scene {
   private async intro(): Promise<void> {
     this.setMessage('');
     const { width } = this.scale;
-    this.sprites.player.x = -this.spritePx;
-    this.sprites.enemy.x = width + this.spritePx;
+    this.sprites.player.x = -this.spritePx.player;
+    this.sprites.enemy.x = width + this.spritePx.enemy;
     await Promise.all(
       SIDES.map((side) =>
         this.tweenPromise({
@@ -317,8 +321,8 @@ export class BattleScene extends Phaser.Scene {
     return new Promise((resolve) => this.time.delayedCall(ms, resolve));
   }
 
-  private baseScale(): number {
-    return this.spritePx / SPRITE_SIZE;
+  private baseScale(side: Side): number {
+    return this.spritePx[side] / SPRITE_SIZE;
   }
 
   /** Respiración: ligero estiramiento vertical continuo. */
@@ -326,10 +330,10 @@ export class BattleScene extends Phaser.Scene {
     this.breathe[side]?.stop();
     if (this.fainted.has(side)) return;
     const s = this.sprites[side];
-    s.setScale(this.baseScale());
+    s.setScale(this.baseScale(side));
     this.breathe[side] = this.tweens.add({
       targets: s,
-      scaleY: this.baseScale() * BATTLE_UI.breatheScaleY,
+      scaleY: this.baseScale(side) * BATTLE_UI.breatheScaleY,
       duration: BATTLE_UI.breatheMs,
       ease: 'Sine.easeInOut',
       yoyo: true,
@@ -344,8 +348,8 @@ export class BattleScene extends Phaser.Scene {
     const s = this.sprites[side];
     await this.tweenPromise({
       targets: s,
-      x: this.home[side].x + dir * this.spritePx * 0.18,
-      y: this.home[side].y + (side === 'player' ? -1 : 1) * this.spritePx * 0.06,
+      x: this.home[side].x + dir * this.spritePx[side] * 0.18,
+      y: this.home[side].y + (side === 'player' ? -1 : 1) * this.spritePx[side] * 0.06,
       duration: BATTLE_UI.lungeMs,
       ease: 'Quad.easeOut',
       yoyo: true,
@@ -358,7 +362,7 @@ export class BattleScene extends Phaser.Scene {
     const s = this.sprites[side];
     await this.tweenPromise({
       targets: s,
-      y: this.home[side].y + (up ? -1 : 1) * this.spritePx * 0.08,
+      y: this.home[side].y + (up ? -1 : 1) * this.spritePx[side] * 0.08,
       duration: BATTLE_UI.statBumpMs,
       ease: 'Quad.easeOut',
       yoyo: true,
@@ -371,7 +375,7 @@ export class BattleScene extends Phaser.Scene {
   private async hit(side: Side): Promise<void> {
     const s = this.sprites[side];
     const flashes = this.flash(s);
-    const amp = Math.max(4, this.spritePx * 0.05);
+    const amp = Math.max(4, this.spritePx[side] * 0.05);
     await this.tweenPromise({
       targets: s,
       x: this.home[side].x + amp,
@@ -406,11 +410,11 @@ export class BattleScene extends Phaser.Scene {
     this.fainted.add(side);
     this.breathe[side]?.stop();
     const s = this.sprites[side];
-    s.setScale(this.baseScale());
+    s.setScale(this.baseScale(side));
     this.tweens.add({ targets: this.shadows[side], alpha: 0, duration: BATTLE_UI.faintMs });
     await this.tweenPromise({
       targets: s,
-      y: this.home[side].y + this.spritePx * 0.5,
+      y: this.home[side].y + this.spritePx[side] * 0.5,
       alpha: 0,
       duration: BATTLE_UI.faintMs,
       ease: 'Quad.easeIn',
@@ -424,126 +428,155 @@ export class BattleScene extends Phaser.Scene {
 
   // ---------- Colocación según el tamaño de pantalla ----------
   //
-  // Arriba, la escena: el fondo, las dos criaturas sobre sus círculos claros y los cuadros de vida.
-  // Abajo, fuera de la escena, una franja: mientras eliges, "¿Qué hará…?" en pequeño y los ataques;
-  // durante el turno, los mensajes en lugar de los botones.
+  // Como en los juegos de la saga: el fondo ocupa toda la pantalla. La rival, más pequeña, en el
+  // círculo de arriba a la derecha con su cuadro de vida arriba; la tuya, grande, delante a la
+  // izquierda con su cuadro abajo a la izquierda. Los ataques, apilados abajo a la derecha, y en
+  // su lugar, durante el turno, la caja de mensajes.
 
   private layout(): void {
     const { width: w, height: h } = this.scale;
     const short = Math.min(w, h);
-    const margin = Math.round(Phaser.Math.Clamp(short * 0.03, 8, 20));
-    const gap = Math.round(margin * 0.7);
-    const landscape = w > h * 1.15;
+    const margin = Math.round(Phaser.Math.Clamp(short * 0.025, 6, 18));
+    const gap = Math.round(Phaser.Math.Clamp(short * 0.016, 5, 10));
 
-    // ----- Franja de abajo -----
-    const promptFs = Math.round(Phaser.Math.Clamp(short * 0.036, 12, 18));
-    const cols = landscape ? 4 : 2;
-    const rows = Math.ceil(this.moveButtons.length / cols);
-    const btnH = Math.round(Phaser.Math.Clamp(short * (landscape ? 0.14 : 0.075), 44, 68));
-    const bandH = Math.round(gap + promptFs * 1.5 + rows * btnH + (rows - 1) * gap + margin);
-    const bandTop = h - bandH;
-    this.band = { top: bandTop, h: bandH, margin, gap, promptFs, landscape };
-    this.msgBox.clear();
-    this.msgBox.fillStyle(COLORS.background, 1);
-    this.msgBox.fillRect(0, bandTop, w, bandH);
-    this.msgBox.fillStyle(COLORS.shadow, 0.12);
-    this.msgBox.fillRect(0, bandTop, w, 2);
-    const btnW = (w - margin * 2 - gap * (cols - 1)) / cols;
-    const btnsTop = bandTop + gap + promptFs * 1.5;
-    this.moveButtons.forEach((b, i) => {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      b.layout(btnW, btnH);
-      b.setPosition(margin + btnW / 2 + col * (btnW + gap), btnsTop + btnH / 2 + row * (btnH + gap));
-    });
-    this.layoutMessage();
-
-    // ----- Escena -----
-    const arenaH = bandTop;
+    // ----- Fondo: cubre la pantalla sin deformarse -----
     const img = this.backImg;
     const fw = img ? img.frame.realWidth : 320;
     const fh = img ? img.frame.realHeight : 240;
-    // El fondo cubre la escena sin deformarse; si la pantalla es estrecha (móvil en vertical),
-    // no se amplía tanto que los dos círculos dejen de caber a lo ancho.
+    // Si la pantalla es estrecha (móvil en vertical), no se amplía tanto que los círculos no quepan.
     const span = PLATFORM.enemy.x - PLATFORM.player.x;
-    const s = Math.min(Math.max(w / fw, arenaH / fh), w / (fw * (span + 0.3)));
+    const s = Math.min(Math.max(w / fw, h / fh), w / (fw * (span + 0.3)));
     const dw = fw * s;
     const dh = fh * s;
     const ox = Phaser.Math.Clamp(w / 2 - ((PLATFORM.enemy.x + PLATFORM.player.x) / 2) * dw, Math.min(0, w - dw), 0);
-    // La tuya, lo más abajo posible (sin salirse); si sobra alto, el fondo se apoya en la franja.
-    let oy = arenaH - margin * 0.5 - PLATFORM.player.y * dh;
-    oy = dh >= arenaH ? Phaser.Math.Clamp(oy, arenaH - dh, 0) : arenaH - dh;
+    // El círculo de la tuya, casi tocando el borde de abajo.
+    let oy = h - margin * 0.6 - PLATFORM.player.y * dh;
+    oy = dh >= h ? Phaser.Math.Clamp(oy, h - dh, 0) : h - dh;
     if (img) img.setScale(s).setPosition(ox, oy);
+    const platE = { x: ox + PLATFORM.enemy.x * dw, y: oy + PLATFORM.enemy.y * dh };
+    const platP = { x: ox + PLATFORM.player.x * dw, y: oy + PLATFORM.player.y * dh };
 
-    this.home.enemy = { x: Math.round(ox + PLATFORM.enemy.x * dw), y: Math.round(oy + PLATFORM.enemy.y * dh) };
-    this.home.player = { x: Math.round(ox + PLATFORM.player.x * dw), y: Math.round(oy + PLATFORM.player.y * dh) };
-
-    // Tamaño de las criaturas: que quepan sobre su círculo sin salirse por arriba.
-    const roomEnemy = this.home.enemy.y - margin * 0.5;
-    const roomPlayer = this.home.player.y - this.home.enemy.y + this.spritePxGuess(dh);
-    this.spritePx = spriteDisplaySize(Math.min(arenaH * 0.45, w * (landscape ? 0.3 : 0.4), roomEnemy, roomPlayer));
-
-    // Cuadros de vida: la rival arriba a la izquierda; la tuya abajo a la derecha de la escena.
-    const panelH = Math.round(Phaser.Math.Clamp(arenaH * 0.2, 56, 96));
-    const panelW = Math.round(
-      Math.min(landscape ? Math.min(w * 0.3, 320) : 320, w - (this.home.player.x + this.spritePx / 2) - gap - margin),
-    );
+    // ----- Cuadros de vida -----
+    const panelH = Math.round(Phaser.Math.Clamp(h * 0.14, 50, 112));
+    const panelW = Math.round(Phaser.Math.Clamp(w * 0.25, 170, 420));
     this.panels.enemy.layout(panelW, panelH);
-    this.panels.enemy.setPosition(margin + panelW / 2, margin + panelH / 2);
     this.panels.player.layout(panelW, panelH);
-    this.panels.player.setPosition(w - margin - panelW / 2, arenaH - margin - panelH / 2);
-    // Pantalla alta (móvil en vertical): si sobra hueco encima del fondo, los dos cuadros van ahí
-    // para no tapar a las criaturas.
-    if (oy >= margin * 3 + panelH * 2) {
-      const pw = Math.min(320, w - margin * 2);
-      this.panels.enemy.layout(pw, panelH);
-      this.panels.player.layout(pw, panelH);
-      this.panels.enemy.setPosition(margin + pw / 2, oy - margin * 2 - panelH * 1.5);
-      this.panels.player.setPosition(w - margin - pw / 2, oy - margin - panelH / 2);
+
+    // ----- Tamaño de las criaturas, según lo grande que se vea el fondo -----
+    // La rival ocupa la cuarta parte del alto del fondo y la tuya, un tercio (más cerca).
+    let enemyPx = dh * 0.24;
+    // ¿Cabe su cuadro de vida encima de ella? Si no, va a su izquierda y ella puede subir más.
+    const roomUnderPanel = platE.y - (margin + panelH + gap);
+    const panelAbove = roomUnderPanel >= enemyPx * 0.9;
+    enemyPx = Math.min(enemyPx, panelAbove ? roomUnderPanel : platE.y - margin * 0.5);
+    enemyPx = pixelSize(enemyPx, panelAbove ? roomUnderPanel : platE.y - margin * 0.5);
+    const playerMax = platP.y - margin;
+    const playerPx = pixelSize(Math.min(dh * 0.33, enemyPx * 1.5, playerMax), playerMax);
+    this.spritePx = { player: playerPx, enemy: enemyPx };
+
+    // La rival, en el centro de su círculo.
+    this.home.enemy = { x: Math.round(platE.x), y: Math.round(platE.y) };
+    // La tuya, en su círculo, pero un poco a la derecha si su cuadro de vida le taparía los pies.
+    const panelRight = margin + panelW;
+    const px = Math.min(platP.x + dw * 0.12, Math.max(platP.x, panelRight + gap + playerPx * 0.36));
+    this.home.player = { x: Math.round(px), y: Math.round(platP.y) };
+
+    if (panelAbove) {
+      const x = Phaser.Math.Clamp(platE.x, margin + panelW / 2, w - margin - panelW / 2);
+      this.panels.enemy.setPosition(x, margin + panelH / 2);
+    } else {
+      const x = Phaser.Math.Clamp(platE.x - enemyPx * 0.42 - gap - panelW / 2, margin + panelW / 2, w - margin - panelW / 2);
+      this.panels.enemy.setPosition(x, margin + panelH / 2);
     }
+    this.panels.player.setPosition(margin + panelW / 2, h - margin - panelH / 2);
+
+    // ----- Ataques: en columna abajo a la derecha, por debajo de la rival -----
+    const n = Math.max(1, this.moveButtons.length);
+    const btnW = Math.round(Phaser.Math.Clamp(w * 0.26, 170, 440));
+    const colTop = platE.y + gap; // no tapan los pies de la rival
+    const btnH = Math.round(Phaser.Math.Clamp((h - margin - colTop - gap * (n - 1)) / n, 34, Math.min(80, h * 0.13)));
+    const btnLeft = w - margin - btnW;
+    const top = h - margin - n * btnH - (n - 1) * gap;
+    this.moveButtons.forEach((b, i) => {
+      b.layout(btnW, btnH);
+      b.setPosition(btnLeft + btnW / 2, top + btnH / 2 + i * (btnH + gap));
+    });
+
+    // ----- Caja de mensajes: abajo, entre tu criatura y el borde derecho -----
+    const msgFs = Math.round(Phaser.Math.Clamp(short * 0.045, 14, 28));
+    const msgLeft = Math.min(this.home.player.x + playerPx * 0.42 + gap, w - margin - btnW);
+    const msgW = Math.min(w - margin - msgLeft, Math.max(btnW, 620));
+    const msgH = Math.round(msgFs * 3.6);
+    const promptW = btnLeft - gap - msgLeft;
+    this.ui = {
+      msg: { x: w - margin - msgW, y: h - margin - msgH, w: msgW, h: msgH, fs: msgFs },
+      // Mientras eliges, "¿Qué hará…?" a la izquierda de los ataques, si hay sitio.
+      prompt: promptW >= 120 ? { x: msgLeft, y: h - margin, w: promptW, fs: Math.round(msgFs * 0.85) } : null,
+      margin,
+    };
+    this.layoutMessage();
 
     for (const side of SIDES) {
       const sp = this.sprites[side];
-      sp.setScale(this.baseScale());
+      sp.setScale(this.baseScale(side));
       if (!this.fainted.has(side)) sp.setPosition(this.home[side].x, this.home[side].y);
       this.shadows[side]
-        .setSize(this.spritePx * 0.7, this.spritePx * 0.12)
-        .setPosition(this.home[side].x, this.home[side].y - this.spritePx * 0.03);
+        .setSize(this.spritePx[side] * 0.7, this.spritePx[side] * 0.12)
+        .setPosition(this.home[side].x, this.home[side].y - this.spritePx[side] * 0.03);
       if (this.breathe[side]) this.startBreathing(side);
     }
   }
 
-  /** Cuánto se puede subir la tuya por encima de la rival (para no taparla del todo). */
-  private spritePxGuess(dh: number): number {
-    return dh * 0.12;
-  }
-
-  /** Coloca el texto de la franja según se esté eligiendo ataque o leyendo mensajes. */
+  /** Coloca la caja de mensajes según se esté eligiendo ataque o leyendo mensajes. */
   private layoutMessage(): void {
-    const b = this.band;
-    if (!b) return;
-    const { width: w } = this.scale;
+    const ui = this.ui;
+    if (!ui) return;
     const choosing = this.choosing;
     this.moveButtons.forEach((btn) => btn.setVisible(choosing));
+    this.msgBox.clear();
+    this.tweens.killTweensOf(this.msgArrow);
     if (choosing) {
-      this.msgText
-        .setFontSize(b.promptFs)
-        .setColor(COLORS.textSoft)
-        .setWordWrapWidth(w - b.margin * 2)
-        .setPosition(b.margin + 4, b.top + b.gap / 2 + b.promptFs * 0.75);
-    } else {
-      const fs = Math.round(Phaser.Math.Clamp(b.h * 0.2, 15, 26));
-      this.msgText
-        .setFontSize(fs)
-        .setColor(COLORS.text)
-        .setWordWrapWidth(w - b.margin * 2 - fs * 2)
-        .setPosition(b.margin + 4, b.top + b.h / 2);
-      // La flechita "toca para seguir" bota un poco; se rehace el bote en su sitio nuevo.
-      this.tweens.killTweensOf(this.msgArrow);
-      this.msgArrow.setFontSize(Math.round(fs * 0.8)).setPosition(w - b.margin, b.top + b.h - b.margin * 0.6);
-      this.tweens.add({ targets: this.msgArrow, y: '+=4', duration: 450, yoyo: true, repeat: -1 });
+      // Solo el texto pequeño, sin caja, junto a los ataques (o nada si no cabe).
+      const p = ui.prompt;
+      this.msgText.setVisible(!!p);
+      if (!p) return;
+      const pad = p.fs * 0.6;
+      this.msgText.setFontSize(p.fs).setColor(COLORS.text).setWordWrapWidth(p.w - pad * 2).setOrigin(0, 0.5);
+      const bh = this.msgText.height + pad;
+      const bw = Math.min(p.w, this.msgText.width + pad * 2);
+      this.msgBox.fillStyle(COLORS.panel, 0.92);
+      this.msgBox.fillRoundedRect(p.x, p.y - bh, bw, bh, Math.min(bh / 2, p.fs));
+      this.msgText.setPosition(p.x + pad, p.y - bh / 2);
+      return;
     }
+    const m = ui.msg;
+    const pad = Math.round(m.fs * 0.8);
+    this.msgBox.fillStyle(COLORS.shadow, 0.14);
+    this.msgBox.fillRoundedRect(m.x + 1, m.y + 3, m.w, m.h, 16);
+    this.msgBox.fillStyle(COLORS.panel, 1);
+    this.msgBox.fillRoundedRect(m.x, m.y, m.w, m.h, 16);
+    this.msgText
+      .setVisible(true)
+      .setFontSize(m.fs)
+      .setColor(COLORS.text)
+      .setWordWrapWidth(m.w - pad * 2 - m.fs)
+      .setOrigin(0, 0.5)
+      .setPosition(m.x + pad, m.y + m.h / 2);
+    // La flechita "toca para seguir" bota un poco; se rehace el bote en su sitio nuevo.
+    this.msgArrow.setFontSize(Math.round(m.fs * 0.8)).setPosition(m.x + m.w - pad * 0.7, m.y + m.h - pad * 0.5);
+    this.tweens.add({ targets: this.msgArrow, y: '+=4', duration: 450, yoyo: true, repeat: -1 });
   }
+}
+
+/**
+ * Tamaño en pantalla de una criatura (sprites de 96 px). Si está cerca de un múltiplo entero
+ * (2×, 3×…) se usa ese, para que los píxeles salgan todos iguales; si no, el tamaño justo
+ * (los píxeles se amplían sin difuminar). Nunca pasa de `max`.
+ */
+function pixelSize(px: number, max: number): number {
+  const k = Math.round(px / SPRITE_SIZE);
+  if (k >= 1 && k * SPRITE_SIZE <= max && Math.abs(k * SPRITE_SIZE - px) <= px * 0.12) return k * SPRITE_SIZE;
+  return Math.max(32, Math.round(Math.min(px, max)));
 }
 
 /**

@@ -45,7 +45,7 @@ export class HpPanel extends Phaser.GameObjects.Container {
     const pad = Math.round(h * 0.14);
     const fs = Math.round(Math.min(h * 0.2, w * 0.08));
     this.bg.clear();
-    this.bg.fillStyle(COLORS.shadow, 0.08);
+    this.bg.fillStyle(COLORS.shadow, 0.14);
     this.bg.fillRoundedRect(-w / 2 + 2, -h / 2 + 4, w, h, 16);
     this.bg.fillStyle(COLORS.panel, 1);
     this.bg.fillRoundedRect(-w / 2, -h / 2, w, h, 16);
