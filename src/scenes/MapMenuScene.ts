@@ -3,7 +3,7 @@ import { MAPS, ZONE_MAPS } from '../data/worldConfig';
 import { Button } from '../ui/Button';
 import { COLORS, FONT_FAMILY, TEXT_RESOLUTION } from '../ui/theme';
 
-/** Menú de mapas: entrar al Mapa 1, al mapa de prueba, al combate de prueba o a la lista de ataques. */
+/** Menú de mapas: entrar al Mapa 1, al mapa de prueba, al combate de prueba o a la Enciclopedia (criaturas y ataques). */
 export class MapMenuScene extends Phaser.Scene {
   private title!: Phaser.GameObjects.Text;
   private subtitle!: Phaser.GameObjects.Text;
@@ -31,9 +31,9 @@ export class MapMenuScene extends Phaser.Scene {
     this.mapButton = new Button(this, ZONE_MAPS.mapa1.name, () => this.scene.start('Zone', { mapId: 'mapa1' }));
     this.testMapButton = new Button(this, MAPS.mapa1.name, () => this.scene.start('World', { mapId: 'mapa1' }), 'secondary');
     this.battleButton = new Button(this, 'Combate de prueba', () => this.scene.start('Select'), 'secondary');
-    this.movesButton = new Button(this, 'Ataques', () => this.scene.start('Moves'), 'secondary');
+    this.movesButton = new Button(this, 'Enciclopedia', () => this.scene.start('Dex'), 'secondary');
 
-    // Teclado: 1 o Enter = Mapa 1, 2 = Mapa de prueba, 3 = Combate de prueba, 4 = Ataques.
+    // Teclado: 1 o Enter = Mapa 1, 2 = Mapa de prueba, 3 = Combate de prueba, 4 = Enciclopedia.
     const kb = this.input.keyboard;
     kb?.on('keydown-ENTER', () => this.mapButton.press());
     kb?.on('keydown-ONE', () => this.mapButton.press());

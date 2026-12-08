@@ -32,5 +32,11 @@ Las casillas que no se usan se dejan **vacías**.
 Después dile a Claude «aplica los ataques»: lo comprueba, lo prueba y lo publica.
 Si algo está mal escrito, el juego **no se publica roto**: sale un aviso con la fila y la columna que hay que arreglar.
 
-## Qué ataques lleva cada criatura
-Eso no está en esta tabla (está en `src/data/creatures.ts`). Pídeselo a Claude.
+## Qué ataques aprende cada criatura
+Hay tres tablas más en esta carpeta, también para Excel (separadas por `;`). En los ataques y criaturas puedes poner el nombre tal cual sale en el juego.
+
+- **`aprendizaje.csv`** — ataques por nivel. Columnas: `Criatura;Nivel;Ataque`. Cada fila es «esta criatura aprende este ataque al llegar a este nivel». Las que tienen nivel 5 son los ataques con los que empieza. En combate sabe los 4 últimos que ha aprendido hasta su nivel.
+- **`discos.csv`** — los discos de ataque. Columnas: `Disco;Ataque` (por ejemplo `D01;Embestida ardiente`). No se gastan al usarlos.
+- **`discos_por_criatura.csv`** — qué discos puede usar cada criatura: los de su tipo y los de los tipos que pongas (por ejemplo `Creddie;Fortis y Terra`).
+
+Todo esto se ve en el juego en **Enciclopedia** (menú de mapas): pestaña *Criaturas* (qué aprende cada una) y pestaña *Ataques* (todos, por tipo, y el filtro *Discos*). Toca un ataque para ver su ficha y quién lo aprende.

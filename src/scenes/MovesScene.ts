@@ -1,160 +1,19 @@
 import Phaser from 'phaser';
+import { DISCS, discForMove } from '../data/learnsets';
 import { ALL_MOVES, type MoveData } from '../data/moves';
 import { TYPES, type TypeId } from '../data/types';
 import { Button } from '../ui/Button';
-import { makePressable } from '../ui/pressable';
+import { DEPTH_TOP, FilterPill, makeTabs, MoveRow, MoveSheet } from '../ui/dexParts';
 import { COLORS, FONT_FAMILY, TEXT_RESOLUTION } from '../ui/theme';
-import { TypeChip } from '../ui/TypeChip';
 
 const TYPE_IDS = Object.keys(TYPES) as TypeId[];
-type Filter = TypeId | 'all';
+type Filter = TypeId | 'all' | 'discs';
 type SortMode = 'type' | 'power' | 'name';
 const SORT_LABEL: Record<SortMode, string> = { type: 'Orden: tipo', power: 'Orden: potencia', name: 'Orden: nombre' };
 const SORT_NEXT: Record<SortMode, SortMode> = { type: 'power', power: 'name', name: 'type' };
-const DEPTH_TOP = 10; // la cabecera tapa las filas que suben por debajo
+const TAP_SLOP = 8; // si el dedo se mueve menos que esto, es un toque (no un arrastre)
 
-/** Texto que no cabe: se corta con "…". */
-function fitText(t: Phaser.GameObjects.Text, full: string, maxW: number): void {
-  t.setText(full);
-  if (t.width <= maxW || maxW <= 0) return;
-  let lo = 0;
-  let hi = full.length;
-  while (lo < hi) {
-    const mid = Math.ceil((lo + hi) / 2);
-    t.setText(full.slice(0, mid).trimEnd() + '…');
-    if (t.width <= maxW) lo = mid;
-    else hi = mid - 1;
-  }
-  t.setText(full.slice(0, lo).trimEnd() + '…');
-}
-
-/** Botón de filtro: "Todos" o el icono de un tipo, con cuántos ataques hay. */
-class FilterPill extends Phaser.GameObjects.Container {
-  private bg: Phaser.GameObjects.Graphics;
-  private chip: TypeChip | null = null;
-  private label: Phaser.GameObjects.Text;
-  private hitZone: Phaser.Geom.Rectangle;
-  private selected = false;
-
-  constructor(
-    scene: Phaser.Scene,
-    readonly filter: Filter,
-    count: number,
-    onPress: () => void,
-  ) {
-    super(scene, 0, 0);
-    this.bg = scene.add.graphics();
-    this.label = scene.add
-      .text(0, 0, filter === 'all' ? `Todos ${count}` : String(count), {
-        fontFamily: FONT_FAMILY,
-        fontStyle: '600',
-        color: COLORS.text,
-      })
-      .setOrigin(0, 0.5)
-      .setResolution(TEXT_RESOLUTION);
-    this.add([this.bg, this.label]);
-    if (filter !== 'all') {
-      this.chip = new TypeChip(scene, filter);
-      this.add(this.chip);
-    }
-    scene.add.existing(this);
-    this.hitZone = makePressable(this, onPress);
-  }
-
-  /** Ancho que necesita con este tamaño de letra. */
-  measure(fs: number): number {
-    this.label.setFontSize(fs);
-    const chipD = Math.round(fs * 1.6);
-    return Math.round((this.chip ? chipD + 4 : 0) + this.label.width + fs * 1.1);
-  }
-
-  setSelected(on: boolean): void {
-    this.selected = on;
-    this.redraw();
-  }
-
-  layout(w: number, h: number, fs: number): this {
-    this.setSize(w, h);
-    this.hitZone.setSize(w, h);
-    this.label.setFontSize(fs);
-    const chipD = Math.round(Math.min(fs * 1.6, h - 6));
-    const contentW = (this.chip ? chipD + 4 : 0) + this.label.width;
-    let x = -contentW / 2;
-    if (this.chip) {
-      this.chip.setDiameter(chipD).setPosition(x + chipD / 2, 0);
-      x += chipD + 4;
-    }
-    this.label.setPosition(x, 0);
-    this.redraw();
-    return this;
-  }
-
-  private redraw(): void {
-    const w = this.width;
-    const h = this.height;
-    this.bg.clear();
-    this.bg.fillStyle(this.selected ? COLORS.buttonFill : COLORS.panel, 1);
-    this.bg.fillRoundedRect(-w / 2, -h / 2, w, h, h / 2);
-    if (!this.selected) {
-      this.bg.lineStyle(1.5, COLORS.panelBorder, 1);
-      this.bg.strokeRoundedRect(-w / 2, -h / 2, w, h, h / 2);
-    }
-    this.label.setColor(this.selected ? COLORS.buttonText : COLORS.text);
-  }
-}
-
-/** Una fila de la lista: icono, nombre, descripción, potencia y precisión. */
-class MoveRow extends Phaser.GameObjects.Container {
-  private bg: Phaser.GameObjects.Graphics;
-  private chip: TypeChip;
-  private nameText: Phaser.GameObjects.Text;
-  private descText: Phaser.GameObjects.Text;
-  private powerText: Phaser.GameObjects.Text;
-  private accText: Phaser.GameObjects.Text;
-
-  constructor(
-    scene: Phaser.Scene,
-    readonly move: MoveData,
-  ) {
-    super(scene, 0, 0);
-    this.bg = scene.add.graphics();
-    this.chip = new TypeChip(scene, move.type);
-    const style = (weight: string, color: string) => ({ fontFamily: FONT_FAMILY, fontStyle: weight, color });
-    this.nameText = scene.add.text(0, 0, move.name, style('700', COLORS.text)).setOrigin(0, 0.5);
-    this.descText = scene.add.text(0, 0, '', style('400', COLORS.textSoft)).setOrigin(0, 0.5);
-    this.powerText = scene.add
-      .text(0, 0, move.power > 0 ? String(move.power) : '—', style('700', COLORS.text))
-      .setOrigin(0.5);
-    this.accText = scene.add.text(0, 0, `${move.accuracy} %`, style('600', COLORS.text)).setOrigin(0.5);
-    for (const t of [this.nameText, this.descText, this.powerText, this.accText]) t.setResolution(TEXT_RESOLUTION);
-    this.add([this.bg, this.chip, this.nameText, this.descText, this.powerText, this.accText]);
-    scene.add.existing(this);
-  }
-
-  layout(w: number, h: number, fs: number, colPower: number, colAcc: number, colW: number): this {
-    this.setSize(w, h);
-    this.bg.clear();
-    this.bg.fillStyle(COLORS.panel, 1);
-    this.bg.fillRoundedRect(-w / 2, -h / 2, w, h, Math.min(14, h * 0.25));
-    this.bg.fillStyle(TYPES[this.move.type].color, 1);
-    this.bg.fillRoundedRect(-w / 2, -h / 2, 6, h, { tl: Math.min(14, h * 0.25), bl: Math.min(14, h * 0.25), tr: 0, br: 0 });
-    const pad = Math.round(fs * 0.8);
-    const chipD = Math.round(Math.min(h * 0.55, fs * 2));
-    const left = -w / 2 + 6 + pad;
-    this.chip.setDiameter(chipD).setPosition(left + chipD / 2, 0);
-    const tx = left + chipD + pad * 0.8;
-    const textW = colPower - colW / 2 - pad - tx;
-    this.nameText.setFontSize(fs).setPosition(tx, -fs * 0.6);
-    fitText(this.nameText, this.move.name, textW);
-    this.descText.setFontSize(Math.round(fs * 0.78)).setPosition(tx, fs * 0.65);
-    fitText(this.descText, this.move.description, textW);
-    this.powerText.setFontSize(fs).setPosition(colPower, 0);
-    this.accText.setFontSize(Math.round(fs * 0.9)).setPosition(colAcc, 0);
-    return this;
-  }
-}
-
-/** Lista de todos los ataques, con filtro por tipo y orden. Solo para consultar. */
+/** Enciclopedia, pestaña Ataques: todos los ataques, con filtros y orden. Tocar uno abre su ficha. */
 export class MovesScene extends Phaser.Scene {
   private filter: Filter = 'all';
   private sort: SortMode = 'type';
@@ -162,17 +21,18 @@ export class MovesScene extends Phaser.Scene {
   private rows: MoveRow[] = [];
   private visible: MoveRow[] = [];
   private topBg!: Phaser.GameObjects.Graphics;
-  private title!: Phaser.GameObjects.Text;
+  private tabs!: { creatures: Button; moves: Button };
   private colHeads!: { power: Phaser.GameObjects.Text; acc: Phaser.GameObjects.Text };
   private backButton!: Button;
   private sortButton!: Button;
   private emptyText!: Phaser.GameObjects.Text;
+  private sheet!: MoveSheet;
   private listTop = 0;
   private rowH = 56;
   private rowGap = 8;
   private scrollY = 0;
   private maxScroll = 0;
-  private drag: { y: number; scroll: number } | null = null;
+  private drag: { y: number; scroll: number; moved: boolean } | null = null;
 
   constructor() {
     super('Moves');
@@ -191,11 +51,7 @@ export class MovesScene extends Phaser.Scene {
     this.rows = ALL_MOVES.map((m) => new MoveRow(this, m));
 
     this.topBg = this.add.graphics().setDepth(DEPTH_TOP);
-    this.title = this.add
-      .text(0, 0, 'Ataques', { fontFamily: FONT_FAMILY, fontStyle: '700', color: COLORS.text })
-      .setOrigin(0.5)
-      .setResolution(TEXT_RESOLUTION)
-      .setDepth(DEPTH_TOP);
+    this.tabs = makeTabs(this, 'Moves');
     const headStyle = { fontFamily: FONT_FAMILY, fontStyle: '600', color: COLORS.textSoft };
     this.colHeads = {
       power: this.add.text(0, 0, 'Pot.', headStyle).setOrigin(0.5).setResolution(TEXT_RESOLUTION).setDepth(DEPTH_TOP),
@@ -206,24 +62,42 @@ export class MovesScene extends Phaser.Scene {
     this.backButton.setDepth(DEPTH_TOP);
     this.sortButton.setDepth(DEPTH_TOP);
 
-    const filters: Filter[] = ['all', ...TYPE_IDS];
-    this.pills = filters.map((f) => {
-      const n = f === 'all' ? ALL_MOVES.length : ALL_MOVES.filter((m) => m.type === f).length;
-      return new FilterPill(this, f, n, () => this.setFilter(f)).setDepth(DEPTH_TOP);
-    });
+    this.pills = [
+      new FilterPill(this, 'all', `Todos ${ALL_MOVES.length}`, null, () => this.setFilter('all')),
+      new FilterPill(this, 'discs', `Discos ${DISCS.length}`, null, () => this.setFilter('discs')),
+      ...TYPE_IDS.map(
+        (t) => new FilterPill(this, t, String(ALL_MOVES.filter((m) => m.type === t).length), t, () => this.setFilter(t)),
+      ),
+    ];
+    this.pills.forEach((p) => p.setDepth(DEPTH_TOP));
     this.emptyText = this.add
-      .text(0, 0, 'No hay ataques de este tipo.', { fontFamily: FONT_FAMILY, color: COLORS.textSoft })
+      .text(0, 0, 'No hay ataques aquí.', { fontFamily: FONT_FAMILY, color: COLORS.textSoft })
       .setOrigin(0.5)
       .setResolution(TEXT_RESOLUTION);
+    this.sheet = new MoveSheet(this);
 
-    // Desplazar la lista: arrastrando con el dedo o el ratón, con la rueda o con las flechas.
+    // Arrastrar mueve la lista; un toque sin arrastrar abre la ficha del ataque.
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (p.y > this.listTop) this.drag = { y: p.y, scroll: this.scrollY };
+      if (this.sheet.isOpen) return;
+      if (p.y > this.listTop) this.drag = { y: p.y, scroll: this.scrollY, moved: false };
     });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (this.drag && p.isDown) this.scrollTo(this.drag.scroll - (p.y - this.drag.y));
+      if (!this.drag || !p.isDown) return;
+      if (Math.abs(p.y - this.drag.y) > TAP_SLOP) this.drag.moved = true;
+      if (this.drag.moved) this.scrollTo(this.drag.scroll - (p.y - this.drag.y));
     });
-    this.input.on('pointerup', () => (this.drag = null));
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
+      if (this.sheet.isOpen) {
+        if (this.time.now - this.sheet.openedAt > 150) this.sheet.close();
+        return;
+      }
+      const d = this.drag;
+      this.drag = null;
+      if (d && !d.moved) {
+        const m = this.moveAt(p.y);
+        if (m) this.sheet.open(m);
+      }
+    });
     this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => this.scrollTo(this.scrollY + dy));
     const kb = this.input.keyboard;
     kb?.on('keydown-DOWN', () => this.scrollTo(this.scrollY + this.rowH + this.rowGap));
@@ -231,12 +105,21 @@ export class MovesScene extends Phaser.Scene {
     kb?.on('keydown-RIGHT', () => this.stepFilter(1));
     kb?.on('keydown-LEFT', () => this.stepFilter(-1));
     kb?.on('keydown-O', () => this.sortButton.press());
-    kb?.on('keydown-ESC', () => this.backButton.press());
+    kb?.on('keydown-ESC', () => (this.sheet.isOpen ? this.sheet.close() : this.backButton.press()));
 
     this.applyFilter();
     this.layout();
     this.scale.on('resize', this.layout, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.layout, this));
+  }
+
+  /** El ataque de la fila que hay a esa altura de la pantalla. */
+  private moveAt(y: number): MoveData | null {
+    const step = this.rowH + this.rowGap;
+    const local = y - this.listTop - this.rowGap + this.scrollY;
+    const i = Math.floor(local / step);
+    if (i < 0 || i >= this.visible.length || local - i * step > this.rowH) return null;
+    return this.visible[i].move;
   }
 
   private setFilter(f: Filter): void {
@@ -247,7 +130,7 @@ export class MovesScene extends Phaser.Scene {
   }
 
   private stepFilter(d: number): void {
-    const all: Filter[] = ['all', ...TYPE_IDS];
+    const all: Filter[] = ['all', 'discs', ...TYPE_IDS];
     const i = all.indexOf(this.filter);
     this.setFilter(all[(i + d + all.length) % all.length]);
   }
@@ -261,15 +144,21 @@ export class MovesScene extends Phaser.Scene {
 
   private applyFilter(): void {
     const typeOrder = (m: MoveData) => TYPE_IDS.indexOf(m.type);
+    const discNum = (m: MoveData) => discForMove(m.id)?.id ?? '';
     this.visible = this.rows
-      .filter((r) => this.filter === 'all' || r.move.type === this.filter)
+      .filter((r) => {
+        if (this.filter === 'all') return true;
+        if (this.filter === 'discs') return !!discForMove(r.move.id);
+        return r.move.type === this.filter;
+      })
       .sort((a, b) => {
         if (this.sort === 'power') return b.move.power - a.move.power || a.move.name.localeCompare(b.move.name);
         if (this.sort === 'name') return a.move.name.localeCompare(b.move.name, 'es');
+        if (this.filter === 'discs') return discNum(a.move).localeCompare(discNum(b.move));
         return typeOrder(a.move) - typeOrder(b.move) || a.move.power - b.move.power;
       });
     for (const r of this.rows) r.setVisible(false);
-    this.pills.forEach((p) => p.setSelected(p.filter === this.filter));
+    this.pills.forEach((p) => p.setSelected(p.key === this.filter));
     this.emptyText.setVisible(this.visible.length === 0);
   }
 
@@ -294,18 +183,18 @@ export class MovesScene extends Phaser.Scene {
     const margin = Math.round(Phaser.Math.Clamp(short * 0.035, 10, 24));
     const gap = Math.round(margin * 0.6);
 
-    // Fila de arriba: Volver · título · orden.
-    const btnH = Math.round(Phaser.Math.Clamp(short * 0.1, 38, 52));
-    const backW = Math.round(btnH * 2.2);
-    const sortW = Math.round(btnH * 3.6);
+    // Fila de arriba: Volver · pestañas · orden.
+    const btnH = Math.round(Phaser.Math.Clamp(short * 0.1, 36, 50));
+    const backW = Math.round(btnH * 2.1);
+    const sortW = Math.round(btnH * 3.5);
     this.backButton.resize(backW, btnH).setPosition(margin + backW / 2, margin + btnH / 2);
     this.sortButton.resize(sortW, btnH).setPosition(width - margin - sortW / 2, margin + btnH / 2);
-    const titleFs = Math.round(Phaser.Math.Clamp(btnH * 0.6, 18, 30));
-    this.title.setFontSize(titleFs).setPosition(width / 2, margin + btnH / 2);
-    this.title.setVisible(width - backW - sortW - margin * 4 > this.title.width);
+    const tabW = Math.min(Math.round(btnH * 3), (width - backW - sortW - margin * 4 - gap) / 2);
+    this.tabs.creatures.resize(tabW, btnH).setPosition(width / 2 - gap / 2 - tabW / 2, margin + btnH / 2);
+    this.tabs.moves.resize(tabW, btnH).setPosition(width / 2 + gap / 2 + tabW / 2, margin + btnH / 2);
 
-    // Filtros por tipo: en una fila si caben; si no, en dos.
-    const pillH = Math.round(Phaser.Math.Clamp(short * 0.075, 30, 40));
+    // Filtros: en una fila si caben; si no, en dos.
+    const pillH = Math.round(Phaser.Math.Clamp(short * 0.075, 28, 38));
     const pillFs = Math.round(pillH * 0.4);
     const avail = width - margin * 2;
     const widths = this.pills.map((p) => p.measure(pillFs));
@@ -352,5 +241,6 @@ export class MovesScene extends Phaser.Scene {
     this.maxScroll = Math.max(0, contentH - (height - this.listTop));
     this.emptyText.setFontSize(fs).setPosition(width / 2, this.listTop + 60);
     this.scrollTo(this.scrollY);
+    this.sheet.layout();
   }
 }
