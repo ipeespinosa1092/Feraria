@@ -1,5 +1,7 @@
 # Feraria — instrucciones para Claude Code
 
+Las reglas del juego están en docs/REGLAS.md. Léelo al empezar cada sesión. Si cambia una regla, actualízalo en el mismo commit.
+
 Lee este archivo entero al empezar cada sesión.
 
 ## Quién soy y cómo hablarme
