@@ -26,4 +26,4 @@ export const COLORS = {
 export const TEXT_RESOLUTION = Math.min(window.devicePixelRatio || 1, 3);
 
 // Los sprites de criatura miden esto; al ampliarlos se usa siempre un múltiplo entero.
-export const SPRITE_SIZE = 96;
+export const SPRITE_SIZE = 128;

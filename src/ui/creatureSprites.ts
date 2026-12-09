@@ -21,8 +21,8 @@ export function preloadCreatureSprites(scene: Phaser.Scene): void {
 
 /**
  * Tamaño en pantalla de un sprite que debe caber en `maxPx`.
- * Si cabe a 96 px o más, se usa un múltiplo entero de 96 (2×, 3×…).
- * Si ni siquiera cabe a 96, se reduce lo justo (solo pasa en pantallas muy pequeñas).
+ * Si cabe a SPRITE_SIZE px o más, se usa un múltiplo entero (2×, 3×…).
+ * Si ni siquiera cabe a SPRITE_SIZE, se reduce lo justo (solo pasa en pantallas muy pequeñas).
  */
 export function spriteDisplaySize(maxPx: number): number {
   if (maxPx >= SPRITE_SIZE) return Math.floor(maxPx / SPRITE_SIZE) * SPRITE_SIZE;

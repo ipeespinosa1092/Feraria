@@ -624,7 +624,7 @@ export class BattleScene extends Phaser.Scene {
 }
 
 /**
- * Tamaño en pantalla de una criatura (sprites de 96 px). Si está cerca de un múltiplo entero
+ * Tamaño en pantalla de una criatura (sprites de SPRITE_SIZE px). Si está cerca de un múltiplo entero
  * (2×, 3×…) se usa ese, para que los píxeles salgan todos iguales; si no, el tamaño justo
  * (los píxeles se amplían sin difuminar). Nunca pasa de `max`.
  */
