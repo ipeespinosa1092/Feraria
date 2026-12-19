@@ -14,6 +14,11 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-19 — Claude (reparto de trabajo)
+- Felipe decide que **Codex hace los mapas** y Claude el resto. Apuntado en `AGENTS.md` («Quién hace qué», con la lista de archivos), `CLAUDE.md` y `FERARIA_MASTER.md`.
+- `FERARIA_COMPLETO.zip` rehecho con todo lo de hoy.
+- El juego no cambia.
+
 ## 2026-12-19 — Claude (puesta al día de reglas)
 - `docs/REGLAS.md` sustituido por la versión del 19-12 del chat de diseño y nuevo `docs/ALBUM_CRIATURAS.md` (plan del álbum, solo referencia).
 - Tabla de tipos del juego igual que la aprobada (`src/data/types.ts`): 6 ventajas nuevas (Ignis>Umbra, Terra>Lux, Ventus>Fortis, Fortis>Glacies, Umbra>Natura, Lux>Machina). Se nota en combate. Simulador: victorias de 33 % a 60 % (antes 33 % a 68 %); no se han tocado estadísticas.

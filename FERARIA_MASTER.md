@@ -316,6 +316,7 @@ Capas de cada zona: `suelo`, `decoracion`, `decoracion2`, `encima` (tapa al juga
 `docs/PASO_04.md`: monstruos «borrones de tinta» (enemigos no capturables, ~60 % Fera en el mapa 1) que se mueven por el **mapa de prueba**, combates al tocarlos, vida que se arrastra, experiencia con tope nivel 15, casilla de «fuente» que cura (provisional). *Nota: este brief habla del mapa de prueba y de «las 7» criaturas; el juego ya tiene el mapa 1 por zonas y 9 criaturas. Aclarar con Felipe antes de empezarlo.*
 
 ### 9.5 Reglas obligatorias para construir mapas
+Los mapas los hace **Codex** desde el 19-12-2026.
 Están en `CLAUDE.md` / `AGENTS.md` (sección Mapas): piezas solo del catálogo comprobado; nada se sobrescribe sin error; ningún objeto se puede pisar (base sólida + capa `encima`); trigo = Trigo1 + Trigo2 en la casilla de encima; revisión visual de cada zona (vista con cuadrícula y captura en el juego) antes de dar nada por terminado.
 
 ---
@@ -426,8 +427,8 @@ npm.cmd run dev          # abre http://localhost:5173 (también accesible desde 
 - Cada paso: plan corto → OK de Felipe → construir solo ese paso → probar → commit en español → push → comprobar el enlace público.
 - Si falta una regla, **preguntar, nunca inventarla**.
 - Commits pequeños y frecuentes: son el «botón de deshacer» de Felipe.
-- Desde el 19-12-2026 trabajan **dos agentes** (Claude Code y ChatGPT Codex) sobre el mismo repositorio: ver `AGENTS.md` (reglas comunes) y `CHANGELOG.md` (registro común).
-- Historial: 35 commits del 04-12-2026 al 09-12-2026 (ver `git log`).
+- Desde el 19-12-2026 trabajan **dos agentes** (Claude Code y ChatGPT Codex) sobre el mismo repositorio: ver `AGENTS.md` (reglas comunes) y `CHANGELOG.md` (registro común). **Reparto (19-12-2026): Codex hace los mapas** (generador, piezas, zonas, tilesets y pantallas de mapa); Claude Code hace el resto. Lista exacta de archivos en `AGENTS.md`, «Quién hace qué».
+- Historial: desde el 04-12-2026; ver `git log` y `CHANGELOG.md`.
 
 ---
 

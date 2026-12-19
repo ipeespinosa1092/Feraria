@@ -4,7 +4,7 @@ Las reglas del juego están en docs/REGLAS.md. Léelo al empezar cada sesión. S
 
 Lee este archivo entero al empezar cada sesión.
 
-Desde el 19-12-2026 también trabaja ChatGPT Codex en este proyecto. Lee además `FERARIA_MASTER.md` (traspaso: qué hay hecho y dónde) y la sección «Trabajar dos agentes en el mismo proyecto» de `AGENTS.md`, y apunta cada cambio en `CHANGELOG.md`.
+Desde el 19-12-2026 también trabaja ChatGPT Codex en este proyecto. Lee además `FERARIA_MASTER.md` (traspaso: qué hay hecho y dónde) y la sección «Trabajar dos agentes en el mismo proyecto» de `AGENTS.md`, y apunta cada cambio en `CHANGELOG.md`. **Los mapas los hace Codex**: no toques los archivos de mapas (lista en `AGENTS.md`, «Quién hace qué») salvo que te lo pida.
 
 ## Quién soy y cómo hablarme
 - Soy Felipe. Soy principiante: no sé programar y no voy a leer el código.

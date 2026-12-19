@@ -59,6 +59,12 @@ Juego personal de coleccionar criaturas, con combates por turnos estilo Pokémon
 - Si cambias algo que describe `FERARIA_MASTER.md` (una pantalla nueva, un archivo nuevo, una regla que pasa de «decidido» a «hecho»), actualízalo en el mismo commit.
 - Mensajes de commit en español, cortos y que digan qué cambia para el jugador.
 
+### Quién hace qué (decidido por Felipe el 19-12-2026)
+- **Codex se encarga de los mapas.** Es suyo todo lo de los mapas: `tools/generar-zonas.mjs`, `tools/generate-map.mjs`, `tools/data/piezas.mjs`, `tools/catalogo-piezas.mjs`, `tools/preparar-recursos.mjs`, `tools/preparar-extras.mjs`, `tools/lib/autotile.mjs`, `tools/lib/piezas.mjs`, `public/assets/mapa1/`, `public/assets/mapas/`, `recursos/piezas/`, `recursos/vistas/`, los tilesets de `recursos/originales/`, `src/world/`, `src/scenes/ZoneScene.ts`, `src/scenes/ZoneHudScene.ts`, `src/scenes/WorldScene.ts`, `src/scenes/WorldHudScene.ts` y los briefs de mapas (`docs/MAPA1_*.md`).
+- **Claude Code se encarga del resto** (combate, criaturas, ataques, datos, Enciclopedia, interfaz, cartas…) y no toca los archivos de mapas salvo que Felipe se lo pida.
+- Lo compartido (`src/data/worldConfig.ts`, `src/main.ts`, `src/ui/`, `docs/REGLAS.md`, `FERARIA_MASTER.md`, `CHANGELOG.md`, `package.json`): se puede tocar, pero cambios pequeños, apuntados en `CHANGELOG.md` y sin romper lo del otro.
+- Cuando un mapa necesite algo del otro lado (por ejemplo, empezar un combate al tocar un borrón), quien lo necesita lo pide a Felipe; no reescribe lo del otro por su cuenta.
+
 ## Comprobar antes de cada commit
 - `npm.cmd run build` tiene que terminar sin errores (comprueba la tabla de ataques, TypeScript y compila).
 - Si tocas el combate o los datos de criaturas/ataques: `node tools/run-sim.mjs` y mira que el equilibrio no se rompa.
