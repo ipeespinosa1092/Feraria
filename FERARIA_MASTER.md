@@ -165,7 +165,8 @@ Lógica pura del combate (sin pantallas): crear luchador, calcular daño, orden 
 | `simulate.ts` | Simulador de equilibrio: miles de combates, turnos medios y % de victorias. |
 | `comprobar-ataques.ts` | Valida `ataques.csv` (se ejecuta solo antes de cada build). |
 | `generate-map.mjs` | Arte provisional y mapa de prueba del paso 3. |
-| `preparar-sendero.mjs` | Convierte el arte de `recursos/originales/sendero/` en las piezas de Z1 y el protagonista viajero del mapa 1. Para rehacer solo la muestra tras revisar el catálogo, usar `node tools/generar-zonas.mjs --sendero --forzar --vista`. Las demás zonas conservan su paisaje anterior. |
+| `preparar-sendero.mjs` | Convierte el arte de `recursos/originales/sendero/` en las piezas de Z1 y el protagonista viajero del mapa 1. Para rehacer solo la muestra tras revisar el catálogo, usar `node tools/generar-zonas.mjs --sendero --forzar --vista`. |
+| `preparar-trigales.mjs` | Crea el atlas compartido de las otras 15 zonas con `campo.png`, `granja.png` y `suelos.png` de la misma carpeta. Ejecutar después de preparar el Sendero y antes de revisar el catálogo y generar zonas. [Galería](recursos/vistas/trigales.md). |
 | `generar-zonas.mjs` | Genera las 16 zonas del mapa 1 y `mapa1.json`. `--forzar` las rehace (borra retoques en Tiled); `--vista` guarda las vistas en `recursos/vistas/`. |
 | `data/piezas.mjs` | **Catálogo comprobado** de piezas de varias casillas (árboles, rocas, gavillas…). |
 | `catalogo-piezas.mjs` | Dibuja cada pieza en `recursos/piezas/` y comprueba que no esté cortada. |
@@ -192,7 +193,7 @@ Flujo: **Título → Menú de mapas →** {Mapa 1 · Mapa de prueba · Combate d
 
 1. **Combate de prueba**: eliges tu criatura, la rival (o «Aleatoria») y el fondo; combate 1 contra 1 a nivel 5; pantalla de resultado; volver. No hay equipo, experiencia ni guardado.
 2. **Mapa de prueba** (paso 3): mapa de 30×28 casillas de 16 px con arte provisional; movimiento por casillas en 4 direcciones; cruceta táctil (solo en pantallas táctiles) y flechas/WASD; obstáculos; casilla de salida con cartel «Fin del mapa de prueba».
-3. **Mapa 1 «Los trigales» (parte B)**: 16 zonas de 15×10 casillas de 32 px, una pantalla cada una, con fundido al cruzar puertas. Hay botón de acción para **mirar** objetos (borrones, rival, Orden, alfa, Creddie, cofres, hoguera, carteles): dicen qué son pero **todavía no hacen nada**. Minimapa. Modo desarrollo con `?dev=1` (saltar a cualquier zona y ver la cuadrícula).
+3. **Mapa 1 «Los trigales» (parte B)**: 16 zonas de 15×10 casillas de 96 px en Tiled (32 px en el juego antes del zoom), una pantalla cada una, con fundido al cruzar puertas. Hay botón de acción para **mirar** objetos (borrones, rival, Orden, alfa, Creddie, cofres, hoguera, carteles): dicen qué son pero **todavía no hacen nada**. Minimapa. Modo desarrollo con `?dev=1` (saltar a cualquier zona y ver la cuadrícula).
 4. **Enciclopedia editable**: ver y editar criaturas (estadísticas, habilidades por rango, tipos de disco, ataques por nivel), ataques (nombre, tipo, potencia, precisión, descripción, efectos) y habilidades. Lo editado se guarda en ese aparato y se usa al momento, también en combate; las filas cambiadas llevan marca naranja. Botón **Cambios → «Copiar cambios para Claude»** genera un texto (prefijo `FERARIA-CAMBIOS`) que el agente pega en `datos/cambios.json` para que valga para todos. La Enciclopedia avisa si una criatura no suma 225.
 5. **Animaciones de combate**: entrada deslizándose, respiración, embestida, temblor y parpadeo al recibir, KO hundiéndose; una animación por cada uno de los 72 ataques y para los efectos; 17 fondos (los animados, animados).
 

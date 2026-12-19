@@ -293,7 +293,7 @@ export class ZoneScene extends Phaser.Scene {
     this.player.setDepth(DEPTH.actors + (this.tile.y + 1) * T / 1000 + 0.0001);
     this.placePlayer();
     this.drawDev();
-    this.hud?.onZoneChanged();
+    this.hud?.onZoneChanged(entry?.side === 'norte');
   }
 
   /** Barrera de tinta en una puerta cerrada (en la parte A se puede cruzar igualmente). */
@@ -336,13 +336,16 @@ export class ZoneScene extends Phaser.Scene {
     const zw = this.W * T;
     const zh = this.H * T;
     const { width, height } = this.scale;
-    let z = Math.min(width / zw, height / zh);
+    // La cabeza sobresale de la primera casilla al llegar desde el norte.
+    const headroom = PLAYER_MARKER.frameHeight * PLAYER_MARKER.scale - T;
+    let z = Math.min(width / zw, height / (zh + headroom));
     // En pantallas grandes, aumento entero para que los píxeles salgan todos iguales.
     if (z >= 2) z = Math.floor(z);
     this.zoom = z;
     const cam = this.cameras.main;
     cam.setZoom(z);
-    cam.centerOn(zw / 2, zh / 2);
+    const offset = Math.max(0, headroom - (height / z - zh) / 2);
+    cam.centerOn(zw / 2, zh / 2 - offset);
     this.placePlayer();
     this.hud?.layout();
   }
@@ -353,7 +356,8 @@ export class ZoneScene extends Phaser.Scene {
     const zw = this.W * T * this.zoom;
     const zh = this.H * T * this.zoom;
     const { width, height } = this.scale;
-    return new Phaser.Geom.Rectangle((width - zw) / 2, (height - zh) / 2, zw, zh);
+    const top = Math.max((height - zh) / 2, (PLAYER_MARKER.frameHeight * PLAYER_MARKER.scale - T) * this.zoom);
+    return new Phaser.Geom.Rectangle((width - zw) / 2, top, zw, zh);
   }
 
   // -------------------------------------------------------------------------

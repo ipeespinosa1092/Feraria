@@ -38,7 +38,7 @@ const H_TILES = 10;
 // Tilesets (se incrustan en cada zona; Phaser no lee tilesets externos)
 // ---------------------------------------------------------------------------
 const ORIGINAL = ['pueblo_trigo', 'granja_maz', 'autotiles', 'tinta', 'colision', 'objetos', 'extras'];
-const TILESET_NAMES = [...ORIGINAL, 'sendero'];
+const TILESET_NAMES = [...ORIGINAL, 'sendero', 'trigales'];
 const tilesets = {};
 let nextGid = 1;
 for (const name of TILESET_NAMES) {
@@ -46,7 +46,6 @@ for (const name of TILESET_NAMES) {
   tilesets[name] = { ...ts, firstgid: nextGid };
   nextGid += ts.def.tilecount;
 }
-const AT = JSON.parse(readFileSync(join(ROOT, 'tools', 'data', 'autotiles-indice.json'), 'utf8'));
 const OBJ = JSON.parse(readFileSync(join(ROOT, 'tools', 'data', 'objetos-indice.json'), 'utf8'));
 
 // Solo se usan piezas que pasan la comprobación del catálogo.
@@ -59,15 +58,16 @@ const OBJ = JSON.parse(readFileSync(join(ROOT, 'tools', 'data', 'objetos-indice.
 }
 
 const gidOf = (ts, id) => tilesets[ts].firstgid + id;
-const PT = (id) => gidOf('pueblo_trigo', id);
-const INK = (i) => gidOf('tinta', i);
-const COL = gidOf('colision', 0);
+const field = id => gidOf('trigales',id);
+const INK = i => field(216+i);
+const COL = field(215);
 const OBJGID = (name) => {
+  const sprite = ['rival','soldado_orden','cofre_captura','cofre_objetos','cofre_raro'].indexOf(name);
+  if(sprite>=0) return field(208+sprite);
   const i = OBJ.indexOf(name);
   if (i < 0) throw new Error(`Objeto desconocido: ${name}`);
   return gidOf('objetos', i);
 };
-const atTile = (key, k = 0) => gidOf('autotiles', AT[key].first + k);
 const pieceRows = (p) => rowsOf(p, tilesets[p.ts].def.columns);
 const tileEmpty = (ts, id) => emptyIn(tilesets[ts], id);
 
@@ -89,11 +89,8 @@ const DOOR_CELLS = {
   sur: [[6, 9], [7, 9], [8, 9]],
 };
 
-// Valla (casillas de Pueblo Trigo)
-const FENCE = { h: 188, v: 195, vR: 198, tl: 187, tr: 190, bl: 203, br: 206, post: 196 };
-
 // Terrenos (autotiles) que se dibujan en la capa de decoración y por tanto apartan casillas.
-const DECO_TERRAINS = ['charco', 'flor1', 'flor2', 'agua'];
+const DECO_TERRAINS = ['charco', 'agua'];
 
 // ---------------------------------------------------------------------------
 // Zona
@@ -150,18 +147,10 @@ class Zone {
   }
 
   /** Hierba de base con variaciones. */
-  grass(opts = {}) {
-    const tufts = [2, 3, 4, 10, 11, 12];
-    const clover = [9, 15, 17, 25];
-    for (let y = 0; y < H_TILES; y++) {
-      for (let x = 0; x < W_TILES; x++) {
-        const v = this.r();
-        let id = 1;
-        if (v < (opts.tufts ?? 0.22)) id = tufts[Math.floor(this.r() * tufts.length)];
-        else if (v < (opts.tufts ?? 0.22) + (opts.clover ?? 0.04)) id = clover[Math.floor(this.r() * clover.length)];
-        this.set('suelo', x, y, PT(id));
-      }
-    }
+  grass() {
+    const ox=Math.floor(this.r()*10), oy=Math.floor(this.r()*10);
+    for(let y=0;y<H_TILES;y++) for(let x=0;x<W_TILES;x++)
+      this.set('suelo',x,y,field(224+(x+ox)%10+10*((y+oy)%10)));
   }
 
   /** Marca casillas de un terreno (autotile). `cells` = [[x, y], ...]. */
@@ -227,32 +216,6 @@ class Zone {
     }
   }
 
-  tree(dx, dy, variant = 'arbol', opts = {}) {
-    // 5 filas: 3 de copa por encima del jugador; la copa baja y el tronco no se pueden pisar.
-    this.piece(variant, dx, dy, opts);
-  }
-  /** Abeto pequeño: las dos filas de arriba por encima del jugador, las dos de abajo sólidas. */
-  bush(dx, dy) {
-    this.piece('arbusto', dx, dy);
-  }
-  /** Fila de árboles en el borde de arriba (se ve solo la parte baja). */
-  forestTop(x0 = -1, x1 = 15, dy = -2) {
-    let k = 0;
-    for (let x = x0; x <= x1; x += 3) {
-      this.tree(x, dy - (k % 2 === 1 ? 1 : 0), k % 3 === 2 ? 'arbolAzul' : 'arbol', { borde: true });
-      k++;
-    }
-  }
-  /** Fila de árboles en el borde de abajo (se ve la copa). */
-  forestBottom(x0 = -1, x1 = 15, dy = 7) {
-    let k = 0;
-    for (let x = x0; x <= x1; x += 3) {
-      const v = k % 3 === 1 ? 'arbolAzul' : 'arbol';
-      this.piece(v, x, dy + (k % 2), { borde: true, macizo: true });
-      k++;
-    }
-  }
-
   /**
    * Campo de trigo (no se puede atravesar). En cada casilla: Trigo1 (cuerpo de la planta)
    * y Trigo2 (espigas) en la casilla de encima: en "encima" si esa casilla no es trigo
@@ -267,18 +230,18 @@ class Zone {
       if (String(this.occ.get(k)).startsWith('espigas de trigo')) {
         this.encima[this.i(x, y)] = 0;
         this.occ.delete(k);
-        this.set('deco2', x, y, atTile('trigo2'));
+        this.set('deco2', x, y, field(344+x%10));
       }
       this.reserve(x, y, who);
-      this.set('deco', x, y, arte ? arte.cuerpo(x) : atTile('trigo1'));
+      this.set('deco', x, y, arte ? arte.cuerpo(x) : field((y%5===0 ? 324 : 486+10*(y%5))+x%10));
       this.solid(x, y);
     }
     for (const [x, y] of cells) {
       if (y === 0) continue;
-      if (this.wheatCells.has(`${x},${y - 1}`)) this.set('deco2', x, y - 1, atTile('trigo2'));
+      if (this.wheatCells.has(`${x},${y - 1}`)) this.set('deco2', x, y - 1, field(344+x%10));
       else {
         this.reserve(x, y - 1, `espigas de ${who}`);
-        this.set('encima', x, y - 1, arte ? arte.espigas(x) : atTile('trigo2'));
+        this.set('encima', x, y - 1, arte ? arte.espigas(x) : field(344+x%10));
       }
     }
   }
@@ -286,29 +249,14 @@ class Zone {
   /** Valla rectangular. `gaps` = casillas sin valla. */
   fenceRect(x0, y0, x1, y1, gaps = []) {
     const g = new Set(gaps.map(([x, y]) => `${x},${y}`));
-    const who = `valla (${x0},${y0})`;
-    const put = (x, y, id) => {
-      if (g.has(`${x},${y}`)) return;
-      this.reserve(x, y, who);
-      this.set('deco', x, y, PT(id));
-      this.solid(x, y);
-    };
-    for (let x = x0; x <= x1; x++) {
-      put(x, y0, x === x0 ? FENCE.tl : x === x1 ? FENCE.tr : FENCE.h);
-      put(x, y1, x === x0 ? FENCE.bl : x === x1 ? FENCE.br : FENCE.h);
-    }
-    for (let y = y0 + 1; y < y1; y++) {
-      put(x0, y, FENCE.v);
-      put(x1, y, FENCE.vR);
+    for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){
+      if(g.has(x+','+y)) continue;
+      if(y===y0 || y===y1) this.piece('tramo',x,y);
+      else if(x===x0 || x===x1) this.piece('poste',x,y);
     }
   }
-  fenceH(x0, x1, y) {
-    const who = `valla (${x0},${y})`;
-    for (let x = x0; x <= x1; x++) {
-      this.reserve(x, y, who);
-      this.set('deco', x, y, PT(FENCE.h));
-      this.solid(x, y);
-    }
+  fenceH(x0,x1,y) {
+    for(let x=x0;x<=x1;x++) this.piece('tramo',x,y);
   }
 
   /** Mancha de tinta pequeña (0-3) o charco grande ('grande', ocupa 2×2). Va sobre el suelo libre. */
@@ -406,7 +354,7 @@ class Zone {
     // Autotiles: cada casilla mira a sus 8 vecinos para elegir la pieza.
     for (const [key, set] of Object.entries(this.terrains)) {
       const has = (x, y) => (!this.in(x, y) ? set.has(`${Math.min(14, Math.max(0, x))},${Math.min(9, Math.max(0, y))}`) : set.has(`${x},${y}`));
-      const layer = key === 'charco' || key === 'flor1' || key === 'flor2' ? 'deco' : 'suelo';
+      const layer = key === 'charco' ? 'deco' : 'suelo';
       for (const k of set) {
         const [x, y] = k.split(',').map(Number);
         if (!this.in(x, y)) continue;
@@ -419,7 +367,7 @@ class Zone {
         if (has(x - 1, y + 1)) m |= SW;
         if (has(x - 1, y)) m |= W;
         if (has(x - 1, y - 1)) m |= NW;
-        this.set(layer, x, y, atTile(key, blobIndex(m)));
+        this.set(layer, x, y, field(({ camino:354, agua:401, charco:448 })[key] + blobIndex(m)));
         if (key === 'agua') this.solid(x, y);
       }
     }
@@ -427,7 +375,7 @@ class Zone {
     for (const k of this.wheatCells) {
       const [x, y] = k.split(',').map(Number);
       if (!this.in(x, y) || y + 1 >= H_TILES || this.wheatCells.has(`${x},${y + 1}`)) continue;
-      this.deco[this.i(x, y)] = gidOf('extras', 0);
+      this.deco[this.i(x, y)] = field(334+x%10);
     }
     // Comprobación: ningún objeto se puede pisar. Lo que no es sólido tiene que ir por encima del jugador.
     for (const c of this.pieceCells) {
@@ -544,7 +492,7 @@ class Zone {
         layer(5, 'colisiones', this.col, { opacity: 0.6 }),
         { id: 6, name: 'objetos', type: 'objectgroup', draworder: 'topdown', x: 0, y: 0, opacity: 1, visible: true, objects },
       ],
-      tilesets: (this.id === 'Z1' ? ['sendero'] : ORIGINAL).map((name) => {
+      tilesets: (this.id === 'Z1' ? ['sendero'] : ['objetos','sendero','trigales']).map((name) => {
         const { def, firstgid } = tilesets[name];
         const { type, version, tiledversion, ...rest } = def;
         return { firstgid, ...rest, image: `../tilesets/${def.image}` };
@@ -641,10 +589,7 @@ function enemy(z,x,y,nivel,extra={}) {
 
 function fire(z,x,y) {
   z.area('hoguera','hoguera',x,y,2,1,{ usos:1, cura:true, revive:true, asegura_cartas:true });
-  for (let i=0;i<2;i++) {
-    z.set('deco',x+i,y,atTile('hoguera',i));
-    z.solid(x+i,y);
-  }
+  z.piece('fuego',x,y-1,{who:'hoguera'});
 }
 
 const ZONES = {
@@ -675,8 +620,10 @@ const ZONES = {
     z.grass();
     z.path([0,4,4,2], [3,2,2,4], [5,2,5,1], [9,3,2,3], [11,4,4,2]);
     z.wheat([...z.rect(0,0,15,2), ...z.rect(0,7,15,3), ...z.rect(5,4,4,2)]);
-    z.piece('gavilla', 1, 2);
-    z.piece('gavilla2', 12, 2);
+    z.piece('girasoles', 1, 2);
+    z.piece('bayas',10,2);
+    z.piece('haz', 12, 2);
+    z.piece('manzanas',13,3);
     z.ink(11,5,1);
     enemy(z, 10, 4, 5, { obligatorio: true, tutorial: true });
   },
@@ -686,61 +633,70 @@ const ZONES = {
     z.path([0,4,4,2], [3,1,2,8], [5,1,6,2], [5,7,7,2], [10,3,2,4],
       [12,4,3,2], [6,0,3,1], [6,9,3,1]);
     z.fenceRect(5,3,9,6, [[9,4],[9,5]]);
-    z.piece('gavilla',6,4);
-    z.piece('saco',8,4);
-    z.piece('montones',0,0);
+    z.piece('haz',6,4);
+    z.piece('grano',8,4);
+    z.piece('pacas',0,0);
+    z.piece('prímulas',2,3);
     z.fenceH(3,4,0);
-    z.piece('barril',12,1);
+    z.piece('tonel',12,1);
+    z.piece('bayas',10,1);
     z.fenceH(10,14,0);
     z.fenceH(10,14,9);
-    z.piece('gavilla3',13,1);
-    z.piece('carroFlores',0,7);
-    z.piece('caja',12,7);
+    z.piece('haz',13,1);
+    z.piece('carroJardin',0,7);
+    z.piece('manzanas',12,7);
+    z.piece('girasoles',13,7);
     z.thing('sobre',10,5,'cofre_captura',{ tipo:'sobre', cartas:1, obligatorio:true, tutorial:true });
   },
 
   Z3a(z) {
-    z.grass({ tufts:0.31 });
+    z.grass();
     z.path([6,7,3,3],[3,6,6,1],[3,2,2,4],[5,2,7,1]);
-    z.tree(0,0);
-    z.tree(12,0,'arbolAzul');
-    z.terrain('agua',z.rect(6,4,3,2));
-    z.piece('roca',6,2);
-    z.piece('rocaPlana',6,6);
-    z.piece('rocaAlta',9,4);
-    z.piece('barril',5,4);
-    z.piece('enredadera',1,7);
-    z.terrain('flor2',z.rect(11,7,3,2));
+    z.piece('roble',0,0);
+    z.piece('olmo',11,4);
+    z.piece('pozo',6,2);
+    z.piece('musgo',1,6);
+    z.piece('cantos',9,6);
+    z.piece('girasoles',12,0);
+    z.piece('tonel',1,5);
+    z.piece('bayas',9,8);
+    z.piece('malvas',3,8);
+    z.wheat(z.rect(4,0,7,1));
     enemy(z,4,4,6);
     z.thing('cofre_objetos',11,2,'cofre_objetos',{ tipo:'cofre', cofre:'objetos', recompensa:'pocion', cantidad:1, aparece:'tras_vencer_todos' });
   },
 
   Z3b(z) {
-    z.grass({ tufts:0.35 });
+    z.grass();
     z.path([7,0,2,2],[7,2,3,1],[9,3,1,4],[9,7,5,1],[13,4,1,3],[14,4,1,2]);
     z.fenceRect(0,0,14,9,[[6,0],[7,0],[8,0],[14,4],[14,5]]);
-    for (const x of [1,4,10]) z.piece('surcos',x,1,{layer:'suelo'});
-    z.piece('tierraArada',10,4,{layer:'suelo'});
-    z.piece('enredadera',7,4);
-    z.piece('barril',6,4,{macizo:true});
-    z.piece('rocaAlta',1,4);
+    for(const x of [1,4,10]) for(const y of [1,2,3]) z.piece('coles',x,y);
+    z.piece('bayas',7,4);
+    z.piece('tonel',6,4);
+    z.piece('musgo',1,4);
+    z.piece('malvas',11,4);
+    z.piece('manzanas',12,3);
     z.terrain('charco',z.rect(2,6,2,2));
     z.ink(5,4,0);
     z.ink(9,8,2);
     enemy(z,4,5,7);
     enemy(z,10,7,8);
-    z.sprinkle(['matojo','flores'],9,[1,1,13,8]);
+
   },
 
   Z4(z) {
     z.grass();
     z.path([0,4,5,2],[4,2,2,6],[6,2,5,1],[10,3,2,5],[12,4,3,2],[6,7,4,2],[6,9,3,1]);
-    z.forestTop(-1,2,-2);
-    z.forestTop(12,15,-2);
-    z.piece('farola',6,3,{macizo:true});
-    z.piece('barril',8,4,{macizo:true});
+    z.piece('roble',0,0);
+    z.piece('olmo',11,0);
+    z.wheat(z.rect(4,0,7,1));
+    z.piece('malvas',2,7);
+    z.piece('bayas',9,6);
+    z.piece('farolEspiga',6,3,{macizo:true});
+    z.piece('tonel',8,4,{macizo:true});
+    z.piece('grano',8,5);
     z.fenceH(0,3,6);
-    z.piece('gavilla',1,7);
+    z.piece('haz',1,7);
     z.wheat(z.rect(12,7,3,3));
     z.thing('rival',11,5,'rival',{ tipo:'rival', nombre_rival:'Rival', criaturas:2, nivel:8, obligatorio:true });
   },
@@ -748,11 +704,15 @@ const ZONES = {
   Z4b(z) {
     z.grass();
     z.path([0,4,4,2],[3,2,2,2],[5,1,5,2],[6,0,3,1],[3,6,7,2]);
-    z.piece('silo',9,2);
-    z.piece('montones',0,0);
+    z.piece('granero',9,1);
+    z.piece('bayas',12,7);
+    z.piece('manzanas',10,7);
+    z.piece('pacas',0,0);
+    z.piece('prímulas',2,3);
     z.fenceH(3,4,0);
-    z.piece('gavilla2',5,4,{macizo:true});
-    z.piece('gavilla',1,7);
+    z.piece('tonel',5,4);
+    z.piece('grano',5,5);
+    z.piece('haz',1,7);
     fire(z,7,5);
     z.fenceH(3,8,9);
   },
@@ -765,9 +725,12 @@ const ZONES = {
     z.fenceH(0,4,0);
     z.fenceH(10,14,0);
     z.fenceH(10,11,9);
-    z.piece('gavilla',0,1);
-    z.piece('gavilla2',13,1);
-    z.forestBottom(-1,2,7);
+    z.piece('haz',0,1);
+    z.piece('haz',13,1);
+    z.piece('roble',0,6,{macizo:true});
+    z.piece('malvas',4,8);
+    z.piece('girasoles',11,1);
+    z.piece('cantos',1,2);
     z.ink(11,4,0);
     z.ink(4,6,1);
     z.ink(12,8,'grande');
@@ -775,22 +738,23 @@ const ZONES = {
   },
 
   Z5b(z) {
-    z.grass({ tufts: 0.3, clover: 0.1 });
+    z.grass();
     z.path([6, 7, 3, 3]);
-    // árboles en las esquinas de arriba (la «loma» se quitó: en el tileset no hay una entera)
-    z.tree(0, 0);
-    z.tree(12, 0, 'arbolAzul');
-    z.forestBottom(-2, -2, 6);
-    z.forestBottom(13, 13, 6);
-    z.piece('roca', 3, 6);
-    z.piece('rocaAlta', 11, 5);
-    z.piece('rocaPlana', 9, 8);
+    z.piece('roble',0,0);
+    z.piece('olmo',11,0);
+    z.piece('olmo',-1,6,{borde:true,macizo:true});
+    z.piece('roble',12,6,{borde:true,macizo:true});
+    z.piece('musgo',3,6);
+    z.piece('bayas',11,5);
+    z.piece('cantos',9,8);
+    z.piece('malvas',4,0);
+    z.piece('girasoles',9,0);
     z.ink(6, 4, 'grande');
     z.ink(9, 3, 1);
     z.ink(4, 4, 3);
     z.ink(10, 6, 2);
     z.ink(5, 2, 0);
-    z.sprinkle(['flores', 'floresAzules', 'matojo'], 6, [0, 2, 15, 7]);
+
     z.thing('alfa', 7, 3, 'alfa', {
       tipo: 'alfa',
       nivel: 14,
@@ -805,13 +769,14 @@ const ZONES = {
   Z5c(z) {
     z.grass();
     z.path([0,4,4,2],[3,2,2,6],[5,2,6,1],[5,7,6,1],[10,3,2,4],[12,4,3,2],[6,0,3,2],[6,8,3,2]);
-    z.wheat([...z.rect(5,4,5,2),...z.rect(7,6,3,1),...z.rect(0,0,5,2),...z.rect(10,0,5,2),
+    z.wheat([...z.rect(5,4,1,2),...z.rect(8,4,2,2),...z.rect(7,6,3,1),...z.rect(0,0,5,2),...z.rect(10,0,5,2),
       ...z.rect(0,8,5,2),...z.rect(10,8,5,2)]);
-    z.piece('gavilla3',1,2);
+    z.piece('guardián',6,2,{macizo:true});
+    z.piece('haz',1,2);
     z.fenceH(0,2,6);
     z.fenceH(10,12,3);
     z.ink(5,6,2);
-    z.piece('gavilla2',13,2);
+    z.piece('haz',13,2);
     z.ink(4,4,1);
     z.ink(10,6,3);
     z.ink(8,2,0);
@@ -832,13 +797,18 @@ const ZONES = {
   },
 
   Z5e(z) {
-    z.grass({tufts:0.28});
+    z.grass();
     z.path([6,0,3,2],[4,2,3,1],[3,3,2,5],[5,7,8,2],[12,4,2,3],[14,4,1,2]);
     z.terrain('agua',[...z.rect(5,3,6,4),...z.rect(11,4,1,2),[7,2],[8,2]]);
-    z.tree(0,0,'arbolAzul');
-    z.piece('rocaAlta',1,6);
-    z.piece('rocaPlana',9,2);
-    z.terrain('flor1',z.rect(12,0,3,2));
+    z.piece('olmo',0,0);
+    z.piece('musgo',1,6);
+    z.piece('cantos',9,2);
+    z.piece('juncos',11,3);
+    z.piece('juncos',5,7);
+    z.piece('girasoles',0,8);
+    z.piece('juncos',8,7);
+    z.piece('malvas',13,0);
+    z.piece('bayas',12,9);
     z.fenceH(9,11,0);
     z.ink(4,4,1);
     z.ink(10,8,2);
@@ -854,8 +824,12 @@ const ZONES = {
     z.fenceH(3,4,0);
     z.fenceH(10,14,0);
     z.fenceH(12,14,3);
-    z.piece('enredadera',1,0);
-    z.piece('roca',11,8);
+    z.piece('noria',0,0);
+    z.piece('juncos',12,7);
+    z.piece('juncos',6,8);
+    z.piece('bayas',1,8);
+    z.piece('girasoles',13,8);
+    z.piece('musgo',11,8);
     z.ink(9,4,'grande');
     z.ink(11,2,0);
     z.ink(2,5,2);
@@ -865,32 +839,30 @@ const ZONES = {
   Z6b(z) {
     z.grass();
     z.path([0,4,4,2],[3,2,2,6],[5,2,5,1],[6,0,3,2],[5,7,5,1]);
-    z.piece('montones',6,3);
-    z.piece('gavilla',0,1);
-    z.piece('gavilla2',2,0);
-    z.fenceH(3,4,0);
-    z.piece('gavilla3',10,0);
-    z.piece('gavilla',12,1);
-    z.piece('gavilla3',13,4);
-    z.piece('gavilla',1,7);
-    z.piece('lona',10,6);
-    z.piece('barril',13,7);
+    z.piece('pacas',6,3);
+    z.piece('carroJardin',0,6);
+    z.piece('torreGrano',11,0);
+    z.piece('girasoles',0,1);
+    z.piece('pacas',10,6);
+    z.piece('tonel',13,7);
     z.fenceH(0,14,9);
-    fire(z,10,4);
+    fire(z,9,4);
     z.ink(4,5,3);
     z.ink(8,1,1);
   },
 
   Z6(z) {
-    z.grass({tufts:0.12});
+    z.grass();
     z.path([0,4,4,2],[3,2,2,6],[5,1,4,2],[6,0,3,1],[5,7,4,2],[6,9,3,1]);
-    z.piece('carromato',9,3);
+    z.piece('carreta',9,3);
+    z.piece('bayas',11,8);
+    z.piece('cantos',12,2);
     z.wheat([...z.rect(0,0,4,2),...z.rect(0,8,3,2)]);
     z.fenceH(5,8,4);
-    z.piece('barril',6,5);
-    z.piece('saco',7,5);
-    z.piece('gavilla3',8,5,{macizo:true});
-    z.piece('farola',10,0);
+    z.piece('tonel',6,5);
+    z.piece('grano',7,5);
+    z.piece('haz',8,5,{macizo:true});
+    z.piece('farolEspiga',10,0);
     z.ink(1,4,'grande');
     z.ink(4,3,0);
     z.ink(5,5,3);
@@ -907,7 +879,7 @@ const ZONES = {
   },
 
   Z7(z) {
-    z.grass({ tufts: 0.1 });
+    z.grass();
     z.path([6, 6, 3, 4], [4, 2, 7, 5]);
     const wheat = [];
     for (let y = 0; y < 10; y++) {
@@ -968,11 +940,12 @@ function renderPreview(zone, tiled) {
     if (!o.gid) continue;
     const { ts, id } = tileImage(o.gid);
     const c = ts.def.columns;
-    const s = o.width / 48;
+    const frame = ts.def.tilewidth;
+    const s = o.width / frame;
     for (let y = 0; y < o.height; y++) {
       for (let x = 0; x < o.width; x++) {
-        const sx = (id % c) * 48 + Math.floor(x / s);
-        const sy = Math.floor(id / c) * 48 + Math.floor(y / s);
+        const sx = (id % c) * frame + Math.floor(x / s);
+        const sy = Math.floor(id / c) * frame + Math.floor(y / s);
         img.set(Math.round(o.x) + x, Math.round(o.y - o.height) + y, ts.img.get(sx, sy));
       }
     }
@@ -1017,13 +990,14 @@ for (const zinfo of MAP.zonas) {
   const doors = doorsOf(zinfo.id);
   const z = new Zone(zinfo.id, {}, doors);
   ZONES[zinfo.id](z);
+  if(z.id!=='Z1') z.sprinkle(['prímulas'],3);
   z.build();
   if (zinfo.id === 'Z1') {
     // La primera casilla del atlas ilustrado es el marcador sólido de Tiled.
     z.col = z.col.map(gid => gid ? gidOf('sendero',0) : 0);
   }
   const tiled = z.toTiled({ zona: zinfo.id, nombre: zinfo.nombre, clase: zinfo.clase });
-  if (zinfo.id === 'Z1') {
+  {
     const size = tilesets.sendero.def.tilewidth;
     tiled.tilewidth = tiled.tileheight = size;
     for (const obj of tiled.layers[5].objects) {

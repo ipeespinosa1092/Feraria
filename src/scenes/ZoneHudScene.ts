@@ -204,7 +204,10 @@ export class ZoneHudScene extends Phaser.Scene {
   // -------------------------------------------------------------------------
   // Nombre de la zona y minimapa
   // -------------------------------------------------------------------------
-  onZoneChanged(): void {
+  private labelBelow = false;
+
+  onZoneChanged(fromNorth = false): void {
+    this.labelBelow = fromNorth;
     if (!this.zoneLabel) return;
     this.zoneLabel.setText(this.zone.zoneName());
     this.zoneLabelTween?.stop();
@@ -365,14 +368,15 @@ export class ZoneHudScene extends Phaser.Scene {
     const btnW = Math.round(btnH * 2.9);
     this.menuBtn.resize(btnW, btnH).setPosition(margin + btnW / 2, margin + btnH / 2);
 
-    // Nombre de la zona arriba en el centro
+    // Mostrar el nombre en el extremo opuesto a la entrada norte.
+    const labelY = this.labelBelow ? height - margin - btnH / 2 : margin + btnH / 2;
     const fs = Math.round(Phaser.Math.Clamp(short * 0.038, 13, 18));
-    this.zoneLabel.setFontSize(fs).setPosition(width / 2, margin + btnH / 2);
+    this.zoneLabel.setFontSize(fs).setPosition(width / 2, labelY);
     const lw = this.zoneLabel.width + fs * 1.6;
     const lh = fs * 2;
     this.zoneLabelBg.clear();
     this.zoneLabelBg.fillStyle(0x28251f, 0.8);
-    this.zoneLabelBg.fillRoundedRect(width / 2 - lw / 2, margin + btnH / 2 - lh / 2, lw, lh, lh / 2);
+    this.zoneLabelBg.fillRoundedRect(width / 2 - lw / 2, labelY - lh / 2, lw, lh, lh / 2);
 
     this.drawMinimap();
 

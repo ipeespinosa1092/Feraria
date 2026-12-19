@@ -13,6 +13,28 @@
 // comprobación de `node tools/catalogo-piezas.mjs` (ninguna pieza cortada).
 // Si cambias o añades una pieza, ejecuta el catálogo y mira su imagen en recursos/piezas/.
 export const PIECES = {
+  roble: { ts: 'trigales', rect: [0,1,4,4], base: 2 },
+  olmo: { ts: 'trigales', rect: [4,0,4,4], base: 2 },
+  torreGrano: { ts: 'trigales', rect: [8,0,4,6], base: 4 },
+  carreta: { ts: 'trigales', rect: [0,5,6,5], base: 3 },
+  granero: { ts: 'trigales', rect: [6,6,6,6], base: 4 },
+  pozo: { ts: 'trigales', rect: [12,0,3,4], base: 2 },
+  guardián: { ts: 'trigales', rect: [12,4,2,3] },
+  noria: { ts: 'trigales', rect: [12,7,3,3], base: 2 },
+  haz: { ts: 'trigales', rect: [0,10,1,2] },
+  pacas: { ts: 'trigales', rect: [1,10,3,3], base: 2 },
+  grano: { ts: 'trigales', rect: [4,10,1,1] },
+  tonel: { ts: 'trigales', rect: [5,10,1,1] },
+  musgo: { ts: 'trigales', rect: [12,10,2,2] },
+  cantos: { ts: 'trigales', rect: [14,10,2,1] },
+  manzanas: { ts: 'trigales', rect: [15,0,1,1] },
+  fuego: { ts: 'trigales', rect: [14,4,2,2] },
+  coles: { ts: 'trigales', rect: [6,12,2,1], plano: true },
+  prímulas: { ts: 'trigales', rect: [8,12,1,1], plano: true },
+  bayas: { ts: 'trigales', rect: [9,12,2,1] },
+  juncos: { ts: 'trigales', rect: [11,12,1,1] },
+  tramo: { ts: 'trigales', rect: [12,12,1,1] },
+  poste: { ts: 'trigales', rect: [13,12,1,1] },
   // Sendero ilustrado. Las filas irregulares siguen los troncos del lindero.
   lindero: { ts: 'sendero', base: 9, rows: [
     Array.from({length:15}, (_,i)=>177+i), Array.from({length:15}, (_,i)=>193+i),

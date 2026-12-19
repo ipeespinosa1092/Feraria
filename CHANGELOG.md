@@ -14,6 +14,11 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-20 — Codex (Los trigales ilustrados)
+- Las otras 15 zonas del mapa 1 estrenan paisaje, con un pozo de piedra, granero, silo, noria y espantapájaros. También cambian los dibujos del rival, del soldado y de los cofres.
+- El viajero se ve entero al entrar desde el norte. El nombre aparece abajo en esas entradas.
+- Revisadas las 16 zonas en cuadrícula y en el juego. Capturas y comprobaciones en [la galería](recursos/vistas/trigales.md). Se mantienen las conexiones, los encuentros y las recompensas.
+
 ## 2026-12-19 — Codex (prueba del Sendero)
 - El Sendero de las afueras estrena paisaje y objetos propios. El protagonista del mechón blanco y los controles nuevos acompañan al jugador en todo el mapa 1. Las otras 15 zonas conservan su paisaje anterior hasta revisar esta muestra.
 - Anotado el formato del álbum en las reglas. Su pantalla queda pendiente.
