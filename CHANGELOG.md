@@ -14,6 +14,11 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-19 — Codex (Los trigales, parte B)
+- El mapa 1 se puede recorrer por 16 zonas, con dos rutas de vuelta, dos hogueras y un aviso antes de entrar al Pastizal del alfa. El minimapa y el menú Dev muestran el nuevo recorrido.
+- El generador comprueba los bloqueos obligatorios, los giros y que los caminos no borren los surcos. Se renovaron las vistas y el documento de traspaso.
+- Se anotaron en REGLAS y en el mapa los niveles y sobres confirmados por Felipe. Los encuentros y premios siguen siendo de prueba hasta la parte C.
+
 ## 2026-12-19 — Claude (reparto de trabajo)
 - Felipe decide que **Codex hace los mapas** y Claude el resto. Apuntado en `AGENTS.md` («Quién hace qué», con la lista de archivos), `CLAUDE.md` y `FERARIA_MASTER.md`.
 - `FERARIA_COMPLETO.zip` rehecho con todo lo de hoy.

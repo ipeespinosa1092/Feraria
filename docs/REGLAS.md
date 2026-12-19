@@ -14,13 +14,13 @@ Actualizado: 19-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 ## 1. Estructura de una partida
 - [decidido] 12 mapas. Cada mapa tiene un tipo dominante (~60 % de sus criaturas). Calendario: 1 Fera · 2 Aqua · 3 Fortis · 4 Ignis · 5 Glacies · 6 Natura · 7 Machina · 8 Terra · 9 Lux · 10 Fulgur · 11 Umbra · 12 Ventus.
 - [decidido] Una vuelta a un mapa dura 10-15 minutos (mapa 1).
-- [decidido] Cada mapa está hecho de zonas pequeñas (una pantalla cada una), unas obligatorias (cerradas con tinta hasta cumplirlas) y otras opcionales. Mapa 1: 16 zonas en laberinto (brief `docs/MAPA1_V2.md`).
+- [decidido] Cada mapa está hecho de zonas pequeñas (una pantalla cada una), unas obligatorias (cerradas con tinta hasta cumplirlas) y otras opcionales. [hecho] Mapa 1: 16 zonas en laberinto (brief `docs/MAPA1_V2.md`).
 - [decidido] Al empezar un mapa eliges el equipo, máximo 5, entre el inicial y las cartas aseguradas en el álbum. En el mapa 1 todas empiezan a nivel 5.
 - [decidido] Derrota (todo el equipo a 0): vuelves al inicio, el mapa se reinicia entero y pierdes las cartas que no aseguraste en una hoguera.
 - [decidido] Hoguera: cada hoguera se usa una vez por vuelta; cura, revive (también los estados alterados) y asegura las cartas conseguidas hasta ese momento.
 - [decidido 16-12-2026] El número de hogueras no es fijo: cada mapa tiene las que pida su dificultad (el mapa 1 v2 tiene 2).
 - [decidido] Minijefe opcional: avisa de la recompensa y solo lucha si interactúas.
-- [decidido 16-12-2026] Rivales del mapa 1: el rival lleva 2 criaturas, la Orden 3 y el jefe (Creddie) lucha solo. Lo mismo vale para la criatura dominante o jefe final de cada mapa: lucha sola pero tiene que costar, que haya que jugar bien. Lo compensa un refuerzo por estar corrompido. [pendiente, propuesta de Claude] Refuerzo del jefe corrompido: +50 % de Vida, +15 % de Ataque, Defensa y Velocidad y 2 rangos por encima; Claude Code lo ajusta simulando combates con equipos normales de ese mapa.
+- [decidido 19-12-2026] Rivales del mapa 1: el rival lleva 2 criaturas, la Orden 3 (niveles 11, 11 y 12) y el jefe (Creddie, nivel 14) lucha solo. Lo mismo vale para la criatura dominante o jefe final de cada mapa: lucha sola pero tiene que costar, que haya que jugar bien. Lo compensa un refuerzo por estar corrompido. [pendiente, propuesta de Claude] Refuerzo del jefe corrompido: +50 % de Vida, +15 % de Ataque, Defensa y Velocidad y 2 rangos por encima; Claude Code lo ajusta simulando combates con equipos normales de ese mapa.
 - [decidido] Desde el mapa 2 eliges camino: cambia parte de las criaturas y el maestro, no el tipo dominante.
 
 ## 2. Equipo
@@ -96,7 +96,7 @@ Actualizado: 19-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido 16-12-2026] Dentro del mapa ya no hay elecciones: lo normal es encontrar **sobres**, que dan 1 sola carta al azar del mapa (cuanto más rara, menos probable). Unos 2-3 sobres por vuelta. Motivo: el mapa 1 solo tiene 8 cartas conseguibles (5 comunes, 2 raras, 1 épica); elegir 1 de 3 entre tan pocas no era una decisión real.
 - [decidido 18-12-2026, sustituye al cofre raro con elección de 2 o 3] Hay **sobres individuales** (1 carta al azar) y **sobres de elección** (eliges 1 entre 2, 3 o 4; [pendiente] qué hace subir el número). En el mapa 1 solo hay un sobre de elección, entre 2, y solo si vences al jefe opcional (el alfa). Puede dar cualquier carta del mapa, sin mínimo de rareza: la recompensa es poder elegir.
 - [decidido 18-12-2026] Cada común sale más que cada rara, y cada rara más que cada épica, tenga el mapa las especies que tenga: el peso va por especie, no por rareza. [pendiente, propuesta de Claude] Pesos por especie: común 70, rara 25, épica 5. Con eso el mapa 1 (6 comunes, 2 raras, 1 épica) da por sobre individual: cada común 14,7 %, cada rara 5,2 %, la épica 1 %. Con 2 individuales + el sobre del jefe: ~25 vueltas de media para tener las 9 etapas 1; la épica, ~23 vueltas. Calculadora en el Criadero (álbum digital, panel de cada mapa). El primer sobre de la primera partida da siempre carta nueva.
-- [pendiente] En el mapa 1 (brief v2): Era y Charca pasan a sobre; el alfa queda como cofre raro con elección.
+- [decidido 19-12-2026] Era y Charca tienen un sobre individual cada una. El alfa da el sobre de elección entre dos cartas.
 - [decidido] En cofres y sobres solo salen etapas 1. Las etapas 2 y 3 solo se consiguen evolucionando.
 - [decidido] Las criaturas de los rivales solo se ven: quedan en gris en el álbum, no se consiguen.
 - [decidido] Cada carta pertenece a un solo mapa. Ahora mismo, la línea entera pertenece al mapa de su etapa 1.

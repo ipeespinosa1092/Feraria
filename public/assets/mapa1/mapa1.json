@@ -34,11 +34,19 @@
       "archivo": "zonas/z3.tmj"
     },
     {
+      "id": "Z3a",
+      "nombre": "Pozo",
+      "clase": "opcional",
+      "col": 2,
+      "fila": 0,
+      "archivo": "zonas/z3a.tmj"
+    },
+    {
       "id": "Z3b",
       "nombre": "Huerto abandonado",
       "clase": "opcional",
       "col": 2,
-      "fila": 0,
+      "fila": 2,
       "archivo": "zonas/z3b.tmj"
     },
     {
@@ -51,7 +59,7 @@
     },
     {
       "id": "Z4b",
-      "nombre": "Hoguera del pajar",
+      "nombre": "Granero",
       "clase": "opcional",
       "col": 3,
       "fila": 2,
@@ -61,7 +69,7 @@
     {
       "id": "Z5",
       "nombre": "Corral manchado",
-      "clase": "obligatoria",
+      "clase": "cruce",
       "col": 4,
       "fila": 1,
       "archivo": "zonas/z5.tmj"
@@ -76,10 +84,51 @@
       "archivo": "zonas/z5b.tmj"
     },
     {
+      "id": "Z5c",
+      "nombre": "Espantapájaros",
+      "clase": "paso",
+      "col": 5,
+      "fila": 1,
+      "archivo": "zonas/z5c.tmj"
+    },
+    {
+      "id": "Z5d",
+      "nombre": "Trigal cerrado",
+      "clase": "opcional",
+      "col": 5,
+      "fila": 0,
+      "archivo": "zonas/z5d.tmj"
+    },
+    {
+      "id": "Z5e",
+      "nombre": "Charca",
+      "clase": "opcional",
+      "col": 4,
+      "fila": 2,
+      "archivo": "zonas/z5e.tmj"
+    },
+    {
+      "id": "Z5f",
+      "nombre": "Acequia",
+      "clase": "paso",
+      "col": 5,
+      "fila": 2,
+      "archivo": "zonas/z5f.tmj"
+    },
+    {
+      "id": "Z6b",
+      "nombre": "Pajar",
+      "clase": "opcional",
+      "col": 6,
+      "fila": 2,
+      "icono": "hoguera",
+      "archivo": "zonas/z6b.tmj"
+    },
+    {
       "id": "Z6",
       "nombre": "Puerta de la Orden",
       "clase": "obligatoria",
-      "col": 5,
+      "col": 6,
       "fila": 1,
       "archivo": "zonas/z6.tmj"
     },
@@ -87,7 +136,7 @@
       "id": "Z7",
       "nombre": "Corazón del trigal",
       "clase": "final",
-      "col": 5,
+      "col": 6,
       "fila": 0,
       "icono": "jefe",
       "archivo": "zonas/z7.tmj"
@@ -105,7 +154,8 @@
     },
     {
       "a": "Z3",
-      "b": "Z3b"
+      "b": "Z3a",
+      "cerrada": "Z3"
     },
     {
       "a": "Z3",
@@ -113,8 +163,17 @@
       "cerrada": "Z3"
     },
     {
-      "a": "Z4",
+      "a": "Z3",
+      "b": "Z3b",
+      "cerrada": "Z3"
+    },
+    {
+      "a": "Z3b",
       "b": "Z4b"
+    },
+    {
+      "a": "Z4b",
+      "b": "Z4"
     },
     {
       "a": "Z4",
@@ -123,12 +182,40 @@
     },
     {
       "a": "Z5",
-      "b": "Z5b"
+      "b": "Z5b",
+      "aviso": "Fera alfa · nivel 14. Combate opcional. Si ganas, eliges una de dos cartas."
     },
     {
       "a": "Z5",
-      "b": "Z6",
-      "cerrada": "Z5"
+      "b": "Z5c"
+    },
+    {
+      "a": "Z5",
+      "b": "Z5e"
+    },
+    {
+      "a": "Z5c",
+      "b": "Z5d"
+    },
+    {
+      "a": "Z5c",
+      "b": "Z6"
+    },
+    {
+      "a": "Z5e",
+      "b": "Z5f"
+    },
+    {
+      "a": "Z5f",
+      "b": "Z5c"
+    },
+    {
+      "a": "Z5f",
+      "b": "Z6b"
+    },
+    {
+      "a": "Z6b",
+      "b": "Z6"
     },
     {
       "a": "Z6",

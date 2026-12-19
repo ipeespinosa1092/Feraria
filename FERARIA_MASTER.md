@@ -41,7 +41,7 @@ Fuentes: el código y los datos del repositorio (último commit `5014a66`), `doc
 - Felipe es principiante: **no programa ni lee código**. Todo se le explica en español llano.
 - Objetivo de la partida: está en `docs/REGLAS.md` (12 mapas, equipo, sobres, iniciales corrompidos, álbum de ~309 cartas según `docs/ALBUM_CRIATURAS.md`).
 
-**Dónde está hoy el juego (paso actual):** pasos 1-3 hechos, Mapa 1 v2 parte A hecha, sistema de ataques/Enciclopedia/IV hecho. El brief del **paso 4** (`docs/PASO_04.md`, mapa con monstruos) está escrito pero **no empezado**. El brief `docs/MAPA1_V2.md` tiene las partes B y C **sin empezar** (esperan "OK parte B" / "OK parte C" de Felipe).
+**Dónde está hoy el juego (paso actual):** pasos 1-3 hechos, Mapa 1 v2 partes A y B hechas, sistema de ataques/Enciclopedia/IV hecho. El brief del **paso 4** (`docs/PASO_04.md`, mapa con monstruos) está escrito pero **no empezado**. El brief `docs/MAPA1_V2.md` tiene la parte C pendiente del OK de Felipe.
 
 ---
 
@@ -165,7 +165,7 @@ Lógica pura del combate (sin pantallas): crear luchador, calcular daño, orden 
 | `simulate.ts` | Simulador de equilibrio: miles de combates, turnos medios y % de victorias. |
 | `comprobar-ataques.ts` | Valida `ataques.csv` (se ejecuta solo antes de cada build). |
 | `generate-map.mjs` | Arte provisional y mapa de prueba del paso 3. |
-| `generar-zonas.mjs` | Genera las 10 zonas del mapa 1 y `mapa1.json`. `--forzar` las rehace (borra retoques en Tiled); `--vista` guarda las vistas en `recursos/vistas/`. |
+| `generar-zonas.mjs` | Genera las 16 zonas del mapa 1 y `mapa1.json`. `--forzar` las rehace (borra retoques en Tiled); `--vista` guarda las vistas en `recursos/vistas/`. |
 | `data/piezas.mjs` | **Catálogo comprobado** de piezas de varias casillas (árboles, rocas, gavillas…). |
 | `catalogo-piezas.mjs` | Dibuja cada pieza en `recursos/piezas/` y comprueba que no esté cortada. |
 | `preparar-recursos.mjs` | Copia originales, limpia rellenos, convierte autotiles, tinta, marcadores, fondo. |
@@ -178,7 +178,7 @@ Lógica pura del combate (sin pantallas): crear luchador, calcular daño, orden 
 | `lib/png.mjs`, `lib/gif.mjs`, `lib/autotile.mjs`, `lib/piezas.mjs` | Utilidades sin librerías. |
 
 ### 4.8 `public/assets/`
-`criaturas/` (sprites 128 px de 12 especies), `ilustraciones/` (12), `fondos/` (17 fondos + miniaturas), `animaciones/` (hojas + `anim.json`), `tipos/` (12 iconos), `mapa1/` (mapa, 10 zonas `.tmj`, tilesets, personajes, combate), `mapas/` y `personajes/` (mapa de prueba y protagonista provisionales).
+`criaturas/` (sprites 128 px de 12 especies), `ilustraciones/` (12), `fondos/` (17 fondos + miniaturas), `animaciones/` (hojas + `anim.json`), `tipos/` (12 iconos), `mapa1/` (mapa, 16 zonas `.tmj`, tilesets, personajes, combate), `mapas/` y `personajes/` (mapa de prueba y protagonista provisionales).
 
 ### 4.9 `recursos/`
 `originales/` (copias de tilesets, autotiles, battlebacks, animaciones, cofres e iconos que se usan), `piezas/` (imagen de cada pieza del catálogo), `vistas/` (cada zona vista desde arriba, con y sin cuadrícula). El juego no los carga; son la materia prima y la revisión visual.
@@ -191,7 +191,7 @@ Flujo: **Título → Menú de mapas →** {Mapa 1 · Mapa de prueba · Combate d
 
 1. **Combate de prueba**: eliges tu criatura, la rival (o «Aleatoria») y el fondo; combate 1 contra 1 a nivel 5; pantalla de resultado; volver. No hay equipo, experiencia ni guardado.
 2. **Mapa de prueba** (paso 3): mapa de 30×28 casillas de 16 px con arte provisional; movimiento por casillas en 4 direcciones; cruceta táctil (solo en pantallas táctiles) y flechas/WASD; obstáculos; casilla de salida con cartel «Fin del mapa de prueba».
-3. **Mapa 1 «Los trigales» (parte A)**: 10 zonas de 15×10 casillas de 32 px, una pantalla cada una, con fundido al cruzar puertas. Hay botón de acción para **mirar** objetos (borrones, rival, Orden, alfa, Creddie, cofres, hoguera, carteles): dicen qué son pero **todavía no hacen nada**. Minimapa. Modo desarrollo con `?dev=1` (saltar a cualquier zona y ver la cuadrícula).
+3. **Mapa 1 «Los trigales» (parte B)**: 16 zonas de 15×10 casillas de 32 px, una pantalla cada una, con fundido al cruzar puertas. Hay botón de acción para **mirar** objetos (borrones, rival, Orden, alfa, Creddie, cofres, hoguera, carteles): dicen qué son pero **todavía no hacen nada**. Minimapa. Modo desarrollo con `?dev=1` (saltar a cualquier zona y ver la cuadrícula).
 4. **Enciclopedia editable**: ver y editar criaturas (estadísticas, habilidades por rango, tipos de disco, ataques por nivel), ataques (nombre, tipo, potencia, precisión, descripción, efectos) y habilidades. Lo editado se guarda en ese aparato y se usa al momento, también en combate; las filas cambiadas llevan marca naranja. Botón **Cambios → «Copiar cambios para Claude»** genera un texto (prefijo `FERARIA-CAMBIOS`) que el agente pega en `datos/cambios.json` para que valga para todos. La Enciclopedia avisa si una criatura no suma 225.
 5. **Animaciones de combate**: entrada deslizándose, respiración, embestida, temblor y parpadeo al recibir, KO hundiéndose; una animación por cada uno de los 72 ataques y para los efectos; 17 fondos (los animados, animados).
 
@@ -291,26 +291,14 @@ Nada programado: no hay cartas, álbum, copias, rango, niveles guardados ni mít
 ### 9.1 Estructura de partida
 Nada del bucle de partida está programado (equipo, derrota y reinicio, hogueras, sobres, minijefe, caminos). Reglas en `docs/REGLAS.md` secciones 1, 2, 7 y 13.
 
-### 9.2 Mapa 1 «Los trigales» — lo que hay [hecho, parte A]
-10 zonas (archivo `public/assets/mapa1/mapa1.json`):
-| Zona | Nombre | Clase |
-|---|---|---|
-| Z1 | Sendero de las afueras | inicio |
-| Z2 | Linde del trigal | obligatoria |
-| Z3 | Era del granero | obligatoria |
-| Z3b | Huerto abandonado | opcional |
-| Z4 | Cruce de la granja | obligatoria |
-| Z4b | Hoguera del pajar | opcional (hoguera) |
-| Z5 | Corral manchado | obligatoria |
-| Z5b | Pastizal del alfa | minijefe |
-| Z6 | Puerta de la Orden | obligatoria |
-| Z7 | Corazón del trigal | final (jefe: Creddie corrompido) |
+### 9.2 Mapa 1 «Los trigales» — parte B hecha
 
-Puertas: Z1–Z2, Z2–Z3, Z3–Z3b, Z3–Z4, Z4–Z4b, Z4–Z5, Z5–Z5b, Z5–Z6, Z6–Z7. Las que salen de zonas obligatorias están marcadas `cerrada` (aún no se cierran de verdad).
+Las 16 zonas, sus posiciones y las 18 conexiones están en public/assets/mapa1/mapa1.json. El generador comprueba las rutas con cada cierre por separado y los giros entre puertas. Hay un aviso al entrar desde el Corral al Pastizal del alfa. Las barreras se ven pero se pueden cruzar durante las pruebas. El minimapa muestra las zonas conocidas y el menú Dev permite saltar a cualquiera.
+
 Capas de cada zona: `suelo`, `decoracion`, `decoracion2`, `encima` (tapa al jugador), `colisiones` (invisible), `objetos` (inicio, puertas, cartel, cofres, borrones, rival, Orden, alfa, Creddie, hoguera, con sus números en las propiedades de Tiled).
 
-### 9.3 Mapa 1 v2 [brief escrito, partes B y C sin empezar]
-`docs/MAPA1_V2.md`: parte B pasa a 16 zonas en laberinto; parte C añade combates desde el mapa, puertas que se abren, hogueras, derrota, equipo, experiencia, guardado del intento, créditos y un simulador del mapa entero. **Esperan el OK de Felipe.** Ojo: el brief aún habla de cofres de captura con elección; `docs/REGLAS.md` sección 7 los sustituye por sobres.
+### 9.3 Mapa 1 v2 [brief escrito, parte B hecha, C pendiente]
+`docs/MAPA1_V2.md`: la parte C añade combates desde el mapa, puertas que se abren, hogueras, derrota, equipo, experiencia, guardado del intento, créditos y un simulador del mapa entero. **Espera el OK de Felipe.** Ojo: el brief aún habla de cofres de captura con elección; `docs/REGLAS.md` sección 7 los sustituye por sobres.
 
 ### 9.4 Paso 4 [brief escrito, sin empezar]
 `docs/PASO_04.md`: monstruos «borrones de tinta» (enemigos no capturables, ~60 % Fera en el mapa 1) que se mueven por el **mapa de prueba**, combates al tocarlos, vida que se arrastra, experiencia con tope nivel 15, casilla de «fuente» que cura (provisional). *Nota: este brief habla del mapa de prueba y de «las 7» criaturas; el juego ya tiene el mapa 1 por zonas y 9 criaturas. Aclarar con Felipe antes de empezarlo.*
@@ -374,7 +362,7 @@ Nada programado (ni tokens, ni tienda, ni sobres, ni venta de copias). Reglas en
 
 Orden de construcción y decisiones abiertas: `docs/REGLAS.md` (sección 13 y las líneas **[pendiente]**). Briefs que hay en `docs/`:
 1. **Paso 4** (`docs/PASO_04.md`) — monstruos en el mapa, combates desde el mapa, experiencia y nivel. Sin empezar; aclarar con Felipe si se hace sobre el mapa de prueba o el mapa 1.
-2. **Mapa 1 v2 partes B y C** (`docs/MAPA1_V2.md`) — sin empezar; esperan «OK parte B» / «OK parte C».
+2. **Mapa 1 v2 parte C** (`docs/MAPA1_V2.md`) — sin empezar, espera «OK parte C».
 3. No hay briefs de los pasos 5 en adelante.
 
 ---
@@ -385,7 +373,7 @@ Orden de construcción y decisiones abiertas: `docs/REGLAS.md` (sección 13 y la
 - **Equilibrio desplazado**: con la tabla de tipos aprobada, el simulador da de 33 % (Cuprynx) a 60 % (Bouldrino y Tigrit) de victorias; en `111ca01` estaban entre 47 % y 55 %. A nivel 5 cada criatura solo usa 2 ataques. No se han tocado estadísticas para compensarlo.
 - **Pyrewt [pendiente]**: en `creatures.ts` el inicial Ignis sigue siendo Magmanis; según `docs/REGLAS.md` sección 11 es Pyrewt (le faltan sprite y datos).
 - **Tipo secundario**: `Battle.ts` solo mira el tipo principal (lo decidido está en `docs/REGLAS.md` sección 3).
-- **Mapa 1**: los objetos (borrones, cofres, hoguera, rival, Orden, alfa, Creddie) solo se miran; las puertas «cerradas» no bloquean. El mapa publicado tiene 10 zonas (parte A); `docs/MAPA1_V2.md` y `docs/REGLAS.md` hablan de 16.
+- **Mapa 1**: los objetos (borrones, cofres, hoguera, rival, Orden, alfa, Creddie) solo se miran; las puertas «cerradas» no bloquean. Las 16 zonas ya están construidas.
 - **No hay** equipo, experiencia, niveles en partida, cartas, álbum, sobres, guardado de partida, sonido ni música, ni créditos.
 - Habilidades: solo descritas; no tienen efecto en combate.
 - Discos: solo datos; no se usan en partida.

@@ -20,7 +20,7 @@ export interface ZoneSceneData {
   zoneId?: string;
 }
 
-/** Algo del mapa con lo que se puede interactuar (en la parte A solo se mira). */
+/** Algo del mapa con lo que se puede interactuar (hasta la parte C solo se mira). */
 export interface ZoneThing {
   name: string;
   tile: { x: number; y: number };
@@ -394,6 +394,7 @@ export class ZoneScene extends Phaser.Scene {
         }
         if (this.isBlocked(nx, ny)) break; // se gira, pero no se mueve
         this.from = { ...this.tile };
+        this.warnedDoor = null;
         this.tile = { x: nx, y: ny };
         this.moving = true;
         this.progress = 0;
@@ -427,7 +428,15 @@ export class ZoneScene extends Phaser.Scene {
     return null;
   }
 
+  private warnedDoor: ZoneDoor | null = null;
+
   private crossDoor(door: ZoneDoor): void {
+    if (door.aviso && this.warnedDoor !== door && this.hud) {
+      this.warnedDoor = door;
+      this.hud.showMessage(door.aviso);
+      return;
+    }
+    this.warnedDoor = null;
     const cells = doorCells(door.side, this.W, this.H);
     const along = cells.findIndex((c) => c.x === this.tile.x && c.y === this.tile.y);
     this.goToZone(door.to, { side: OPPOSITE[door.side], along: Math.max(0, along) });

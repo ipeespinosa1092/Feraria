@@ -19,6 +19,7 @@ export interface DoorInfo {
   b: string;
   /** Zona cuya puerta de salida está cerrada hasta cumplir su condición. */
   cerrada?: string;
+  aviso?: string;
 }
 
 export interface ZoneMapData {
@@ -36,6 +37,7 @@ export interface ZoneDoor {
   to: string;
   /** true si es la salida cerrada de una zona obligatoria (barrera de tinta). */
   locked: boolean;
+  aviso?: string;
 }
 
 export const SIDE_DIR: Record<Side, Dir> = { norte: 'up', sur: 'down', este: 'right', oeste: 'left' };
@@ -74,7 +76,7 @@ export function doorsOf(map: ZoneMapData, zoneId: string): ZoneDoor[] {
     const dy = other.fila - z.fila;
     if (Math.abs(dx) + Math.abs(dy) !== 1) throw new Error(`Puerta ${p.a}–${p.b}: las zonas no son vecinas`);
     const side: Side = dx === 1 ? 'este' : dx === -1 ? 'oeste' : dy === 1 ? 'sur' : 'norte';
-    out.push({ side, to: other.id, locked: p.cerrada === zoneId });
+    out.push({ side, to: other.id, locked: p.cerrada === zoneId, aviso: p.a === zoneId ? p.aviso : undefined });
   }
   return out;
 }

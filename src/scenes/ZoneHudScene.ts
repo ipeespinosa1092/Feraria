@@ -26,9 +26,11 @@ function describe(t: ZoneThing): string {
     case 'orden':
       return `${p.nombre_rival ?? 'Soldado de la Orden'} · ${p.criaturas} criaturas (niveles ${p.niveles})`;
     case 'jefe':
-      return `Creddie corrompido · niveles ${p.niveles}. Algo lo tiene atrapado en la tinta…`;
+      return `Creddie corrompido · nivel ${p.nivel}. Algo lo tiene atrapado en la tinta…`;
+    case 'sobre':
+      return p.opciones ? 'Sobre de elección · Elige una de dos cartas al vencer al alfa.' : 'Sobre individual · Una carta del mapa.';
     case 'cofre':
-      return p.cofre === 'objetos' ? 'Cofre de objetos' : p.rareza_minima ? `Cofre de captura (rareza mínima: ${p.rareza_minima})` : 'Cofre de captura';
+      return p.recompensa === 'revivir' ? 'Cofre · Objeto para revivir' : 'Cofre · Poción';
     case 'hoguera':
       return 'Hoguera: cura, revive y asegura tus cartas (un solo uso).';
     default:
@@ -182,7 +184,7 @@ export class ZoneHudScene extends Phaser.Scene {
     });
   }
 
-  private showMessage(text: string): void {
+  showMessage(text: string): void {
     this.msgText.setText(text);
     this.msgHint.setText(this.touch ? 'Toca para seguir' : 'Espacio para seguir');
     this.msgBox = this.msgContainer;
@@ -380,7 +382,8 @@ export class ZoneHudScene extends Phaser.Scene {
     if (this.devPanel) {
       const bh = Math.round(Phaser.Math.Clamp(short * 0.065, 28, 40));
       const gap = 6;
-      const cols = height < 520 ? 2 : 1;
+      const maxRows = Math.max(1, Math.floor((height - 40 + gap) / (bh + gap)));
+      const cols = Math.ceil(this.devButtons.length / maxRows);
       const bw = Math.min(280, (width - 48) / cols - gap);
       const rowsN = Math.ceil(this.devButtons.length / cols);
       const pw = cols * bw + (cols - 1) * gap + 24;

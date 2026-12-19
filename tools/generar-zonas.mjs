@@ -1,4 +1,4 @@
-// Genera las 10 zonas del mapa 1 ("Los trigales") en formato Tiled (.tmj)
+// Genera las 16 zonas del mapa 1 ("Los trigales") en formato Tiled (.tmj)
 // y el archivo del mapa (public/assets/mapa1/mapa1.json).
 //
 // Uso:  node tools/generar-zonas.mjs            → crea las zonas que NO existen todavía
@@ -220,6 +220,7 @@ class Zone {
         layer = 'deco';
         this.solid(x, y);
       } else layer = 'encima';
+      if (layer === 'suelo' && this.inTerrain(x,y)) throw Error(`${this.id}: ${who} sobre camino en ${x},${y}`);
       this.set(layer, x, y, gid);
       this.pieceCells.push({ x, y, layer, plano: !!p.plano, who });
     }
@@ -464,6 +465,23 @@ class Zone {
       const ok = cells.some(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => seen.has(x + dx + ',' + (y + dy))));
       if (!ok) throw new Error(this.id + ': no se puede llegar al objeto ' + o.name);
     }
+    // Un trayecto con cero o un giro cabe en una de las dos L entre los extremos.
+    const clear = ([x,y],[a,b]) => {
+      while (true) {
+        if (this.col[this.i(x,y)]) return false;
+        if (x === a && y === b) return true;
+        x += Math.sign(a-x);
+        y += Math.sign(b-y);
+      }
+    };
+    const sides = Object.keys(doors);
+    for (const [i,side] of sides.entries()) for (const other of sides.slice(i+1)) {
+      for (const p of DOOR_CELLS[side]) for (const q of DOOR_CELLS[other]) {
+        for (const bend of [[p[0],q[1]],[q[0],p[1]]]) {
+          if (clear(p,bend) && clear(bend,q)) throw Error(this.id + ': atajo entre ' + p + ' y ' + q);
+        }
+      }
+    }
     // Comprobación: ninguna casilla de puerta bloqueada.
     for (const side of Object.keys(doors)) {
       for (const [x, y] of DOOR_CELLS[side]) if (this.col[this.i(x, y)]) throw new Error(`${this.id}: puerta ${side} bloqueada en ${x},${y}`);
@@ -546,30 +564,57 @@ const MAP = {
     { id: 'Z1', nombre: 'Sendero de las afueras', clase: 'inicio', col: 0, fila: 1 },
     { id: 'Z2', nombre: 'Linde del trigal', clase: 'obligatoria', col: 1, fila: 1 },
     { id: 'Z3', nombre: 'Era del granero', clase: 'obligatoria', col: 2, fila: 1 },
-    { id: 'Z3b', nombre: 'Huerto abandonado', clase: 'opcional', col: 2, fila: 0 },
+    { id: 'Z3a', nombre: 'Pozo', clase: 'opcional', col: 2, fila: 0 },
+    { id: 'Z3b', nombre: 'Huerto abandonado', clase: 'opcional', col: 2, fila: 2 },
     { id: 'Z4', nombre: 'Cruce de la granja', clase: 'obligatoria', col: 3, fila: 1 },
-    { id: 'Z4b', nombre: 'Hoguera del pajar', clase: 'opcional', col: 3, fila: 2, icono: 'hoguera' },
-    { id: 'Z5', nombre: 'Corral manchado', clase: 'obligatoria', col: 4, fila: 1 },
+    { id: 'Z4b', nombre: 'Granero', clase: 'opcional', col: 3, fila: 2, icono: 'hoguera' },
+    { id: 'Z5', nombre: 'Corral manchado', clase: 'cruce', col: 4, fila: 1 },
     { id: 'Z5b', nombre: 'Pastizal del alfa', clase: 'minijefe', col: 4, fila: 0, icono: 'minijefe' },
-    { id: 'Z6', nombre: 'Puerta de la Orden', clase: 'obligatoria', col: 5, fila: 1 },
-    { id: 'Z7', nombre: 'Corazón del trigal', clase: 'final', col: 5, fila: 0, icono: 'jefe' },
+    { id: 'Z5c', nombre: 'Espantapájaros', clase: 'paso', col: 5, fila: 1 },
+    { id: 'Z5d', nombre: 'Trigal cerrado', clase: 'opcional', col: 5, fila: 0 },
+    { id: 'Z5e', nombre: 'Charca', clase: 'opcional', col: 4, fila: 2 },
+    { id: 'Z5f', nombre: 'Acequia', clase: 'paso', col: 5, fila: 2 },
+    { id: 'Z6b', nombre: 'Pajar', clase: 'opcional', col: 6, fila: 2, icono: 'hoguera' },
+    { id: 'Z6', nombre: 'Puerta de la Orden', clase: 'obligatoria', col: 6, fila: 1 },
+    { id: 'Z7', nombre: 'Corazón del trigal', clase: 'final', col: 6, fila: 0, icono: 'jefe' },
   ],
-  // Puertas entre zonas. "cerrada" = puerta de salida de una zona obligatoria:
-  // se ve la barrera de tinta y (en la parte B) se abre al cumplir la condición.
+  // En la parte C cada cierre dependerá de la condición de su zona.
   puertas: [
     { a: 'Z1', b: 'Z2' },
     { a: 'Z2', b: 'Z3', cerrada: 'Z2' },
-    { a: 'Z3', b: 'Z3b' },
+    { a: 'Z3', b: 'Z3a', cerrada: 'Z3' },
     { a: 'Z3', b: 'Z4', cerrada: 'Z3' },
-    { a: 'Z4', b: 'Z4b' },
+    { a: 'Z3', b: 'Z3b', cerrada: 'Z3' },
+    { a: 'Z3b', b: 'Z4b' },
+    { a: 'Z4b', b: 'Z4' },
     { a: 'Z4', b: 'Z5', cerrada: 'Z4' },
-    { a: 'Z5', b: 'Z5b' },
-    { a: 'Z5', b: 'Z6', cerrada: 'Z5' },
+    { a: 'Z5', b: 'Z5b', aviso: 'Fera alfa · nivel 14. Combate opcional. Si ganas, eliges una de dos cartas.' },
+    { a: 'Z5', b: 'Z5c' },
+    { a: 'Z5', b: 'Z5e' },
+    { a: 'Z5c', b: 'Z5d' },
+    { a: 'Z5c', b: 'Z6' },
+    { a: 'Z5e', b: 'Z5f' },
+    { a: 'Z5f', b: 'Z5c' },
+    { a: 'Z5f', b: 'Z6b' },
+    { a: 'Z6b', b: 'Z6' },
     { a: 'Z6', b: 'Z7', cerrada: 'Z6' },
   ],
 };
 
-const LOCK_RULE = { Z2: 'vencer_todos', Z3: 'abrir_cofre', Z4: 'vencer_todos', Z5: 'vencer_todos', Z6: 'vencer_todos' };
+const LOCK_RULE = { Z2: 'vencer_todos', Z3: 'abrir_sobre', Z4: 'vencer_todos', Z6: 'vencer_todos' };
+
+// Recorrer en ambos sentidos, dejando una sola condición sin cumplir cada vez.
+for (const lock of [null, ...Object.keys(LOCK_RULE)]) {
+  const reached = new Set([MAP.inicial]);
+  for (const id of reached) {
+    for (const door of Object.values(doorsOf(id))) {
+      if (id !== lock || !door.locked) reached.add(door.to);
+    }
+  }
+  if (!lock && reached.size !== MAP.zonas.length) throw Error('Hay zonas aisladas');
+  if (lock && (!reached.has(lock) || reached.has('Z7'))) throw Error('Revisar el bloqueo de ' + lock);
+  console.log('Cierre', lock ?? 'ninguno', '· zonas accesibles:', reached.size);
+}
 
 function doorsOf(zoneId) {
   const z = MAP.zonas.find((q) => q.id === zoneId);
@@ -581,9 +626,24 @@ function doorsOf(zoneId) {
     const dx = o.col - z.col;
     const dy = o.fila - z.fila;
     const side = dx === 1 ? 'este' : dx === -1 ? 'oeste' : dy === 1 ? 'sur' : 'norte';
-    doors[side] = { to: otherId, locked: p.cerrada === zoneId ? LOCK_RULE[zoneId] : null };
+    if (Math.abs(dx) + Math.abs(dy) !== 1 || doors[side]) throw Error('Puerta incorrecta en ' + zoneId);
+    doors[side] = { to: otherId, aviso: p.a === zoneId ? p.aviso : undefined, locked: p.cerrada === zoneId ? LOCK_RULE[zoneId] : null };
   }
   return doors;
+}
+
+function enemy(z,x,y,nivel,extra={}) {
+  const num = 1 + z.objects.filter(o => o.type === 'borron').length;
+  z.thing('borron_' + num,x,y,num === 1 ? 'borron' : 'borron_largo',
+    { tipo:'borron', nivel, obligatorio:false, ...extra });
+}
+
+function fire(z,x,y) {
+  z.area('hoguera','hoguera',x,y,2,1,{ usos:1, cura:true, revive:true, asegura_cartas:true });
+  for (let i=0;i<2;i++) {
+    z.set('deco',x+i,y,atTile('hoguera',i));
+    z.solid(x+i,y);
+  }
 }
 
 const ZONES = {
@@ -614,141 +674,106 @@ const ZONES = {
   },
 
   Z2(z) {
-    z.grass({ tufts: 0.18 });
-    z.path([0, 4, 15, 2], [6, 6, 2, 1]);
-    const top = [];
-    for (let x = 0; x < 15; x++) {
-      const depth = [3, 3, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2][x];
-      for (let y = 0; y < depth; y++) top.push([x, y]);
-    }
-    z.wheat(top);
-    const bottom = [];
-    for (let x = 0; x < 15; x++) {
-      const from = [7, 7, 7, 8, 8, 7, 8, 8, 7, 7, 7, 8, 8, 7, 7][x];
-      for (let y = from; y < 10; y++) bottom.push([x, y]);
-    }
-    z.wheat(bottom);
-    // gavillas sueltas junto al trigo de arriba (no dentro del campo)
-    z.piece('gavilla', 2, 2);
-    z.piece('gavilla2', 8, 2);
-    z.piece('piedra', 4, 6);
-    z.ink(10, 5, 1);
-    z.ink(12, 3, 2);
-    z.sprinkle(['matojo', 'flores'], 3, [0, 3, 15, 4]);
-    z.thing('borron', 9, 4, 'borron', { tipo: 'borron', nivel: 5, tipo_criatura: 'Fera', obligatorio: true, tutorial: true });
+    z.grass();
+    z.path([0,4,4,2], [3,2,2,4], [5,2,5,1], [9,3,2,3], [11,4,4,2]);
+    z.wheat([...z.rect(0,0,15,2), ...z.rect(0,7,15,3), ...z.rect(5,4,4,2)]);
+    z.piece('gavilla', 1, 2);
+    z.piece('gavilla2', 12, 2);
+    z.ink(11,5,1);
+    enemy(z, 10, 4, 5, { obligatorio: true, tutorial: true });
   },
 
   Z3(z) {
-    z.grass({ tufts: 0.18 });
-    // la era: suelo de tierra apisonada. El silo tapa el oeste: se entra rodeándolo por arriba
-    // por un camino de 2 casillas de ancho.
-    z.path([0, 0, 2, 6], [0, 0, 9, 2], [8, 2, 4, 6], [11, 4, 4, 2]);
-    z.piece('silo', 2, 2);
-    z.forestTop(9, 9, -3);
-    z.piece('gavilla', 12, 1);
-    z.piece('saco', 13, 1);
-    z.piece('barril', 14, 1);
-    z.fenceH(8, 10, 9);
-    z.piece('gavilla3', 11, 8);
-    z.piece('montones', 12, 6);
-    z.sprinkle(['matojo', 'piedra', 'flores'], 4, [0, 6, 15, 4]);
-    z.thing('cofre_captura', 9, 5, 'cofre_captura', {
-      tipo: 'cofre',
-      cofre: 'captura',
-      cartas_a_elegir: 2,
-      obligatorio: true,
-      tutorial: true,
-    });
+    z.grass();
+    z.path([0,4,4,2], [3,1,2,8], [5,1,6,2], [5,7,7,2], [10,3,2,4],
+      [12,4,3,2], [6,0,3,1], [6,9,3,1]);
+    z.fenceRect(5,3,9,6, [[9,4],[9,5]]);
+    z.piece('gavilla',6,4);
+    z.piece('saco',8,4);
+    z.piece('montones',0,0);
+    z.fenceH(3,4,0);
+    z.piece('barril',12,1);
+    z.fenceH(10,14,0);
+    z.fenceH(10,14,9);
+    z.piece('gavilla3',13,1);
+    z.piece('carroFlores',0,7);
+    z.piece('caja',12,7);
+    z.thing('sobre',10,5,'cofre_captura',{ tipo:'sobre', cartas:1, obligatorio:true, tutorial:true });
+  },
+
+  Z3a(z) {
+    z.grass({ tufts:0.31 });
+    z.path([6,7,3,3],[3,6,6,1],[3,2,2,4],[5,2,7,1]);
+    z.tree(0,0);
+    z.tree(12,0,'arbolAzul');
+    z.terrain('agua',z.rect(6,4,3,2));
+    z.piece('roca',6,2);
+    z.piece('rocaPlana',6,6);
+    z.piece('rocaAlta',9,4);
+    z.piece('barril',5,4);
+    z.piece('enredadera',1,7);
+    z.terrain('flor2',z.rect(11,7,3,2));
+    enemy(z,4,4,6);
+    z.thing('cofre_objetos',11,2,'cofre_objetos',{ tipo:'cofre', cofre:'objetos', recompensa:'pocion', cantidad:1, aparece:'tras_vencer_todos' });
   },
 
   Z3b(z) {
-    z.grass({ tufts: 0.35, clover: 0.02 });
-    z.path([6, 6, 3, 4], [5, 5, 5, 1]);
-    z.fenceRect(0, 0, 14, 9, [[6, 9], [7, 9], [8, 9]]);
-    z.piece('surcos', 1, 1, { layer: 'suelo' });
-    z.piece('surcos', 4, 1, { layer: 'suelo' });
-    z.piece('tierraArada', 10, 1, { layer: 'suelo' });
-    z.piece('surcos', 10, 4, { layer: 'suelo' });
-    z.piece('enredadera', 8, 1);
-    z.piece('enredadera', 11, 7);
-    z.terrain('charco', z.rect(2, 6, 2, 2));
-    z.piece('barril', 13, 6);
-    z.piece('rocaAlta', 1, 4);
-    z.ink(5, 4, 0);
-    z.ink(9, 7, 2);
-    z.sprinkle(['matojo', 'matojo', 'piedra2', 'flores'], 9, [1, 1, 13, 8]);
-    z.thing('borron_1', 4, 4, 'borron', { tipo: 'borron', nivel: 7, tipo_criatura: 'Fera', obligatorio: false });
-    z.thing('borron_2', 10, 7, 'borron_largo', { tipo: 'borron', nivel: 8, tipo_criatura: 'Fera', obligatorio: false });
-    z.thing('cofre_objetos', 7, 2, 'cofre_objetos', {
-      tipo: 'cofre',
-      cofre: 'objetos',
-      recompensa: 'pocion',
-      cantidad: 1,
-      aparece: 'tras_vencer_todos',
-    });
+    z.grass({ tufts:0.35 });
+    z.path([7,0,2,2],[7,2,3,1],[9,3,1,4],[9,7,5,1],[13,4,1,3],[14,4,1,2]);
+    z.fenceRect(0,0,14,9,[[6,0],[7,0],[8,0],[14,4],[14,5]]);
+    for (const x of [1,4,10]) z.piece('surcos',x,1,{layer:'suelo'});
+    z.piece('tierraArada',10,4,{layer:'suelo'});
+    z.piece('enredadera',7,4);
+    z.piece('barril',6,4,{macizo:true});
+    z.piece('rocaAlta',1,4);
+    z.terrain('charco',z.rect(2,6,2,2));
+    z.ink(5,4,0);
+    z.ink(9,8,2);
+    enemy(z,4,5,7);
+    enemy(z,10,7,8);
+    z.sprinkle(['matojo','flores'],9,[1,1,13,8]);
   },
 
   Z4(z) {
-    z.grass({ tufts: 0.2 });
-    z.path([0, 4, 15, 2], [6, 6, 3, 4]);
-    // arriba a la izquierda: abeto, cajas y barril; a la derecha, el bosque
-    z.bush(1, 0);
-    z.piece('caja', 3, 2);
-    z.piece('barril', 5, 2);
-    z.piece('farola', 7, 1);
-    z.forestTop(9, 15, -2);
-    z.fenceRect(0, 6, 4, 9, []);
-    z.piece('gavilla', 1, 7);
-    const wheat = [];
-    for (let x = 10; x < 15; x++) for (let y = x < 12 ? 8 : 7; y < 10; y++) wheat.push([x, y]);
-    z.wheat(wheat);
-    z.sprinkle(['matojo', 'flores', 'floresAzules'], 4, [0, 3, 15, 7]);
-    z.thing('rival', 11, 5, 'rival', { tipo: 'rival', nombre_rival: 'Rival', criaturas: 2, nivel: 8, obligatorio: true });
+    z.grass();
+    z.path([0,4,5,2],[4,2,2,6],[6,2,5,1],[10,3,2,5],[12,4,3,2],[6,7,4,2],[6,9,3,1]);
+    z.forestTop(-1,2,-2);
+    z.forestTop(12,15,-2);
+    z.piece('farola',6,3,{macizo:true});
+    z.piece('barril',8,4,{macizo:true});
+    z.fenceH(0,3,6);
+    z.piece('gavilla',1,7);
+    z.wheat(z.rect(12,7,3,3));
+    z.thing('rival',11,5,'rival',{ tipo:'rival', nombre_rival:'Rival', criaturas:2, nivel:8, obligatorio:true });
   },
 
   Z4b(z) {
-    z.grass({ tufts: 0.12 });
-    z.path([6, 0, 3, 3], [4, 3, 7, 3]);
-    // pajar: muchas gavillas alrededor
-    z.piece('gavilla', 0, 1);
-    z.piece('gavilla2', 2, 0);
-    z.piece('gavilla3', 10, 0);
-    z.piece('gavilla', 12, 1);
-    z.piece('gavilla2', 0, 4);
-    z.piece('gavilla3', 13, 4);
-    z.piece('montones', 1, 5);
-    z.piece('gavilla2', 12, 7);
-    z.piece('gavilla', 13, 7);
-    z.piece('barril', 9, 7);
-    z.piece('saco', 10, 7);
-    z.piece('lona', 5, 6);
-    z.fenceH(0, 14, 9);
-    // la hoguera: dos casillas animadas
-    z.set('deco', 7, 4, atTile('hoguera', 0));
-    z.set('deco', 8, 4, atTile('hoguera', 1));
-    z.solid(7, 4);
-    z.solid(8, 4);
-    z.area('hoguera', 'hoguera', 7, 4, 2, 1, { usos: 1, cura: true, revive: true, asegura_cartas: true });
+    z.grass();
+    z.path([0,4,4,2],[3,2,2,2],[5,1,5,2],[6,0,3,1],[3,6,7,2]);
+    z.piece('silo',9,2);
+    z.piece('montones',0,0);
+    z.fenceH(3,4,0);
+    z.piece('gavilla2',5,4,{macizo:true});
+    z.piece('gavilla',1,7);
+    fire(z,7,5);
+    z.fenceH(3,8,9);
   },
 
   Z5(z) {
-    z.grass({ tufts: 0.2 });
-    z.path([0, 4, 15, 2], [6, 0, 3, 4]);
-    z.fenceRect(3, 2, 11, 7, [[3, 4], [3, 5], [11, 4], [11, 5], [6, 2], [7, 2], [8, 2]]);
-    z.terrain('charco', z.rect(9, 6, 2, 1));
-    z.piece('gavilla2', 0, 1);
-    z.piece('gavilla', 13, 1);
-    z.forestBottom(-1, 15, 8);
-    z.ink(5, 3, 3);
-    z.ink(9, 3, 0);
-    z.ink(4, 6, 1);
-    z.ink(6, 5, 'grande');
-    z.ink(10, 4, 2);
-    z.ink(1, 6, 2);
-    z.ink(13, 6, 0);
-    z.sprinkle(['matojo', 'piedra'], 3, [0, 0, 15, 8]);
-    z.thing('borron_1', 5, 4, 'borron', { tipo: 'borron', nivel: 9, tipo_criatura: 'Fera', obligatorio: true });
-    z.thing('borron_2', 9, 5, 'borron_largo', { tipo: 'borron', nivel: 10, tipo_criatura: 'Fera', obligatorio: true });
+    z.grass();
+    z.path([0,4,4,2],[3,2,2,6],[5,2,7,1],[5,7,7,1],[10,3,2,4],[12,4,3,2],[6,0,3,2],[6,8,3,2]);
+    z.fenceRect(5,3,9,6);
+    z.terrain('charco',z.rect(6,4,3,2));
+    z.fenceH(0,4,0);
+    z.fenceH(10,14,0);
+    z.fenceH(10,11,9);
+    z.piece('gavilla',0,1);
+    z.piece('gavilla2',13,1);
+    z.forestBottom(-1,2,7);
+    z.ink(11,4,0);
+    z.ink(4,6,1);
+    z.ink(12,8,'grande');
+    enemy(z,13,7,9);
   },
 
   Z5b(z) {
@@ -776,42 +801,110 @@ const ZONES = {
       escala: 1.5,
       solo_si_interactuas: true,
     }, { scale: 1.5 });
-    z.thing('cofre_raro', 7, 1, 'cofre_raro', {
-      tipo: 'cofre',
-      cofre: 'captura',
-      rareza_minima: 'rara',
-      aparece: 'tras_vencer_alfa',
-    });
+    z.thing('sobre_eleccion',7,1,'cofre_raro',{ tipo:'sobre', cartas:1, opciones:2, aparece:'tras_vencer_alfa' });
+  },
+
+  Z5c(z) {
+    z.grass();
+    z.path([0,4,4,2],[3,2,2,6],[5,2,6,1],[5,7,6,1],[10,3,2,4],[12,4,3,2],[6,0,3,2],[6,8,3,2]);
+    z.wheat([...z.rect(5,4,5,2),...z.rect(7,6,3,1),...z.rect(0,0,5,2),...z.rect(10,0,5,2),
+      ...z.rect(0,8,5,2),...z.rect(10,8,5,2)]);
+    z.piece('gavilla3',1,2);
+    z.fenceH(0,2,6);
+    z.fenceH(10,12,3);
+    z.ink(5,6,2);
+    z.piece('gavilla2',13,2);
+    z.ink(4,4,1);
+    z.ink(10,6,3);
+    z.ink(8,2,0);
+    enemy(z,3,5,10,{ obligatorio:true, corta_paso:true });
+    enemy(z,11,4,10,{ obligatorio:true, corta_paso:true });
+  },
+
+  Z5d(z) {
+    z.grass();
+    z.path([6,8,3,2],[2,7,1,1],[2,8,4,1],[2,2,1,5],[3,2,4,1],[6,3,1,3],[7,5,4,1],[10,2,1,3]);
+    z.wheat([...z.rect(0,0,15,2),...z.rect(0,2,2,8),...z.rect(13,2,2,8),
+      ...z.rect(4,4,2,4),...z.rect(8,2,2,3),...z.rect(6,7,7,1),
+      ...z.rect(2,9,4,1),...z.rect(9,9,4,1)]);
+    z.ink(3,5,1);
+    z.ink(7,4,3);
+    enemy(z,6,5,11);
+    z.thing('cofre_objetos',11,3,'cofre_objetos',{ tipo:'cofre', cofre:'objetos', recompensa:'revivir', cantidad:1 });
+  },
+
+  Z5e(z) {
+    z.grass({tufts:0.28});
+    z.path([6,0,3,2],[4,2,3,1],[3,3,2,5],[5,7,8,2],[12,4,2,3],[14,4,1,2]);
+    z.terrain('agua',[...z.rect(5,3,6,4),...z.rect(11,4,1,2),[7,2],[8,2]]);
+    z.tree(0,0,'arbolAzul');
+    z.piece('rocaAlta',1,6);
+    z.piece('rocaPlana',9,2);
+    z.terrain('flor1',z.rect(12,0,3,2));
+    z.fenceH(9,11,0);
+    z.ink(4,4,1);
+    z.ink(10,8,2);
+    enemy(z,6,8,9);
+    z.thing('sobre',12,2,'cofre_captura',{tipo:'sobre',cartas:1});
+  },
+
+  Z5f(z) {
+    z.grass();
+    z.path([0,4,4,2],[3,2,2,2],[5,1,6,2],[6,0,3,1],[10,3,2,3],[12,4,3,2],[2,7,10,1],[2,6,2,1],[11,6,1,1]);
+    z.terrain('agua',[...z.rect(5,3,4,3),...z.rect(0,6,2,1),...z.rect(4,6,5,1),...z.rect(12,6,3,1),...z.rect(7,8,2,2)]);
+    z.fenceH(0,2,3);
+    z.fenceH(3,4,0);
+    z.fenceH(10,14,0);
+    z.fenceH(12,14,3);
+    z.piece('enredadera',1,0);
+    z.piece('roca',11,8);
+    z.ink(9,4,'grande');
+    z.ink(11,2,0);
+    z.ink(2,5,2);
+    enemy(z,9,2,10);
+  },
+
+  Z6b(z) {
+    z.grass();
+    z.path([0,4,4,2],[3,2,2,6],[5,2,5,1],[6,0,3,2],[5,7,5,1]);
+    z.piece('montones',6,3);
+    z.piece('gavilla',0,1);
+    z.piece('gavilla2',2,0);
+    z.fenceH(3,4,0);
+    z.piece('gavilla3',10,0);
+    z.piece('gavilla',12,1);
+    z.piece('gavilla3',13,4);
+    z.piece('gavilla',1,7);
+    z.piece('lona',10,6);
+    z.piece('barril',13,7);
+    z.fenceH(0,14,9);
+    fire(z,10,4);
+    z.ink(4,5,3);
+    z.ink(8,1,1);
   },
 
   Z6(z) {
-    z.grass({ tufts: 0.15 });
-    z.path([0, 4, 8, 2], [6, 0, 3, 4]);
-    // el carromato de la Orden ocupa la mitad derecha; el trigo de abajo llega solo hasta él
-    z.piece('carromato', 8, 3);
-    const wheatTop = [];
-    for (let x = 0; x < 6; x++) for (let y = 0; y < (x < 3 ? 3 : 2); y++) wheatTop.push([x, y]);
-    z.wheat(wheatTop);
-    const wheatBottom = [];
-    for (let x = 0; x < 8; x++) for (let y = 7; y < 10; y++) wheatBottom.push([x, y]);
-    z.wheat(wheatBottom);
-    z.piece('farola', 9, 0);
-    z.ink(1, 4, 'grande');
-    z.ink(4, 3, 0);
-    z.ink(5, 5, 3);
-    z.ink(8, 3, 1);
-    z.ink(13, 0, 'grande');
-    z.ink(11, 1, 2);
-    z.ink(3, 3, 0);
-    z.ink(14, 3, 2);
-    z.ink(3, 2, 1);
-    z.ink(14, 9, 3);
-    z.thing('soldado_orden', 7, 2, 'soldado_orden', {
-      tipo: 'orden',
-      nombre_rival: 'Soldado de la Orden del Borrón',
-      criaturas: 2,
-      niveles: '11,12',
-      obligatorio: true,
+    z.grass({tufts:0.12});
+    z.path([0,4,4,2],[3,2,2,6],[5,1,4,2],[6,0,3,1],[5,7,4,2],[6,9,3,1]);
+    z.piece('carromato',9,3);
+    z.wheat([...z.rect(0,0,4,2),...z.rect(0,8,3,2)]);
+    z.fenceH(5,8,4);
+    z.piece('barril',6,5);
+    z.piece('saco',7,5);
+    z.piece('gavilla3',8,5,{macizo:true});
+    z.piece('farola',10,0);
+    z.ink(1,4,'grande');
+    z.ink(4,3,0);
+    z.ink(5,5,3);
+    z.ink(8,3,1);
+    z.ink(13,0,'grande');
+    z.ink(3,3,0);
+    z.ink(3,2,1);
+    z.ink(4,7,'grande');
+    z.ink(8,7,2);
+    z.ink(14,9,3);
+    z.thing('soldado_orden',7,2,'soldado_orden',{
+      tipo:'orden', nombre_rival:'Soldado de la Orden', criaturas:3, niveles:'11,11,12', obligatorio:true
     });
   },
 
@@ -843,7 +936,7 @@ const ZONES = {
       tipo: 'jefe',
       criatura: 'creddie',
       etapa: 1,
-      niveles: '13,14',
+      nivel: 14,
       obligatorio: true,
       recompensa: 'carta_creddie',
     });
@@ -921,10 +1014,6 @@ for (const zinfo of MAP.zonas) {
     continue;
   }
   const doors = doorsOf(zinfo.id);
-  // Aviso del minijefe en la puerta que lleva a su zona
-  for (const d of Object.values(doors)) {
-    if (d.to === 'Z5b') d.aviso = 'Minijefe: Fera alfa (nv 14). Recompensa: cofre de captura con rareza mínima rara.';
-  }
   const z = new Zone(zinfo.id, {}, doors);
   ZONES[zinfo.id](z);
   z.build();
