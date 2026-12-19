@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Img, readPNG } from './png.mjs';
 
-const T = 32;
+
 
 /** Carga un tileset (.tsj + imagen) de la carpeta `dir`. */
 export function loadTileset(dir, name) {
@@ -27,33 +27,35 @@ export function pieceRows(p, cols) {
 
 const alphaAt = (ts, id, x, y) => {
   const c = ts.def.columns;
-  return ts.img.px[ts.img.idx((id % c) * T + x, Math.floor(id / c) * T + y) + 3];
+  return ts.img.px[ts.img.idx((id % c) * ts.def.tilewidth + x, Math.floor(id / c) * ts.def.tilewidth + y) + 3];
 };
 const rgbAt = (ts, id, x, y) => {
   const c = ts.def.columns;
-  const i = ts.img.idx((id % c) * T + x, Math.floor(id / c) * T + y);
+  const i = ts.img.idx((id % c) * ts.def.tilewidth + x, Math.floor(id / c) * ts.def.tilewidth + y);
   return (ts.img.px[i] << 16) | (ts.img.px[i + 1] << 8) | ts.img.px[i + 2];
 };
 
 /** ¿La casilla está vacía (toda transparente)? */
 export function tileEmpty(ts, id) {
+  const T = ts.def.tilewidth;
   for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) if (alphaAt(ts, id, x, y) > 8) return false;
   return true;
 }
 
 /** Colores de la hierba lisa: los píxeles de hierba en un borde no cuentan como "dibujo cortado". */
 export function grassPalette(pueblo) {
+  const T = pueblo.def.tilewidth;
   const set = new Set();
   for (const id of [1, 2, 3, 4, 10, 11, 12]) for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) set.add(rgbAt(pueblo, id, x, y));
   return set;
 }
 
-const DIRS = {
+const directions = T => ({
   arriba: { dx: 0, dy: -1, edge: (k) => [k, 0], other: (k) => [k, T - 1] },
   abajo: { dx: 0, dy: 1, edge: (k) => [k, T - 1], other: (k) => [k, 0] },
   izquierda: { dx: -1, dy: 0, edge: (k) => [0, k], other: (k) => [T - 1, k] },
   derecha: { dx: 1, dy: 0, edge: (k) => [T - 1, k], other: (k) => [0, k] },
-};
+});
 
 /** Casilla vecina en el tileset (o null si se sale). */
 function tilesetNeighbour(ts, id, d) {
@@ -72,6 +74,8 @@ function tilesetNeighbour(ts, id, d) {
  * Devuelve la lista de cortes [{ fila, col, lado, vecina, pixeles }].
  */
 export function checkPiece(p, ts, grass) {
+  const T = ts.def.tilewidth;
+  const DIRS = directions(T);
   const rows = pieceRows(p, ts.def.columns);
   if (p.suelo) return [];
   const has = (rx, ry) => ry >= 0 && ry < rows.length && rx >= 0 && rx < rows[ry].length && rows[ry][rx] !== 0;
@@ -111,6 +115,9 @@ export function checkPiece(p, ts, grass) {
  * en gris alrededor, cuadrícula y en rojo los bordes cortados.
  */
 export function renderPiece(p, ts, cuts, k = 3) {
+  const T = ts.def.tilewidth;
+  const DIRS = directions(T);
+  if (T === 96) k = 1;
   const rows = pieceRows(p, ts.def.columns);
   const h = rows.length;
   const w = Math.max(...rows.map((r) => r.length));
@@ -122,7 +129,7 @@ export function renderPiece(p, ts, cuts, k = 3) {
     const c = ts.def.columns;
     for (let y = 0; y < S; y++) {
       for (let x = 0; x < S; x++) {
-        const [r, g, b, a] = ts.img.get((id % c) * T + Math.floor(x / k), Math.floor(id / c) * T + Math.floor(y / k));
+        const [r, g, b, a] = ts.img.get((id % c) * ts.def.tilewidth + Math.floor(x / k), Math.floor(id / c) * ts.def.tilewidth + Math.floor(y / k));
         if (!a) continue;
         if (gray) {
           const l = Math.round(0.3 * r + 0.59 * g + 0.11 * b);

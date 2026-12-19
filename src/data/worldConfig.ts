@@ -60,7 +60,8 @@ export const ZONE_MAPS = {
 export type ZoneMapId = keyof typeof ZONE_MAPS;
 
 export const PLAYER_MARKER = {
-  file: 'assets/mapa1/personajes/jugador_marcador.png',
-  frameWidth: 32,
-  frameHeight: 48,
+  file: 'assets/mapa1/personajes/viajero.png',
+  frameWidth: 144,
+  frameHeight: 156,
+  scale: 1 / 3,
 };

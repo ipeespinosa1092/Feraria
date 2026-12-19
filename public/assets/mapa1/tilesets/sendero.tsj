@@ -1,0 +1,15 @@
+{
+  "name": "sendero",
+  "type": "tileset",
+  "version": "1.10",
+  "tiledversion": "1.11.0",
+  "image": "sendero.png",
+  "imagewidth": 1536,
+  "imageheight": 2208,
+  "tilewidth": 96,
+  "tileheight": 96,
+  "columns": 16,
+  "tilecount": 368,
+  "margin": 0,
+  "spacing": 0
+}

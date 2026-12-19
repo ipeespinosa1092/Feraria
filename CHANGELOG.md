@@ -14,6 +14,10 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-19 — Codex (prueba del Sendero)
+- El Sendero de las afueras estrena paisaje y objetos propios. El protagonista del mechón blanco y los controles nuevos acompañan al jugador en todo el mapa 1. Las otras 15 zonas conservan su paisaje anterior hasta revisar esta muestra.
+- Anotado el formato del álbum en las reglas. Su pantalla queda pendiente.
+
 ## 2026-12-19 — Codex (Los trigales, parte B)
 - El mapa 1 se puede recorrer por 16 zonas, con dos rutas de vuelta, dos hogueras y un aviso antes de entrar al Pastizal del alfa. El minimapa y el menú Dev muestran el nuevo recorrido.
 - El generador comprueba los bloqueos obligatorios, los giros y que los caminos no borren los surcos. Se renovaron las vistas y el documento de traspaso.

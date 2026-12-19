@@ -19,7 +19,7 @@ export class DPad {
   private current: Dir | null = null;
   private enabled = true;
 
-  constructor(scene: Phaser.Scene, input: DirectionInput) {
+  constructor(scene: Phaser.Scene, input: DirectionInput, private readonly dark = false) {
     this.scene = scene;
     this.input = input;
     this.gfx = scene.add.graphics();
@@ -104,7 +104,7 @@ export class DPad {
     g.fillCircle(this.cx, this.cy, s * 0.56);
 
     // cruz
-    g.fillStyle(0xffffff, 0.62);
+    g.fillStyle(this.dark ? 0x28251f : 0xffffff, this.dark ? 0.8 : 0.62);
     g.fillRoundedRect(this.cx - arm / 2, this.cy - s / 2, arm, s, r);
     g.fillRoundedRect(this.cx - s / 2, this.cy - arm / 2, s, arm, r);
 
@@ -124,7 +124,7 @@ export class DPad {
         g.fillRoundedRect(ax - arm / 2 + 3, ay - arm / 2 + 3, arm - 6, arm - 6, r * 0.8);
       }
       const t = arm * 0.22;
-      g.fillStyle(0x1f2430, on ? 0.85 : 0.45);
+      g.fillStyle(this.dark ? (on ? 0xffda84 : 0xffffff) : 0x1f2430, this.dark ? 1 : on ? 0.85 : 0.45);
       // triángulo apuntando hacia fuera
       const tipX = ax + ux * t;
       const tipY = ay + uy * t;

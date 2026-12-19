@@ -57,6 +57,7 @@ export class ZoneScene extends Phaser.Scene {
   private solids = new Set<string>();
   private doors: ZoneDoor[] = [];
   private visited = new Set<string>();
+  private shadow!: Phaser.GameObjects.Ellipse;
   private player!: Phaser.GameObjects.Sprite;
   private dirInput = new DirectionInput();
   private devGfx: Phaser.GameObjects.Graphics | null = null;
@@ -150,7 +151,8 @@ export class ZoneScene extends Phaser.Scene {
     cam.setBackgroundColor(ZONE_WORLD.bandColor);
     cam.setRoundPixels(true);
 
-    this.player = this.add.sprite(0, 0, PLAYER_KEY, 0).setOrigin(0.5, 1);
+    this.shadow = this.add.ellipse(0, 0, 26, 6, 0x321f20, 0.32).setDepth(DEPTH.actors - 1);
+    this.player = this.add.sprite(0, 0, PLAYER_KEY, 0).setOrigin(0.5, 1).setScale(PLAYER_MARKER.scale);
     this.textures.get(PLAYER_KEY).setFilter(Phaser.Textures.FilterMode.NEAREST);
 
     this.setupKeyboard();
@@ -197,9 +199,11 @@ export class ZoneScene extends Phaser.Scene {
       if (!added) throw new Error(`Falta la imagen del tileset ${ts.name}`);
       return added;
     });
+    // El sendero usa casillas de más resolución sin alterar el paso ni la cámara.
+    const scale = ZONE_WORLD.tileSize / map.tileWidth;
     const layer = (name: string, depth: number) => {
       const l = map.createLayer(name, tilesets, 0, 0);
-      l?.setDepth(depth);
+      l?.setDepth(depth).setScale(scale);
       if (l) this.zoneStuff.push(l);
       return l;
     };
@@ -216,7 +220,9 @@ export class ZoneScene extends Phaser.Scene {
     // Objetos (cofres, borrones, carteles, hoguera…)
     const T = ZONE_WORLD.tileSize;
     let start = { x: 1, y: Math.floor(this.H / 2) };
-    for (const o of map.getObjectLayer('objetos')?.objects ?? []) {
+    for (const source of map.getObjectLayer('objetos')?.objects ?? []) {
+      const o = { ...source, x: (source.x ?? 0) * scale, y: (source.y ?? 0) * scale,
+        width: (source.width ?? map.tileWidth) * scale, height: (source.height ?? map.tileHeight) * scale };
       const props = tiledProps(o);
       if (o.name === 'inicio') {
         start = { x: Math.floor((o.x ?? 0) / T), y: Math.floor((o.y ?? 0) / T) };
@@ -468,6 +474,7 @@ export class ZoneScene extends Phaser.Scene {
     const y = Phaser.Math.Linear(this.from.y, this.tile.y, p);
     const snap = (v: number) => Math.round(v * this.zoom) / this.zoom;
     const py = snap((y + 1) * T);
+    this.shadow.setPosition(snap((x + 0.5) * T), py - 1);
     this.player.setPosition(snap((x + 0.5) * T), py);
     this.player.setDepth(DEPTH.actors + py / 1000 + 0.0001);
     const walking = this.moving && this.progress < 0.5;

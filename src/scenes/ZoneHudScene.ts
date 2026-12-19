@@ -11,7 +11,7 @@ interface HudData {
   input: DirectionInput;
 }
 
-const PLAYER_COLOR = 0x26968c;
+const PLAYER_COLOR = 0xe0a934;
 
 /** Qué se enseña al mirar un objeto en la parte A (todavía no hacen nada). */
 function describe(t: ZoneThing): string {
@@ -86,7 +86,7 @@ export class ZoneHudScene extends Phaser.Scene {
     this.input.addPointer(2);
     this.touch = this.sys.game.device.input.touch;
 
-    this.dpad = new DPad(this, this.dirInput);
+    this.dpad = new DPad(this, this.dirInput, true);
     this.dpad.setEnabled(this.touch);
     this.createActionButton();
 
@@ -118,7 +118,7 @@ export class ZoneHudScene extends Phaser.Scene {
   private createActionButton(): void {
     this.actionGfx = this.add.graphics();
     this.actionLabel = this.add
-      .text(0, 0, 'A', { fontFamily: FONT_FAMILY, fontStyle: '700', color: COLORS.text })
+      .text(0, 0, 'A', { fontFamily: FONT_FAMILY, fontStyle: '700', color: '#ffffff' })
       .setOrigin(0.5)
       .setResolution(TEXT_RESOLUTION);
     this.actionBtn = this.add.container(0, 0, [this.actionGfx, this.actionLabel]);
@@ -139,8 +139,9 @@ export class ZoneHudScene extends Phaser.Scene {
     g.clear();
     g.fillStyle(0x1f2430, 0.16);
     g.fillCircle(0, 0, r * 1.12);
-    g.fillStyle(0xffffff, 0.72);
+    g.fillStyle(0x28251f, 0.87);
     g.fillCircle(0, 0, r);
+    g.lineStyle(2, 0xffda84, 1).strokeCircle(0, 0, r);
     this.actionLabel.setFontSize(Math.round(r * 0.8));
     this.actionHit.setTo(0, 0, r * 1.15);
   }
@@ -205,7 +206,7 @@ export class ZoneHudScene extends Phaser.Scene {
   // -------------------------------------------------------------------------
   onZoneChanged(): void {
     if (!this.zoneLabel) return;
-    this.zoneLabel.setText(`${this.zone.getZoneId()} · ${this.zone.zoneName()}`);
+    this.zoneLabel.setText(this.zone.zoneName());
     this.zoneLabelTween?.stop();
     this.zoneLabel.setAlpha(1);
     this.zoneLabelBg.setAlpha(1);
@@ -247,7 +248,7 @@ export class ZoneHudScene extends Phaser.Scene {
     const known = new Set<string>(visited);
     for (const id of visited) for (const d of doorsOf(map, id)) known.add(d.to);
 
-    g.fillStyle(0x1f2430, 0.62);
+    g.fillStyle(0x28251f, 0.8);
     g.fillRoundedRect(x0, y0, pw, ph, Math.round(cell * 0.6));
     const cx = (col: number) => x0 + pad + col * (cell + gap);
     const cy = (fila: number) => y0 + pad + fila * (cell + gap);
@@ -370,7 +371,7 @@ export class ZoneHudScene extends Phaser.Scene {
     const lw = this.zoneLabel.width + fs * 1.6;
     const lh = fs * 2;
     this.zoneLabelBg.clear();
-    this.zoneLabelBg.fillStyle(0x1f2430, 0.62);
+    this.zoneLabelBg.fillStyle(0x28251f, 0.8);
     this.zoneLabelBg.fillRoundedRect(width / 2 - lw / 2, margin + btnH / 2 - lh / 2, lw, lh, lh / 2);
 
     this.drawMinimap();

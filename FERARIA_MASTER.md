@@ -165,6 +165,7 @@ Lógica pura del combate (sin pantallas): crear luchador, calcular daño, orden 
 | `simulate.ts` | Simulador de equilibrio: miles de combates, turnos medios y % de victorias. |
 | `comprobar-ataques.ts` | Valida `ataques.csv` (se ejecuta solo antes de cada build). |
 | `generate-map.mjs` | Arte provisional y mapa de prueba del paso 3. |
+| `preparar-sendero.mjs` | Convierte el arte de `recursos/originales/sendero/` en las piezas de Z1 y el protagonista viajero del mapa 1. Para rehacer solo la muestra tras revisar el catálogo, usar `node tools/generar-zonas.mjs --sendero --forzar --vista`. Las demás zonas conservan su paisaje anterior. |
 | `generar-zonas.mjs` | Genera las 16 zonas del mapa 1 y `mapa1.json`. `--forzar` las rehace (borra retoques en Tiled); `--vista` guarda las vistas en `recursos/vistas/`. |
 | `data/piezas.mjs` | **Catálogo comprobado** de piezas de varias casillas (árboles, rocas, gavillas…). |
 | `catalogo-piezas.mjs` | Dibuja cada pieza en `recursos/piezas/` y comprueba que no esté cortada. |

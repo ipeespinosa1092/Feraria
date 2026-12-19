@@ -13,6 +13,17 @@
 // comprobación de `node tools/catalogo-piezas.mjs` (ninguna pieza cortada).
 // Si cambias o añades una pieza, ejecuta el catálogo y mira su imagen en recursos/piezas/.
 export const PIECES = {
+  // Sendero ilustrado. Las filas irregulares siguen los troncos del lindero.
+  lindero: { ts: 'sendero', base: 9, rows: [
+    Array.from({length:15}, (_,i)=>177+i), Array.from({length:15}, (_,i)=>193+i),
+    [209,210,211,0,0,0,0,216,217,0,0,220,221], [225,226,227], [241,242], [257],[273],[289],[305],
+  ] },
+  indicador: { ts: 'sendero', rect: [4,14,1,2] },
+  carroJardin: { ts: 'sendero', base: 2, rect: [6,14,3,3] },
+  farolEspiga: { ts: 'sendero', rect: [10,14,2,3] },
+  vallaHiedra: { ts: 'sendero', rect: [13,14,2,1] },
+  malvas: { ts: 'sendero', rect: [4,18,2,2] },
+  girasoles: { ts: 'sendero', rect: [7,18,2,2] },
   // Abeto grande (5 filas). Las ramas tocan el borde porque en el tileset hay otro árbol pegado.
   arbol: { base: 2,
     ts: 'pueblo_trigo',

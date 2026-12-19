@@ -37,7 +37,8 @@ const H_TILES = 10;
 // ---------------------------------------------------------------------------
 // Tilesets (se incrustan en cada zona; Phaser no lee tilesets externos)
 // ---------------------------------------------------------------------------
-const TILESET_NAMES = ['pueblo_trigo', 'granja_maz', 'autotiles', 'tinta', 'colision', 'objetos', 'extras'];
+const ORIGINAL = ['pueblo_trigo', 'granja_maz', 'autotiles', 'tinta', 'colision', 'objetos', 'extras'];
+const TILESET_NAMES = [...ORIGINAL, 'sendero'];
 const tilesets = {};
 let nextGid = 1;
 for (const name of TILESET_NAMES) {
@@ -257,7 +258,7 @@ class Zone {
    * y Trigo2 (espigas) en la casilla de encima: en "encima" si esa casilla no es trigo
    * (el jugador pasa por detrás de las espigas) y en "decoracion2" si lo es.
    */
-  wheat(cells) {
+  wheat(cells, arte) {
     const who = `trigo (${cells[0].join(',')})`;
     for (const [x, y] of cells) this.wheatCells.add(`${x},${y}`);
     for (const [x, y] of cells) {
@@ -269,7 +270,7 @@ class Zone {
         this.set('deco2', x, y, atTile('trigo2'));
       }
       this.reserve(x, y, who);
-      this.set('deco', x, y, atTile('trigo1'));
+      this.set('deco', x, y, arte ? arte.cuerpo(x) : atTile('trigo1'));
       this.solid(x, y);
     }
     for (const [x, y] of cells) {
@@ -277,7 +278,7 @@ class Zone {
       if (this.wheatCells.has(`${x},${y - 1}`)) this.set('deco2', x, y - 1, atTile('trigo2'));
       else {
         this.reserve(x, y - 1, `espigas de ${who}`);
-        this.set('encima', x, y - 1, atTile('trigo2'));
+        this.set('encima', x, y - 1, arte ? arte.espigas(x) : atTile('trigo2'));
       }
     }
   }
@@ -460,7 +461,7 @@ class Zone {
       if (!DOOR_CELLS[side].some(([x, y]) => seen.has(x + ',' + y))) throw new Error(this.id + ': no se puede llegar a la puerta ' + side);
     }
     for (const o of this.objects) {
-      const cells = o.tile ? [o.tile] : o.type === 'hoguera' ? this.rect(Math.floor(o.x / T), Math.floor(o.y / T), o.width / T, o.height / T) : [];
+      const cells = o.tile ? [o.tile] : ['hoguera','cartel'].includes(o.type) ? this.rect(Math.floor(o.x / T), Math.floor(o.y / T), o.width / T, o.height / T) : [];
       if (!cells.length) continue;
       const ok = cells.some(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => seen.has(x + dx + ',' + (y + dy))));
       if (!ok) throw new Error(this.id + ': no se puede llegar al objeto ' + o.name);
@@ -543,7 +544,7 @@ class Zone {
         layer(5, 'colisiones', this.col, { opacity: 0.6 }),
         { id: 6, name: 'objetos', type: 'objectgroup', draworder: 'topdown', x: 0, y: 0, opacity: 1, visible: true, objects },
       ],
-      tilesets: TILESET_NAMES.map((name) => {
+      tilesets: (this.id === 'Z1' ? ['sendero'] : ORIGINAL).map((name) => {
         const { def, firstgid } = tilesets[name];
         const { type, version, tiledversion, ...rest } = def;
         return { firstgid, ...rest, image: `../tilesets/${def.image}` };
@@ -648,29 +649,26 @@ function fire(z,x,y) {
 
 const ZONES = {
   Z1(z) {
-    z.grass({ tufts: 0.25, clover: 0.08 });
-    z.path([2, 4, 13, 2], [2, 3, 2, 1]);
-    z.forestTop(-1, 15, -2);
-    // izquierda: el bosque sigue por el borde y un abeto pequeño
-    z.tree(-2, 3, 'arbol', { borde: true });
-    z.tree(-2, 8, 'arbolAzul', { borde: true });
-    z.bush(1, 6);
-    // abajo: valla con flores
-    z.fenceH(3, 14, 9);
-    z.terrain('flor1', z.rect(8, 7, 3, 2));
-    z.terrain('flor2', z.rect(11, 6, 2, 2));
-    z.piece('carroFlores', 3, 6);
-    z.piece('farola', 6, 6);
-    z.piece('girasol', 13, 7);
-    z.piece('florRoja', 1, 3);
-    z.piece('florBlanca', 14, 7);
-    z.sprinkle(['flores', 'floresAzules', 'matojo', 'piedra'], 7, [0, 3, 15, 6]);
+    const art = (x,y) => gidOf('sendero',16*y+x+1);
+    for (let y=0;y<10;y++) for (let x=0;x<15;x++) z.set('suelo',x,y,art(x,y));
+    z.piece('lindero',0,0);
+    z.reserve(0,9,'borde del bosque');
+    z.solid(0,9);
+    z.piece('indicador',4,2);
+    z.piece('carroJardin',2,6);
+    z.piece('farolEspiga',5,5);
+    z.piece('malvas',7,7);
+    z.piece('girasoles',10,6);
+    z.piece('malvas',13,6);
+    for (const x of [1,3,5,7]) z.piece('vallaHiedra',x,9);
+    z.wheat(z.rect(9,9,6,1), { cuerpo:x=>art(x,20), espigas:x=>art(x,22) });
     z.point('inicio', 3, 4);
-    z.thing('cartel', 4, 3, 'cartel', {
+    // El punto de lectura pertenece a la base ya reservada por el indicador.
+    z.objects.push({name:'cartel', type:'cartel', x:4*T, y:3*T, width:T, height:T, properties:{
       tipo: 'cartel',
       texto:
         'Muévete con la cruceta (en el PC, flechas o WASD). Usa el botón de acción (Espacio o Enter) para leer carteles, abrir cofres y hablar. Sigue el camino hacia el este.',
-    });
+    }});
   },
 
   Z2(z) {
@@ -954,6 +952,7 @@ function tileImage(gid) {
   return null;
 }
 function renderPreview(zone, tiled) {
+  const T = tiled.tilewidth;
   const img = new Img(W_TILES * T, H_TILES * T);
   const drawLayer = (data) =>
     data.forEach((gid, i) => {
@@ -985,7 +984,8 @@ function renderPreview(zone, tiled) {
 /** La vista ampliada al doble, con la cuadrícula y el número de columna/fila en el borde. */
 const DIGITS = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111'];
 function gridPreview(src) {
-  const K = 2;
+  const T = src.w / W_TILES;
+  const K = T > 32 ? 1 : 2;
   const S = T * K;
   const M = 16; // margen para los números
   const img = new Img(src.w * K + M, src.h * K + M);
@@ -1008,6 +1008,7 @@ const zonesOut = [];
 for (const zinfo of MAP.zonas) {
   const file = `zonas/${zinfo.id.toLowerCase()}.tmj`;
   zonesOut.push({ ...zinfo, archivo: file });
+  if (process.argv.includes('--sendero') && zinfo.id !== 'Z1') continue;
   const path = join(OUT, file);
   if (existsSync(path) && !FORCE && !PREVIEW) {
     console.log(`${zinfo.id}: ya existe, no se toca (usa --forzar para rehacerla)`);
@@ -1017,7 +1018,18 @@ for (const zinfo of MAP.zonas) {
   const z = new Zone(zinfo.id, {}, doors);
   ZONES[zinfo.id](z);
   z.build();
+  if (zinfo.id === 'Z1') {
+    // La primera casilla del atlas ilustrado es el marcador sólido de Tiled.
+    z.col = z.col.map(gid => gid ? gidOf('sendero',0) : 0);
+  }
   const tiled = z.toTiled({ zona: zinfo.id, nombre: zinfo.nombre, clase: zinfo.clase });
+  if (zinfo.id === 'Z1') {
+    const size = tilesets.sendero.def.tilewidth;
+    tiled.tilewidth = tiled.tileheight = size;
+    for (const obj of tiled.layers[5].objects) {
+      for (const key of ['x','y','width','height']) obj[key] *= size/T;
+    }
+  }
   if (!existsSync(path) || FORCE) {
     writeFileSync(path, JSON.stringify(tiled));
     console.log(`${zinfo.id}: ${zinfo.nombre} → ${file}`);
