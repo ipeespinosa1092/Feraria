@@ -14,6 +14,13 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-19 — Claude (puesta al día de reglas)
+- `docs/REGLAS.md` sustituido por la versión del 19-12 del chat de diseño y nuevo `docs/ALBUM_CRIATURAS.md` (plan del álbum, solo referencia).
+- Tabla de tipos del juego igual que la aprobada (`src/data/types.ts`): 6 ventajas nuevas (Ignis>Umbra, Terra>Lux, Ventus>Fortis, Fortis>Glacies, Umbra>Natura, Lux>Machina). Se nota en combate. Simulador: victorias de 33 % a 60 % (antes 33 % a 68 %); no se han tocado estadísticas.
+- `FERARIA_MASTER.md`: ya no copia reglas decididas; describe lo hecho y remite a `docs/REGLAS.md`. Corregidos sobres, 3 etapas, Pyrewt, número de cartas, mítica, bordes, IV y PP. Pyrewt apuntado como pendiente en el código.
+- `CLAUDE.md` y `AGENTS.md`: comparar la fecha de REGLAS.md con la del brief antes de cada paso, y ningún documento copia reglas.
+- Borrado `docs/ACTUALIZAR_19-12.md` (encargo ya hecho).
+
 ## 2026-12-19 — Claude
 - Documentación para trabajar con dos agentes: nuevo `FERARIA_MASTER.md` (traspaso completo del proyecto) y este `CHANGELOG.md`.
 - `AGENTS.md`: se conserva todo y se añaden qué leer al empezar, las reglas de mapas, cómo trabajar dos agentes a la vez, qué comprobar antes de cada commit y seguridad.

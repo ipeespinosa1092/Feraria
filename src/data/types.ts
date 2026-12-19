@@ -1,4 +1,4 @@
-// Tipos de criatura y tabla de eficacias (PROVISIONAL).
+// Tipos de criatura y tabla de eficacias (tabla de 12 tipos aprobada por Felipe el 08-12-2026, docs/REGLAS.md sección 3).
 // Para cambiar quién vence a quién, edita BEATS / RESISTED_BY_ATTACKER.
 
 export type TypeId =
@@ -39,17 +39,17 @@ export const TYPES: Record<TypeId, TypeInfo> = {
 
 /** "X vence a [...]": el ataque de X contra ellos hace ×eficaz; el de ellos contra X, ×resistido. */
 const BEATS: Partial<Record<TypeId, TypeId[]>> = {
-  Ignis: ['Natura', 'Glacies'],
+  Ignis: ['Natura', 'Glacies', 'Umbra'],
   Aqua: ['Ignis', 'Terra'],
   Natura: ['Aqua', 'Machina'],
-  Terra: ['Ignis', 'Fulgur'],
-  Ventus: ['Terra', 'Fulgur'],
+  Terra: ['Ignis', 'Fulgur', 'Lux'],
+  Ventus: ['Terra', 'Fulgur', 'Fortis'],
   Glacies: ['Ventus', 'Natura'],
   Fulgur: ['Aqua', 'Machina'],
   Machina: ['Glacies', 'Ventus'],
-  Fortis: ['Umbra', 'Fera'],
-  Umbra: ['Lux'],
-  Lux: ['Fortis'],
+  Fortis: ['Umbra', 'Glacies', 'Fera'],
+  Umbra: ['Lux', 'Natura'],
+  Lux: ['Fortis', 'Machina'],
 };
 
 /** Casos especiales "el ataque de X contra Y hace ×0,5" que no salen de BEATS. */

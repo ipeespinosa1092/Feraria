@@ -21,6 +21,8 @@ Juego personal de coleccionar criaturas, con combates por turnos estilo Pokémon
 - Cada paso tiene su brief en `docs/PASO_XX.md`. Haz solo lo que pide el paso actual. No adelantes trabajo de pasos futuros.
 - Si un paso necesita una regla de diseño que no está en su brief (números, nombres, cómo funciona algo), **pregúntame en vez de inventarla**.
 - Empieza cada paso con un plan corto y espera mi OK antes de programar.
+- Antes de empezar cualquier paso, compara la fecha de `docs/REGLAS.md` con la del brief. Si el brief es más nuevo y habla de reglas que no están en `REGLAS.md`, para y pregúntame.
+- Ningún documento del repositorio copia reglas decididas: todos remiten a `docs/REGLAS.md`.
 - Al terminar un paso: arranca el juego, pruébalo tú, haz commit con un mensaje en español, sube los cambios (push) y comprueba que el enlace público funciona.
 - Haz commits pequeños y frecuentes: cada vez que algo funcione. Son mi botón de deshacer.
 

@@ -5,7 +5,7 @@ Lee este archivo entero al empezar cada sesión. Vale para Codex y para cualquie
 ## Qué leer al empezar
 1. Este archivo.
 2. `docs/REGLAS.md` — las reglas del juego (fuente única). Si cambia una regla, actualízalo en el mismo commit.
-3. `FERARIA_MASTER.md` — el documento de traspaso: qué hay hecho, qué está decidido, qué falta y dónde está cada cosa.
+3. `FERARIA_MASTER.md` — el documento de traspaso: qué hay hecho y dónde está cada cosa (las reglas decididas están solo en `docs/REGLAS.md`). `docs/ALBUM_CRIATURAS.md` es el plan del álbum, solo de referencia.
 4. Las últimas entradas de `CHANGELOG.md` y `git log --oneline -15`, para saber qué hizo el otro agente.
 5. El brief del paso actual en `docs/`.
 
@@ -24,6 +24,8 @@ Juego personal de coleccionar criaturas, con combates por turnos estilo Pokémon
 - Cada paso tiene su brief en `docs/PASO_XX.md`. Haz solo lo que pide el paso actual. No adelantes trabajo de pasos futuros.
 - Si un paso necesita una regla de diseño que no está en su brief (números, nombres, cómo funciona algo), **pregúntame en vez de inventarla**.
 - Empieza cada paso con un plan corto y espera mi OK antes de programar.
+- Antes de empezar cualquier paso, compara la fecha de `docs/REGLAS.md` con la del brief. Si el brief es más nuevo y habla de reglas que no están en `REGLAS.md`, para y pregúntame.
+- Ningún documento del repositorio copia reglas decididas: todos remiten a `docs/REGLAS.md`.
 - Al terminar un paso: arranca el juego, pruébalo tú, haz commit con un mensaje en español, sube los cambios (push) y comprueba que el enlace público funciona.
 - Haz commits pequeños y frecuentes: cada vez que algo funcione. Son mi botón de deshacer.
 
