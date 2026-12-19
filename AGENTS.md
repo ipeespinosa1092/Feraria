@@ -1,6 +1,13 @@
 # Feraria — instrucciones para Codex
 
-Lee este archivo entero al empezar cada sesión.
+Lee este archivo entero al empezar cada sesión. Vale para Codex y para cualquier otro agente de programación que trabaje en el proyecto (Claude Code sigue `CLAUDE.md`, que tiene las mismas reglas y remite aquí para el trabajo entre dos agentes).
+
+## Qué leer al empezar
+1. Este archivo.
+2. `docs/REGLAS.md` — las reglas del juego (fuente única). Si cambia una regla, actualízalo en el mismo commit.
+3. `FERARIA_MASTER.md` — el documento de traspaso: qué hay hecho, qué está decidido, qué falta y dónde está cada cosa.
+4. Las últimas entradas de `CHANGELOG.md` y `git log --oneline -15`, para saber qué hizo el otro agente.
+5. El brief del paso actual en `docs/`.
 
 ## Quién soy y cómo hablarme
 - Soy Felipe. Soy principiante: no sé programar y no voy a leer el código.
@@ -33,6 +40,33 @@ Juego personal de coleccionar criaturas, con combates por turnos estilo Pokémon
 - Los datos (criaturas, tipos, ataques, niveles) van en archivos de datos separados, no mezclados con la lógica de las pantallas, para poder ajustar números sin tocar el resto.
 - Mientras no haya arte, usa formas y colores simples como sustitutos. No bloquees un paso por falta de arte.
 - Estilo de interfaz: moderno y minimalista, fuente sans geométrica (Poppins). Pixel art solo para mapas y sprites de combate.
+
+## Mapas (reglas para todos los mapas)
+- **Piezas solo desde el catálogo comprobado.** Los objetos de varias casillas (árboles, rocas, gavillas, carros…) se sacan únicamente de `tools/data/piezas.mjs`. Si añades o cambias una pieza, ejecuta `node tools/catalogo-piezas.mjs`, mira su imagen en `recursos/piezas/` y no la uses hasta que pase sin piezas cortadas. Un borde marcado como `revisado` solo se acepta después de mirarlo a ojo, y siempre con el motivo escrito.
+- **Nada se sobrescribe sin error.** Cada cosa que se pone en una zona aparta sus casillas (también las de suelo, como los surcos, y las de la capa `encima`). Si algo cae encima de otra cosa o de una casilla de puerta, el generador para con un error que dice zona, pieza y casilla. Se arregla moviendo cosas, nunca saltándose la comprobación. Las piezas no se salen del mapa, salvo los árboles del borde (`borde: true`).
+- **Ningún objeto se puede pisar.** Cada pieza tiene una base sólida (`base` en el catálogo); lo que queda por encima de la base va en la capa `encima`, así el jugador pasa por detrás y nunca se ve encima del objeto. Solo las cosas planas (`plano: true`: flores pequeñas, matojos, surcos, lona) se pueden pisar. El generador lo comprueba y para si no se cumple.
+- **Trigo = Trigo1 + Trigo2 en la casilla de encima.** Trigo1 (cuerpo) va en la casilla del trigo, con colisión; Trigo2 (espigas) va en la casilla de arriba: en `encima` si esa casilla no es trigo y en `decoracion2` si lo es. En el borde de abajo de un campo, Trigo1 se cambia por el "trigo borde" (sin la franja de tierra), que hace `tools/preparar-extras.mjs`.
+- **Revisión visual de cada zona antes de dar nada por terminado.** Mira la vista ampliada con cuadrícula (`node tools/generar-zonas.mjs --vista` → `recursos/vistas/zN_rejilla.png`) y después cada zona dentro del juego (captura de pantalla). Comprueba: ningún árbol sin copa, ningún objeto partido o cortado en recto, todo el trigo con espigas, nada encima de otra cosa que no debería, ninguna puerta tapada y ningún relleno de color.
+- Ojo: `node tools/generar-zonas.mjs --forzar` rehace todas las zonas y borra lo retocado a mano en Tiled.
+
+## Trabajar dos agentes en el mismo proyecto (Claude Code y Codex)
+- Hay una sola rama de trabajo: `main`. Antes de empezar, comprueba con `git status` que no hay cambios a medias de otro agente. Si los hay, no los toques ni los deshagas: avisa a Felipe.
+- Un agente a la vez sobre los mismos archivos. Si Felipe os tiene trabajando a la vez, cada uno en archivos distintos.
+- Haz `git pull` antes de empezar (si Felipe ha subido algo desde otro sitio) y no reescribas el historial (nada de `git push --force`, `git reset --hard` ni `rebase` de commits ya subidos).
+- Cada cambio que hagas se apunta en `CHANGELOG.md` (arriba del todo, en el mismo commit), con la fecha, quién lo hizo (Claude o Codex) y qué cambia, en lenguaje llano.
+- Si cambias algo que describe `FERARIA_MASTER.md` (una pantalla nueva, un archivo nuevo, una regla que pasa de «decidido» a «hecho»), actualízalo en el mismo commit.
+- Mensajes de commit en español, cortos y que digan qué cambia para el jugador.
+
+## Comprobar antes de cada commit
+- `npm.cmd run build` tiene que terminar sin errores (comprueba la tabla de ataques, TypeScript y compila).
+- Si tocas el combate o los datos de criaturas/ataques: `node tools/run-sim.mjs` y mira que el equilibrio no se rompa.
+- Si tocas mapas: las reglas de la sección Mapas.
+- Arranca el juego (`npm.cmd run dev`, http://localhost:5173) y pruébalo en tamaño móvil horizontal y en PC.
+- En el PC de Felipe, PowerShell bloquea `npm`: usa siempre `npm.cmd`. No hay Python ni `gh` instalados.
+
+## Seguridad
+- Nunca subas contraseñas, tokens, claves ni archivos `.env`. El proyecto no usa ninguno; si alguna vez hiciera falta, va fuera de Git.
+- No publiques ni subas nada (push) si Felipe no lo ha pedido o si el paso no está terminado.
 
 ## Carpetas
 Este proyecto vive en `FERARIA\juego`. Las carpetas hermanas guardan el material original:
