@@ -14,6 +14,10 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-20 — Codex (ilustraciones del Criadero)
+- Preparadas 63 ilustraciones para cartas, incluidas las versiones actuales de Falkryo y Lumicub. Se pueden revisar por familias en [la galería](recursos/vistas/ilustraciones.html).
+- Las dos evoluciones sin nombre de Tidlet se distinguen por etapa. No cambia la lista de criaturas jugables.
+
 ## 2026-12-20 — Codex (combate de prueba)
 - Nuevo Trigal con molino, espigas al viento y polen. El combate muestra el turno y los datos de cada ataque en su botón. Paneles de vida adaptados a la sección 3 de las reglas.
 - Efectos nuevos para Zarpazos, Salto rápido y Pincho de espino, con destellos al recibir golpes. Probado con Creddie y Glidelon en ordenador y en móvil horizontal simulado.

@@ -181,7 +181,7 @@ Lógica pura del combate (sin pantallas): crear luchador, calcular daño, orden 
 | `lib/png.mjs`, `lib/gif.mjs`, `lib/autotile.mjs`, `lib/piezas.mjs` | Utilidades sin librerías. |
 
 ### 4.8 `public/assets/`
-`criaturas/` (sprites 128 px de 12 especies), `ilustraciones/` (12), `fondos/` (17 fondos + miniaturas), `animaciones/` (hojas + `anim.json`), `tipos/` (12 iconos), `mapa1/` (mapa, 16 zonas `.tmj`, tilesets, personajes, combate), `mapas/` y `personajes/` (mapa de prueba y protagonista provisionales).
+`criaturas/` (sprites 128 px de 12 especies), `ilustraciones/` (63, galería en `recursos/vistas/ilustraciones.html`), `fondos/` (17 fondos + miniaturas), `animaciones/` (hojas + `anim.json`), `tipos/` (12 iconos), `mapa1/` (mapa, 16 zonas `.tmj`, tilesets, personajes, combate), `mapas/` y `personajes/` (mapa de prueba y protagonista provisionales).
 
 ### 4.9 `recursos/`
 `originales/` (copias de tilesets, autotiles, battlebacks, animaciones, cofres e iconos que se usan), `piezas/` (imagen de cada pieza del catálogo), `vistas/` (cada zona vista desde arriba, con y sin cuadrícula). El juego no los carga; son la materia prima y la revisión visual.
@@ -262,7 +262,7 @@ Cambiar de criatura, PP, golpe de emergencia, experiencia, tipo secundario y efe
 | Tigrit | Fortis | Atacante | 50 | 70 | 40 | 65 |
 | Magmanis | Ignis | Defensivo | 65 | 45 | 75 | 40 |
 
-Magmanis está en el código como criatura Ignis, aunque según `docs/REGLAS.md` sección 11 el inicial Ignis es ahora Pyrewt (ver sección 15). Hay sprite e ilustración de **Narvicle, Tapirivet y Lumicub** en `public/assets/` (importados del Criadero), pero **no son jugables** (no están en `creatures.ts`).
+Magmanis está en el código como criatura Ignis, aunque según `docs/REGLAS.md` sección 11 el inicial Ignis es ahora Pyrewt (ver sección 15). El ZIP del Criadero se cruzó con el JSON por identificador y etapa. Los dos registros `nueva-criatura` se guardan como `tidlet-etapa-2.png` y `tidlet-etapa-3.png` siguiendo `indice.csv`. Infernewt tiene ilustración pero falta su sprite en el JSON. Hay sprite e ilustración de **Narvicle, Tapirivet y Lumicub** en `public/assets/` (importados del Criadero), pero **no son jugables** (no están en `creatures.ts`).
 
 ### 7.2 Iniciales y corrompidos
 [hecho] Solo existen como criaturas sueltas del combate de prueba. Quiénes son, sus 3 etapas y el cambio Magmanis → Pyrewt: `docs/REGLAS.md` sección 11 y `docs/ALBUM_CRIATURAS.md`.
