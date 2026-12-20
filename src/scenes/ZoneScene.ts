@@ -30,7 +30,8 @@ export interface ZoneThing {
 
 const PLAYER_KEY = 'jugador-marcador';
 const DIR_ROW: Record<Dir, number> = { down: 0, left: 1, right: 2, up: 3 };
-const FRAMES_PER_ROW = 3;
+const IDLE_FRAMES = 8;
+const FRAMES_PER_ROW = 3 + IDLE_FRAMES;
 const KEYS: Record<string, Dir> = {
   ArrowUp: 'up',
   ArrowDown: 'down',
@@ -71,6 +72,7 @@ export class ZoneScene extends Phaser.Scene {
   private moving = false;
   private progress = 0;
   private stepFoot = false;
+  private restingMs = 0;
   private locked = false;
   private zoom = 1;
 
@@ -289,6 +291,7 @@ export class ZoneScene extends Phaser.Scene {
       this.facing = 'right';
     }
     this.from = { ...this.tile };
+    this.restingMs = 0;
     this.moving = false;
     this.player.setDepth(DEPTH.actors + (this.tile.y + 1) * T / 1000 + 0.0001);
     this.placePlayer();
@@ -383,7 +386,9 @@ export class ZoneScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
+    this.restingMs = this.moving ? 0 : (this.restingMs + Math.min(delta, 60)) % 2400;
     if (this.locked || this.hud?.isBusy()) {
+      if (!this.moving) this.placePlayer();
       this.dirInput.take(); // no acumular pasos mientras hay un cartel abierto
       return;
     }
@@ -481,8 +486,9 @@ export class ZoneScene extends Phaser.Scene {
     this.shadow.setPosition(snap((x + 0.5) * T), py - 1);
     this.player.setPosition(snap((x + 0.5) * T), py);
     this.player.setDepth(DEPTH.actors + py / 1000 + 0.0001);
-    const walking = this.moving && this.progress < 0.5;
-    this.player.setFrame(this.frameFor(walking ? (this.stepFoot ? 1 : 2) : 0));
+    const step = this.progress < 0.5 ? (this.stepFoot ? 1 : 2) : 0;
+    const idle = 3 + Math.floor(this.restingMs * IDLE_FRAMES / 2400);
+    this.player.setFrame(this.frameFor(this.moving ? step : idle));
   }
 
   // -------------------------------------------------------------------------

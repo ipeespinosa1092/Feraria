@@ -14,6 +14,11 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-20 — Codex (caminos y respiración)
+- Los caminos, la hierba, las orillas y los campos de las 15 zonas posteriores al Sendero se dibujan de forma continua para evitar cortes entre casillas. Se mantienen los pasos y los objetos.
+- Al detenerse, el viajero respira y se le mueve la bufanda en las cuatro direcciones. Las botas siguen apoyadas en el suelo.
+- Se revisaron las 16 zonas en cuadrícula y dentro del juego. [Vistas actualizadas](recursos/vistas/trigales.md).
+
 ## 2026-12-20 — Codex (Los trigales ilustrados)
 - Las otras 15 zonas del mapa 1 estrenan paisaje, con un pozo de piedra, granero, silo, noria y espantapájaros. También cambian los dibujos del rival, del soldado y de los cofres.
 - El viajero se ve entero al entrar desde el norte. El nombre aparece abajo en esas entradas.

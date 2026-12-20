@@ -4,22 +4,22 @@
 // Uso:  node tools/generar-zonas.mjs            → crea las zonas que NO existen todavía
 //       node tools/generar-zonas.mjs --forzar   → las vuelve a crear TODAS (borra los retoques hechos en Tiled)
 //       node tools/generar-zonas.mjs --vista    → además guarda una imagen de cada zona en recursos/vistas/
-//                                                 (zN.png tal cual y zN_rejilla.png al doble con cuadrícula)
+//                                                 (zN.png tal cual y zN_rejilla.png con cuadrícula)
 //
-// Antes hay que haber ejecutado  node tools/preparar-recursos.mjs
+// Preparar recursos, sendero y trigales antes de revisar el catálogo.
 //
 // Reglas (ver CLAUDE.md, sección de mapas):
 //  - Las piezas salen solo del catálogo comprobado (tools/data/piezas.mjs).
 //  - Cada cosa que se pone aparta sus casillas. Si algo cae encima de otra cosa o de una
 //    puerta, el generador PARA con un error que dice zona, pieza y casilla.
 //  - Trigo = Trigo1 en la casilla + Trigo2 (espigas) en la casilla de encima. En el borde de abajo
-//    de un campo, Trigo1 se cambia por "trigo borde" (sin la franja de tierra; ver preparar-extras.mjs).
+//    de un campo, paisaje.mjs dibuja el borde sombreado sin franja de tierra.
 //  - Ningún objeto se puede pisar: su base es sólida y lo de encima se pinta por encima del jugador.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Img, writePNG } from './lib/png.mjs';
-import { E, N, NE, NW, S, SE, SW, W, blobIndex } from './lib/autotile.mjs';
+import { paisaje } from './lib/paisaje.mjs';
 import { checkPiece, grassPalette, loadTileset, pieceRows as rowsOf, tileEmpty as emptyIn } from './lib/piezas.mjs';
 import { PIECES } from './data/piezas.mjs';
 
@@ -146,13 +146,6 @@ class Zone {
     if (this.in(x, y)) this.col[this.i(x, y)] = on ? COL : 0;
   }
 
-  /** Hierba de base con variaciones. */
-  grass() {
-    const ox=Math.floor(this.r()*10), oy=Math.floor(this.r()*10);
-    for(let y=0;y<H_TILES;y++) for(let x=0;x<W_TILES;x++)
-      this.set('suelo',x,y,field(224+(x+ox)%10+10*((y+oy)%10)));
-  }
-
   /** Marca casillas de un terreno (autotile). `cells` = [[x, y], ...]. */
   terrain(key, cells) {
     const set = (this.terrains[key] ??= new Set());
@@ -225,24 +218,15 @@ class Zone {
     const who = `trigo (${cells[0].join(',')})`;
     for (const [x, y] of cells) this.wheatCells.add(`${x},${y}`);
     for (const [x, y] of cells) {
-      // Si otro campo de trigo ya había puesto aquí sus espigas, pasan a "decoracion2" de esta casilla.
-      const k = `${x},${y}`;
-      if (String(this.occ.get(k)).startsWith('espigas de trigo')) {
-        this.encima[this.i(x, y)] = 0;
-        this.occ.delete(k);
-        this.set('deco2', x, y, field(344+x%10));
-      }
       this.reserve(x, y, who);
-      this.set('deco', x, y, arte ? arte.cuerpo(x) : field((y%5===0 ? 324 : 486+10*(y%5))+x%10));
+      if (arte) this.set('deco', x, y, arte.cuerpo(x));
       this.solid(x, y);
     }
     for (const [x, y] of cells) {
       if (y === 0) continue;
-      if (this.wheatCells.has(`${x},${y - 1}`)) this.set('deco2', x, y - 1, field(344+x%10));
-      else {
-        this.reserve(x, y - 1, `espigas de ${who}`);
-        this.set('encima', x, y - 1, arte ? arte.espigas(x) : field(344+x%10));
-      }
+      const interior = this.wheatCells.has(x+','+(y-1));
+      if (!interior) this.reserve(x, y - 1, 'espigas de '+who);
+      if (arte) this.set(interior?'deco2':'encima', x, y-1, arte.espigas(x));
     }
   }
 
@@ -351,32 +335,7 @@ class Zone {
         properties: props,
       });
     }
-    // Autotiles: cada casilla mira a sus 8 vecinos para elegir la pieza.
-    for (const [key, set] of Object.entries(this.terrains)) {
-      const has = (x, y) => (!this.in(x, y) ? set.has(`${Math.min(14, Math.max(0, x))},${Math.min(9, Math.max(0, y))}`) : set.has(`${x},${y}`));
-      const layer = key === 'charco' ? 'deco' : 'suelo';
-      for (const k of set) {
-        const [x, y] = k.split(',').map(Number);
-        if (!this.in(x, y)) continue;
-        let m = 0;
-        if (has(x, y - 1)) m |= N;
-        if (has(x + 1, y - 1)) m |= NE;
-        if (has(x + 1, y)) m |= E;
-        if (has(x + 1, y + 1)) m |= SE;
-        if (has(x, y + 1)) m |= S;
-        if (has(x - 1, y + 1)) m |= SW;
-        if (has(x - 1, y)) m |= W;
-        if (has(x - 1, y - 1)) m |= NW;
-        this.set(layer, x, y, field(({ camino:354, agua:401, charco:448 })[key] + blobIndex(m)));
-        if (key === 'agua') this.solid(x, y);
-      }
-    }
-    // Trigo: en el borde de abajo de un campo (con hierba debajo) va el "trigo borde", sin franja de tierra.
-    for (const k of this.wheatCells) {
-      const [x, y] = k.split(',').map(Number);
-      if (!this.in(x, y) || y + 1 >= H_TILES || this.wheatCells.has(`${x},${y + 1}`)) continue;
-      this.deco[this.i(x, y)] = field(334+x%10);
-    }
+    for (const k of this.terrains.agua ?? []) this.solid(...k.split(',').map(Number));
     // Comprobación: ningún objeto se puede pisar. Lo que no es sólido tiene que ir por encima del jugador.
     for (const c of this.pieceCells) {
       if (c.plano) continue;
@@ -492,7 +451,7 @@ class Zone {
         layer(5, 'colisiones', this.col, { opacity: 0.6 }),
         { id: 6, name: 'objetos', type: 'objectgroup', draworder: 'topdown', x: 0, y: 0, opacity: 1, visible: true, objects },
       ],
-      tilesets: (this.id === 'Z1' ? ['sendero'] : ['objetos','sendero','trigales']).map((name) => {
+      tilesets: (this.id === 'Z1' ? ['sendero'] : ['objetos','sendero','trigales',this.landscape.name]).map((name) => {
         const { def, firstgid } = tilesets[name];
         const { type, version, tiledversion, ...rest } = def;
         return { firstgid, ...rest, image: `../tilesets/${def.image}` };
@@ -617,7 +576,6 @@ const ZONES = {
   },
 
   Z2(z) {
-    z.grass();
     z.path([0,4,4,2], [3,2,2,4], [5,2,5,1], [9,3,2,3], [11,4,4,2]);
     z.wheat([...z.rect(0,0,15,2), ...z.rect(0,7,15,3), ...z.rect(5,4,4,2)]);
     z.piece('girasoles', 1, 2);
@@ -629,7 +587,6 @@ const ZONES = {
   },
 
   Z3(z) {
-    z.grass();
     z.path([0,4,4,2], [3,1,2,8], [5,1,6,2], [5,7,7,2], [10,3,2,4],
       [12,4,3,2], [6,0,3,1], [6,9,3,1]);
     z.fenceRect(5,3,9,6, [[9,4],[9,5]]);
@@ -650,7 +607,6 @@ const ZONES = {
   },
 
   Z3a(z) {
-    z.grass();
     z.path([6,7,3,3],[3,6,6,1],[3,2,2,4],[5,2,7,1]);
     z.piece('roble',0,0);
     z.piece('olmo',11,4);
@@ -667,7 +623,6 @@ const ZONES = {
   },
 
   Z3b(z) {
-    z.grass();
     z.path([7,0,2,2],[7,2,3,1],[9,3,1,4],[9,7,5,1],[13,4,1,3],[14,4,1,2]);
     z.fenceRect(0,0,14,9,[[6,0],[7,0],[8,0],[14,4],[14,5]]);
     for(const x of [1,4,10]) for(const y of [1,2,3]) z.piece('coles',x,y);
@@ -685,7 +640,6 @@ const ZONES = {
   },
 
   Z4(z) {
-    z.grass();
     z.path([0,4,5,2],[4,2,2,6],[6,2,5,1],[10,3,2,5],[12,4,3,2],[6,7,4,2],[6,9,3,1]);
     z.piece('roble',0,0);
     z.piece('olmo',11,0);
@@ -702,7 +656,6 @@ const ZONES = {
   },
 
   Z4b(z) {
-    z.grass();
     z.path([0,4,4,2],[3,2,2,2],[5,1,5,2],[6,0,3,1],[3,6,7,2]);
     z.piece('granero',9,1);
     z.piece('bayas',12,7);
@@ -718,7 +671,6 @@ const ZONES = {
   },
 
   Z5(z) {
-    z.grass();
     z.path([0,4,4,2],[3,2,2,6],[5,2,7,1],[5,7,7,1],[10,3,2,4],[12,4,3,2],[6,0,3,2],[6,8,3,2]);
     z.fenceRect(5,3,9,6);
     z.terrain('charco',z.rect(6,4,3,2));
@@ -738,7 +690,6 @@ const ZONES = {
   },
 
   Z5b(z) {
-    z.grass();
     z.path([6, 7, 3, 3]);
     z.piece('roble',0,0);
     z.piece('olmo',11,0);
@@ -767,7 +718,6 @@ const ZONES = {
   },
 
   Z5c(z) {
-    z.grass();
     z.path([0,4,4,2],[3,2,2,6],[5,2,6,1],[5,7,6,1],[10,3,2,4],[12,4,3,2],[6,0,3,2],[6,8,3,2]);
     z.wheat([...z.rect(5,4,1,2),...z.rect(8,4,2,2),...z.rect(7,6,3,1),...z.rect(0,0,5,2),...z.rect(10,0,5,2),
       ...z.rect(0,8,5,2),...z.rect(10,8,5,2)]);
@@ -785,7 +735,6 @@ const ZONES = {
   },
 
   Z5d(z) {
-    z.grass();
     z.path([6,8,3,2],[2,7,1,1],[2,8,4,1],[2,2,1,5],[3,2,4,1],[6,3,1,3],[7,5,4,1],[10,2,1,3]);
     z.wheat([...z.rect(0,0,15,2),...z.rect(0,2,2,8),...z.rect(13,2,2,8),
       ...z.rect(4,4,2,4),...z.rect(8,2,2,3),...z.rect(6,7,7,1),
@@ -797,7 +746,6 @@ const ZONES = {
   },
 
   Z5e(z) {
-    z.grass();
     z.path([6,0,3,2],[4,2,3,1],[3,3,2,5],[5,7,8,2],[12,4,2,3],[14,4,1,2]);
     z.terrain('agua',[...z.rect(5,3,6,4),...z.rect(11,4,1,2),[7,2],[8,2]]);
     z.piece('olmo',0,0);
@@ -817,7 +765,6 @@ const ZONES = {
   },
 
   Z5f(z) {
-    z.grass();
     z.path([0,4,4,2],[3,2,2,2],[5,1,6,2],[6,0,3,1],[10,3,2,3],[12,4,3,2],[2,7,10,1],[2,6,2,1],[11,6,1,1]);
     z.terrain('agua',[...z.rect(5,3,4,3),...z.rect(0,6,2,1),...z.rect(4,6,5,1),...z.rect(12,6,3,1),...z.rect(7,8,2,2)]);
     z.fenceH(0,2,3);
@@ -837,7 +784,6 @@ const ZONES = {
   },
 
   Z6b(z) {
-    z.grass();
     z.path([0,4,4,2],[3,2,2,6],[5,2,5,1],[6,0,3,2],[5,7,5,1]);
     z.piece('pacas',6,3);
     z.piece('carroJardin',0,6);
@@ -852,7 +798,6 @@ const ZONES = {
   },
 
   Z6(z) {
-    z.grass();
     z.path([0,4,4,2],[3,2,2,6],[5,1,4,2],[6,0,3,1],[5,7,4,2],[6,9,3,1]);
     z.piece('carreta',9,3);
     z.piece('bayas',11,8);
@@ -879,7 +824,6 @@ const ZONES = {
   },
 
   Z7(z) {
-    z.grass();
     z.path([6, 6, 3, 4], [4, 2, 7, 5]);
     const wheat = [];
     for (let y = 0; y < 10; y++) {
@@ -991,6 +935,11 @@ for (const zinfo of MAP.zonas) {
   const z = new Zone(zinfo.id, {}, doors);
   ZONES[zinfo.id](z);
   if(z.id!=='Z1') z.sprinkle(['prímulas'],3);
+  if (z.id !== 'Z1') {
+    z.landscape = paisaje(z,nextGid);
+    tilesets[z.landscape.name] = z.landscape;
+    TILESET_NAMES.push(z.landscape.name);
+  }
   z.build();
   if (zinfo.id === 'Z1') {
     // La primera casilla del atlas ilustrado es el marcador sólido de Tiled.
@@ -1005,6 +954,7 @@ for (const zinfo of MAP.zonas) {
     }
   }
   if (!existsSync(path) || FORCE) {
+    if(z.landscape) writePNG(join(TS_DIR,z.landscape.def.image),z.landscape.img);
     writeFileSync(path, JSON.stringify(tiled));
     console.log(`${zinfo.id}: ${zinfo.nombre} → ${file}`);
   }
@@ -1013,6 +963,7 @@ for (const zinfo of MAP.zonas) {
     writePNG(join(ROOT, 'recursos', 'vistas', `${zinfo.id.toLowerCase()}.png`), prev);
     writePNG(join(ROOT, 'recursos', 'vistas', `${zinfo.id.toLowerCase()}_rejilla.png`), gridPreview(prev));
   }
+  if(z.landscape) delete tilesets[TILESET_NAMES.pop()];
 }
 
 writeFileSync(

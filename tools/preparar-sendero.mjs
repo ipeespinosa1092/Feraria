@@ -66,7 +66,7 @@ writeFileSync(ts+'.tsj',JSON.stringify({name:'sendero',type:'tileset',version:'1
   columns:16,tilecount:16*23,margin:0,spacing:0},null,2));
 
 // Centro de los pies de cada pose. La bufanda sobresale por un lado.
-const frames = new Img(3*144,4*156);
+const frames = new Img(11*144,4*156);
 const rows = [
   [[237,51,374],[631,51,375],[631,51,375]],
   [[243,455,780],[635,455,780],[1034,455,780]],
@@ -82,6 +82,22 @@ for (const [r,srcRow] of [0,1,1,2].entries()) for(let step=0;step<3;step++) {
     const flip=r===1 || (step===2 && srcRow!==1 && y>=Math.round(height*0.79));
     const dx=(flip?frame.w-1-x:x)+Math.floor((144-frame.w)/2);
     frames.set(144*step+dx,156*r+156-height+y,frame.get(x,y));
+  }
+}
+// Ocho poses de reposo por dirección. Cabeza y hombros suben juntos,
+// el pecho se expande un píxel por lado y las botas permanecen ancladas.
+// El extremo libre de la bufanda acompaña el gesto con un ligero retraso.
+for(let r=0;r<4;r++) for(let f=0;f<8;f++){
+  const phase=f*Math.PI/4;
+  const lift=Math.round(2-2*Math.cos(phase));
+  const tail=Math.round(4*Math.sin(phase)-2*Math.sin(phase*2));
+  for(let y=0;y<156;y++) for(let x=0;x<144;x++){
+    const chest=Math.max(0,1-Math.abs(y-94)/23);
+    const sx=x-Math.round((x-72)*lift*chest/120);
+    const side=r===1?x-94:([50,0,45,54][r]-x);
+    const scarf=Math.min(1,Math.max(0,side/28))*Math.max(0,Math.min(1,(y-60)/10,(108-y)/12));
+    const sy=y+Math.round(lift*Math.min(1,Math.max(0,(123-y)/37))+tail*scarf);
+    frames.set((f+3)*144+x,r*156+y,frames.get(sx,r*156+sy));
   }
 }
 writePNG(out+'personajes/viajero.png',frames);

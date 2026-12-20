@@ -5,11 +5,11 @@
   "tiledversion": "1.11.0",
   "image": "trigales.png",
   "imagewidth": 1536,
-  "imageheight": 3648,
+  "imageheight": 1344,
   "tilewidth": 96,
   "tileheight": 96,
   "columns": 16,
-  "tilecount": 608,
+  "tilecount": 224,
   "margin": 0,
   "spacing": 0
 }

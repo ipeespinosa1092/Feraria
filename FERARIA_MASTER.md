@@ -165,8 +165,9 @@ Lógica pura del combate (sin pantallas): crear luchador, calcular daño, orden 
 | `simulate.ts` | Simulador de equilibrio: miles de combates, turnos medios y % de victorias. |
 | `comprobar-ataques.ts` | Valida `ataques.csv` (se ejecuta solo antes de cada build). |
 | `generate-map.mjs` | Arte provisional y mapa de prueba del paso 3. |
-| `preparar-sendero.mjs` | Convierte el arte de `recursos/originales/sendero/` en las piezas de Z1 y el protagonista viajero del mapa 1. Para rehacer solo la muestra tras revisar el catálogo, usar `node tools/generar-zonas.mjs --sendero --forzar --vista`. |
-| `preparar-trigales.mjs` | Crea el atlas compartido de las otras 15 zonas con `campo.png`, `granja.png` y `suelos.png` de la misma carpeta. Ejecutar después de preparar el Sendero y antes de revisar el catálogo y generar zonas. [Galería](recursos/vistas/trigales.md). |
+| `preparar-sendero.mjs` | Convierte el arte de `recursos/originales/sendero/` en las piezas de Z1 y el protagonista viajero del mapa 1. Cada dirección tiene tres poses de marcha y ocho de respiración. Para rehacer solo la muestra tras revisar el catálogo, usar `node tools/generar-zonas.mjs --sendero --forzar --vista`. |
+| `preparar-trigales.mjs` | Crea el atlas de objetos para las otras 15 zonas con `campo.png` y `granja.png`. Ejecutar después de preparar el Sendero y antes de revisar el catálogo y generar zonas. [Galería](recursos/vistas/trigales.md). |
+| `lib/paisaje.mjs` | El generador usa `suelos.png` para componer los caminos, el agua y los campos en coordenadas continuas. Cada zona desde Z2 tiene una imagen `tilesets/suelo_z*.png` que se guarda junto con el mapa. |
 | `generar-zonas.mjs` | Genera las 16 zonas del mapa 1 y `mapa1.json`. `--forzar` las rehace (borra retoques en Tiled); `--vista` guarda las vistas en `recursos/vistas/`. |
 | `data/piezas.mjs` | **Catálogo comprobado** de piezas de varias casillas (árboles, rocas, gavillas…). |
 | `catalogo-piezas.mjs` | Dibuja cada pieza en `recursos/piezas/` y comprueba que no esté cortada. |

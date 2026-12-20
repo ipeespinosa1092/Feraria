@@ -1,6 +1,6 @@
 # Los trigales · 20 de diciembre de 2026
 
-Capturas de la partida en Chrome a 1280 × 800 y con pantalla táctil simulada de 844 × 390. Para revisar las entradas se usó el selector de zonas de desarrollo. Se comprobó a pie el cruce del Sendero a la Linde. El generador verificó los accesos a puertas y objetos en cada zona.
+Vistas actuales del terreno en los enlaces de cada zona. Se revisó el juego en PC y en formato móvil horizontal de 844 × 390 con el selector de zonas. El generador comprobó el acceso a puertas y objetos.
 
 | Zona | Revisión visual | Detalle |
 |---|---|---|
@@ -21,12 +21,12 @@ Capturas de la partida en Chrome a 1280 × 800 y con pantalla táctil simulada d
 | [Puerta de la Orden](z6.png) | Carromato completo, soldado visible y paso al norte. | [Cuadrícula](z6_rejilla.png) |
 | [Corazón del trigal](z7.png) | Creddie visible en el claro. Entrada sur libre entre espigas. | [Cuadrícula](z7_rejilla.png) |
 
-## PC
+## Detalle del terreno actualizado
 
-![Del Sendero al Corral](trigales_1.png)
-![Del Pastizal al Corazón](trigales_2.png)
+![Linde del trigal](z2.png)
+![Espantapájaros](z5c.png)
+![Corazón del trigal](z7.png)
 
-## Móvil horizontal
+## Capturas anteriores para comparar
 
-![Del Sendero al Corral](trigales_movil_1.png)
-![Del Pastizal al Corazón](trigales_movil_2.png)
+[PC, primera mitad](trigales_1.png) · [PC, segunda mitad](trigales_2.png) · [Móvil, primera mitad](trigales_movil_1.png) · [Móvil, segunda mitad](trigales_movil_2.png)
