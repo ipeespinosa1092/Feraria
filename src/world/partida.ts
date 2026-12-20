@@ -1,0 +1,239 @@
+import { Battle, createFighter, type Fighter, type Rng, type BattleEvent } from '../battle/Battle';
+import { getCreature, type CreatureData } from '../data/creatures';
+import { rollIVs } from '../data/individuals';
+import { maxCopies, drawPack, type Collection, type Copy } from '../data/sobres';
+import { getMove } from '../data/moves';
+import { alphaMoves, settings, lineup, bossBoost, levelAt, squadLimit, wild } from '../data/trigales';
+import type { Dir } from './DirectionInput';
+
+export type Member = { copy:Copy; xp:number; fighter:Fighter };
+export type Encounter = { key:string; kind:string; foes:Fighter[]; turn:number; switching?:boolean };
+export type Run = {
+  team: Member[]; active:number; done:string[]; visited:string[];
+  zone:string; entry?:string; pos?:{x:number;y:number;facing:Dir};
+  pending:Copy[]; pack?:{key:string;size:1|2;offers:Copy[]};
+  items:{pocion:number;revivir:number};
+  fight?: Encounter; notice?:string;
+};
+export type Profile = {
+  album:Collection; starter?:Copy; run?:Run; wins:number; sales:Copy[];
+  ending?:'win'|'loss'; secured:number; lost:number;
+};
+export const emptyProfile = ():Profile => ({
+  album:{seen:[],copies:{},offer:[]},wins:0,sales:[],secured:0,lost:0,
+});
+
+export function species(id:string): CreatureData {
+  if(id==='pyrewt') return {...getCreature('magmanis'),id,name:'Pyrewt'};
+  return wild.find(c=>c.id===id) ?? getCreature(id);
+}
+
+export function recruit(copy:Copy):Member {
+  const data = species(copy.id);
+  const stats = {...data.stats};
+  if(copy.shiny) for(const key of Object.keys(stats) as (keyof typeof stats)[]) stats[key]*=1.1;
+  return {copy,xp:0,fighter:createFighter({...data,stats},5,copy.iv)};
+}
+
+function see(p:Profile,id:string) {
+  if(!p.album.seen.includes(id)) p.album.seen.push(id);
+}
+
+export function startRun(p:Profile, id:string, extras:Copy[], rng:Rng=Math.random) {
+  if(p.run) return;
+  if(!p.starter) {
+    p.starter={id,iv:rollIVs(rng),shiny:false};
+    p.album.copies[id]=[p.starter];
+    see(p,id);
+  }
+  const starter=p.album.copies[id][0];
+  const copies=[starter,...extras].filter((c,i,all)=>all.findIndex(other=>other.id===c.id)===i).slice(0,squadLimit);
+  p.ending=undefined;
+  p.secured=0;
+  p.lost=0;
+  p.run={team:copies.map(recruit),active:0,done:[],visited:[],zone:'Z1',pending:[],items:{pocion:0,revivir:0}};
+}
+
+export function abandonRun(p:Profile) {
+  p.lost=p.run?.pending.length??0;
+  p.run=undefined;
+  p.ending=undefined;
+}
+
+export function openPack(p:Profile,key:string,size:1|2,rng:Rng=Math.random) {
+  const r=p.run!;
+  if(r.done.includes(key)||r.pack) return;
+  const offers=drawPack(size,rng);
+  for(const c of offers) see(p,c.id);
+  r.pack={key,size,offers};
+}
+
+export function canJoin(r:Run,copy:Copy) {
+  return r.team.length<squadLimit && !r.team.some(m=>m.copy.id===copy.id);
+}
+
+export function chooseCard(r:Run,index:number) {
+  const pack=r.pack;
+  if(!pack || !pack.offers[index]) return;
+  const copy=pack.offers[index];
+  r.pending.push(copy);
+  r.done.push(pack.key);
+  r.pack=undefined;
+  if(canJoin(r,copy)) r.team.push(recruit(copy));
+}
+
+export function restore(r:Run) {
+  for(const {fighter:f} of r.team) {
+    f.hp=f.maxHp;
+    f.status=null;
+    f.sleepTurns=0;
+  }
+}
+
+export function restAtAlpha(r:Run) {
+  if(r.zone!=='Z5b'||r.done.includes('descanso-alfa')) return false;
+  restore(r);
+  r.done.push('descanso-alfa');
+  return true;
+}
+
+export function camp(p:Profile,key:string) {
+  const r=p.run!;
+  if(r.done.includes(key)) return;
+  restore(r);
+  r.done.push(key);
+  secure(p);
+}
+
+export function excess(p:Profile) {
+  return Object.values(p.album.copies).find(list=>list.length>maxCopies);
+}
+
+export function reserveSale(p:Profile,index:number) {
+  const copies=excess(p);
+  if(!copies?.[index]) return;
+  p.sales.push(...copies.splice(index,1));
+}
+
+export function secure(p:Profile) {
+  const r=p.run!;
+  for(const copy of r.pending) {
+    const list=p.album.copies[copy.id]??=[];
+    list.unshift(copy);
+    p.secured++;
+  }
+  r.pending=[];
+}
+
+export function switchTo(r:Run,i:number) {
+  if(!r.team[i]?.fighter.hp || i===r.active) return false;
+  r.team[r.active].fighter.stages={attack:0,defense:0,speed:0};
+  r.active=i;
+  return true;
+}
+
+export function battleFor(r:Run,rng:Rng=Math.random) {
+  const player=r.team[r.active].fighter;
+  const enemy=r.fight!.foes[0];
+  const b=new Battle(player.data,enemy.data,rng,{player:player.ivs,enemy:enemy.ivs});
+  Object.assign(b.player,player);
+  Object.assign(b.enemy,enemy);
+  return b;
+}
+
+function gain(m:Member,amount:number) {
+  m.xp+=amount;
+  const level=levelAt(m.xp);
+  const f=m.fighter;
+  if(level===f.level) return;
+  const next=createFighter(f.data,level,f.ivs);
+  if(f.hp>0) f.hp+=next.maxHp-f.maxHp;
+  f.maxHp=next.maxHp;
+  f.level=level;
+  f.moves=next.moves;
+}
+
+/** Tras cada turno, tanto en el juego como en el simulador. */
+export function finishTurn(p:Profile,b:Battle,events:BattleEvent[]) {
+  const r=p.run!;
+  const fight=r.fight!;
+  r.team[r.active].fighter=b.player;
+  if((fight.kind==='jefe'||fight.kind==='alfa') && events.some(e=>e.kind==='use' && e.side==='enemy' && e.move.heal)) {
+    b.enemy.moves=b.enemy.moves.filter(m=>!m.heal);
+  }
+  fight.foes[0]=b.enemy;
+  fight.turn++;
+  if(!b.isOver) return 'turn';
+  if(b.winner==='player') {
+    fight.foes.shift();
+    r.team.forEach((m,i)=>gain(m,i===r.active?1:0.5));
+  }
+  if(b.player.hp<=0) {
+    const next=r.team.findIndex(m=>m.fighter.hp>0);
+    if(next<0) {
+      p.lost=r.pending.length;
+      p.run=undefined;
+      p.ending='loss';
+      return 'loss';
+    }
+    switchTo(r,next);
+  }
+  if(fight.foes.length) {
+    see(p,fight.foes[0].data.id);
+    return 'relay';
+  }
+  for(const m of r.team) m.fighter.stages={attack:0,defense:0,speed:0};
+  r.done.push(fight.key);
+  r.fight=undefined;
+  const lead=r.team[r.active].fighter;
+  r.notice='¡Victoria!  '+lead.data.name+' · Nv. '+lead.level+' · '+lead.hp+'/'+lead.maxHp+' PS';
+  if(fight.kind==='jefe') {
+    r.pending.push({id:'creddie',iv:b.enemy.ivs,shiny:false});
+    secure(p);
+    for(const {copy} of r.team) {
+      const owned=p.album.copies[copy.id]?.find(c=>c.shiny===copy.shiny && JSON.stringify(c.iv)===JSON.stringify(copy.iv));
+      if(owned) owned.level=levelAt(Infinity);
+    }
+    p.wins++;
+    p.ending='win';
+    p.run=undefined;
+    return 'win';
+  }
+  return 'map';
+}
+
+export type Props = Record<string,string|number|boolean>;
+
+export function beginFight(p:Profile,key:string,props:Props,rng:Rng=Math.random) {
+  const r=p.run!;
+  if(r.fight || r.done.includes(key)) return;
+  const kind=String(props.tipo);
+  const levels=props.niveles ? String(props.niveles).split(',').map(Number) : Array<number>(Number(props.criaturas??1)).fill(Number(props.nivel));
+  const ids=lineup(key,levels.length);
+  const foes=levels.map((level,i)=>{
+    const data=species(ids[i]);
+    const f=createFighter(data,level,rollIVs(rng));
+    const s=data.stats;
+    if(kind==='alfa') f.moves=alphaMoves.map(getMove);
+    if(kind==='jefe'||kind==='alfa') {
+      const k=bossBoost.stats;
+      f.data={...data,stats:{hp:s.hp,attack:s.attack*(kind==='jefe'?bossBoost.bossAttack:k),defense:s.defense*k,speed:s.speed*k}};
+      f.maxHp=Math.round(f.maxHp*(kind==='alfa'?bossBoost.alphaHp:bossBoost.hp));
+    } else if(kind==='borron') {
+      f.maxHp=Math.max(1,Math.round(f.maxHp*settings.inkHp));
+    }
+    f.hp=f.maxHp;
+    return f;
+  });
+  r.fight={key,kind,foes,turn:1};
+  see(p,foes[0].data.id);
+}
+
+export function useItem(r:Run,item:'pocion'|'revivir',i:number) {
+  const f=r.team[i]?.fighter;
+  if(!f || r.fight || !r.items[item]) return false;
+  if(item==='revivir'?f.hp>0:f.hp===0 || f.hp===f.maxHp) return false;
+  r.items[item]--;
+  f.hp=Math.min(f.maxHp,f.hp+Math.ceil(f.maxHp*settings[item]));
+  return true;
+}

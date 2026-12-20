@@ -197,7 +197,7 @@ Flujo: **Título → Menú de mapas →** {Mapa 1 · Mapa de prueba · Combate d
 
 1. **Combate de prueba**: eliges tu criatura, la rival (o «Aleatoria») y el fondo; combate 1 contra 1 a nivel 5; pantalla de resultado; volver. No hay equipo, experiencia ni guardado.
 2. **Mapa de prueba** (paso 3): mapa de 30×28 casillas de 16 px con arte provisional; movimiento por casillas en 4 direcciones; cruceta táctil (solo en pantallas táctiles) y flechas/WASD; obstáculos; casilla de salida con cartel «Fin del mapa de prueba».
-3. **Mapa 1 «Los trigales» (parte B)**: 16 zonas de 15×10 casillas de 96 px en Tiled (32 px en el juego antes del zoom), una pantalla cada una, con fundido al cruzar puertas. Hay botón de acción para **mirar** objetos (borrones, rival, Orden, alfa, Creddie, cofres, hoguera, carteles): dicen qué son pero **todavía no hacen nada**. Minimapa. Modo desarrollo con `?dev=1` (saltar a cualquier zona y ver la cuadrícula).
+3. **Mapa 1 «Los trigales»**. Aventura local jugable de 16 zonas. La selección de mapa permite continuar, reiniciar vuelta o empezar de cero. El modo de desarrollo con ?dev=1 tiene su propia partida.
 4. **Enciclopedia editable**: ver y editar criaturas (estadísticas, habilidades por rango, tipos de disco, ataques por nivel), ataques (nombre, tipo, potencia, precisión, descripción, efectos) y habilidades. Lo editado se guarda en ese aparato y se usa al momento, también en combate; las filas cambiadas llevan marca naranja. Botón **Cambios → «Copiar cambios para Claude»** genera un texto (prefijo `FERARIA-CAMBIOS`) que el agente pega en `datos/cambios.json` para que valga para todos. La Enciclopedia avisa si una criatura no suma 225.
 5. **Animaciones de combate**: entrada deslizándose, respiración, embestida, temblor y parpadeo al recibir, KO hundiéndose; una animación por cada uno de los 72 ataques y para los efectos; 17 fondos (los animados, animados).
 
@@ -301,10 +301,12 @@ Nada del bucle de partida está programado (equipo, derrota y reinicio, hogueras
 
 Las 16 zonas, sus posiciones y las 18 conexiones están en public/assets/mapa1/mapa1.json. El generador comprueba las rutas con cada cierre por separado y los giros entre puertas. Hay un aviso al entrar desde el Corral al Pastizal del alfa. Las barreras se ven pero se pueden cruzar durante las pruebas. El minimapa muestra las zonas conocidas y el menú Dev permite saltar a cualquiera.
 
-Capas de cada zona: `suelo`, `decoracion`, `decoracion2`, `encima` (tapa al jugador), `colisiones` (invisible), `objetos` (inicio, puertas, cartel, cofres, borrones, rival, Orden, alfa, Creddie, hoguera, con sus números en las propiedades de Tiled).
+Capas de cada zona: `suelo`, `decoracion`, `decoracion2`, `encima` (tapa al jugador), `colisiones` (invisible), `objetos` (inicio, puertas, cartel, cofres, borrones, rival, Estirpe, alfa, Creddie, hoguera, con sus números en las propiedades de Tiled).
 
 ### 9.3 Mapa 1 v2 [brief escrito, parte B hecha, C pendiente]
-`docs/MAPA1_V2.md`: la parte C añade combates desde el mapa, puertas que se abren, hogueras, derrota, equipo, experiencia, guardado del intento, créditos y un simulador del mapa entero. **Espera el OK de Felipe.** Ojo: el brief aún habla de cofres de captura con elección; `docs/REGLAS.md` sección 7 los sustituye por sobres.
+La parte C conecta ZoneScene y ZoneHudScene con BattleScene y MapMenuScene. La aventura está en src/world/partida.ts, el guardado en src/world/guardado.ts y los menús en src/ui/aventura.ts y aventura.css. El álbum de campaña usa src/ui/album.ts. Las siluetas del mapa se preparan con tools/preparar-trigales.mjs y tools/data/sombras.mjs a partir de src/data/encuentros.json. Regenerar el atlas al cambiar las especies. src/ui/estirpe.ts convierte las de combate. Los identificadores internos antiguos se conservan para las partidas guardadas.
+
+Datos de prueba en src/data/trigales.ts. Pruebas automáticas en tools/comprobar-vuelta.ts y tools/vueltas.ts, ejecutables con tools/run-sim.mjs. Ver docs/MAPA1_RESULTADOS.md. Pendientes los precios de venta, el medidor, los eventos aleatorios, los rangos y los usos limitados de todos los ataques.
 
 ### 9.4 Paso 4 [brief escrito, sin empezar]
 `docs/PASO_04.md`: monstruos «borrones de tinta» (enemigos no capturables, ~60 % Fera en el mapa 1) que se mueven por el **mapa de prueba**, combates al tocarlos, vida que se arrastra, experiencia con tope nivel 15, casilla de «fuente» que cura (provisional). *Nota: este brief habla del mapa de prueba y de «las 7» criaturas; el juego ya tiene el mapa 1 por zonas y 9 criaturas. Aclarar con Felipe antes de empezarlo.*
@@ -324,7 +326,7 @@ Nada programado (ni tokens, ni tienda, ni sobres, ni venta de copias). Reglas en
 ## 11. Guardado y persistencia
 
 - [hecho] Solo se guardan en el navegador (`localStorage`, clave **`feraria-ediciones`**) los cambios hechos desde la Enciclopedia. Se exportan como texto con «Copiar cambios para Claude» y se hacen fijos en `datos/cambios.json`.
-- No hay guardado de partida todavía (lo decidido está en `CLAUDE.md`/`AGENTS.md`, apartado Tecnología, y en el brief `docs/MAPA1_V2.md` parte C). No hay servidor ni cuentas: cada móvil guarda lo suyo.
+- Guardado local de la aventura en feraria.mapa1.v1 y feraria.mapa1.v1.dev. Exportar e importar la aventura sigue pendiente.
 
 ---
 
@@ -338,7 +340,7 @@ Nada programado (ni tokens, ni tienda, ni sobres, ni venta de copias). Reglas en
 - **Monstruos** (paso 4): borrones de tinta teñidos del color de su tipo, hechos por código mientras no haya arte.
 - Mientras no haya arte, formas y colores simples; **no bloquear un paso por falta de arte**. No descargar arte de internet por cuenta propia.
 - Iconos de tipo: hoja de 4×3 círculos hecha con ChatGPT (`recursos/originales/Interfaz/iconos_tipos.png`).
-- Reglas del brief: nada de la carpeta «Front», ni Pokémon, ni personajes del fangame en el repositorio. Pantalla de créditos con los recursos gráficos usados: pedida en `docs/MAPA1_V2.md` parte C, sin hacer.
+- Reglas del brief: nada de la carpeta «Front», ni Pokémon, ni personajes del fangame en el repositorio. Pantalla de créditos con los recursos gráficos usados: pedida en `docs/MAPA1_V2.md` parte C, disponible al terminar una vuelta.
 - Referencias: `..\01_Referencias` (maquetas y las 3 cartas definitivas), `..\02_Criaturas` (originales), el artefacto «Criadero».
 
 ---
@@ -368,7 +370,7 @@ Nada programado (ni tokens, ni tienda, ni sobres, ni venta de copias). Reglas en
 
 Orden de construcción y decisiones abiertas: `docs/REGLAS.md` (sección 13 y las líneas **[pendiente]**). Briefs que hay en `docs/`:
 1. **Paso 4** (`docs/PASO_04.md`) — monstruos en el mapa, combates desde el mapa, experiencia y nivel. Sin empezar; aclarar con Felipe si se hace sobre el mapa de prueba o el mapa 1.
-2. **Mapa 1 v2 parte C** (`docs/MAPA1_V2.md`) — sin empezar, espera «OK parte C».
+2. **Mapa 1 v2 parte C** (`docs/MAPA1_V2.md`) — jugable en local, en pruebas.
 3. No hay briefs de los pasos 5 en adelante.
 
 ---
@@ -379,7 +381,7 @@ Orden de construcción y decisiones abiertas: `docs/REGLAS.md` (sección 13 y la
 - **Equilibrio desplazado**: con la tabla de tipos aprobada, el simulador da de 33 % (Cuprynx) a 60 % (Bouldrino y Tigrit) de victorias; en `111ca01` estaban entre 47 % y 55 %. A nivel 5 cada criatura solo usa 2 ataques. No se han tocado estadísticas para compensarlo.
 - **Pyrewt [pendiente]**: en `creatures.ts` el inicial Ignis sigue siendo Magmanis; según `docs/REGLAS.md` sección 11 es Pyrewt (le faltan sprite y datos).
 - **Tipo secundario**: `Battle.ts` solo mira el tipo principal (lo decidido está en `docs/REGLAS.md` sección 3).
-- **Mapa 1**: los objetos (borrones, cofres, hoguera, rival, Orden, alfa, Creddie) solo se miran; las puertas «cerradas» no bloquean. Las 16 zonas ya están construidas.
+- **Mapa 1**. Interacciones, cierres, guardado y final conectados. Ver las pruebas en docs/MAPA1_RESULTADOS.md.
 - **No hay** equipo, experiencia, niveles en partida, cartas, álbum, sobres, guardado de partida, sonido ni música, ni créditos.
 - Habilidades: solo descritas; no tienen efecto en combate.
 - Discos: solo datos; no se usan en partida.

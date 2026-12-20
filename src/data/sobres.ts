@@ -2,7 +2,7 @@ import cards from './cartas.json';
 import { rollIVs, type IVs } from './individuals';
 
 export type Card = typeof cards[number];
-export type Copy = { id: string; iv: IVs; shiny: boolean };
+export type Copy = { id: string; iv: IVs; shiny: boolean; level?:number };
 export type Collection = {
   seen: string[];
   copies: Record<string, Copy[]>;

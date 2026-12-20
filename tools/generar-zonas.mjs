@@ -1,3 +1,4 @@
+import { shadowIndex } from './data/sombras.mjs';
 // Genera las 16 zonas del mapa 1 ("Los trigales") en formato Tiled (.tmj)
 // y el archivo del mapa (public/assets/mapa1/mapa1.json).
 //
@@ -59,7 +60,6 @@ const OBJ = JSON.parse(readFileSync(join(ROOT, 'tools', 'data', 'objetos-indice.
 
 const gidOf = (ts, id) => tilesets[ts].firstgid + id;
 const field = id => gidOf('trigales',id);
-const INK = i => field(216+i);
 const COL = field(215);
 const OBJGID = (name) => {
   const sprite = ['rival','soldado_orden','cofre_captura','cofre_objetos','cofre_raro'].indexOf(name);
@@ -243,20 +243,6 @@ class Zone {
     for(let x=x0;x<=x1;x++) this.piece('tramo',x,y);
   }
 
-  /** Mancha de tinta pequeña (0-3) o charco grande ('grande', ocupa 2×2). Va sobre el suelo libre. */
-  ink(x, y, v = 0) {
-    const who = `tinta (${x},${y})`;
-    if (v === 'grande') {
-      [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([ox, oy], k) => {
-        this.reserve(x + ox, y + oy, who);
-        this.set('deco', x + ox, y + oy, INK(4 + k));
-      });
-      return;
-    }
-    this.reserve(x, y, who);
-    this.set('deco', x, y, INK(v));
-  }
-
   /** Decoración pequeña al azar, solo en casillas sin ninguna reserva y fuera del camino. */
   sprinkle(names, count, area = [0, 0, W_TILES, H_TILES]) {
     let placed = 0;
@@ -288,7 +274,7 @@ class Zone {
     this.objects.push({
       name,
       type: props.tipo,
-      gid: OBJGID(sprite),
+      gid: ['borron','alfa','jefe'].includes(props.tipo) ? field(shadowIndex(this.id,name)) : OBJGID(sprite),
       x: x * T + T / 2 - size / 2,
       y: (y + 1) * T,
       width: size,
@@ -476,14 +462,14 @@ const MAP = {
     { id: 'Z3b', nombre: 'Huerto abandonado', clase: 'opcional', col: 2, fila: 2 },
     { id: 'Z4', nombre: 'Cruce de la granja', clase: 'obligatoria', col: 3, fila: 1 },
     { id: 'Z4b', nombre: 'Granero', clase: 'opcional', col: 3, fila: 2, icono: 'hoguera' },
-    { id: 'Z5', nombre: 'Corral manchado', clase: 'cruce', col: 4, fila: 1 },
+    { id: 'Z5', nombre: 'Corral', clase: 'cruce', col: 4, fila: 1 },
     { id: 'Z5b', nombre: 'Pastizal del alfa', clase: 'minijefe', col: 4, fila: 0, icono: 'minijefe' },
     { id: 'Z5c', nombre: 'Espantapájaros', clase: 'paso', col: 5, fila: 1 },
     { id: 'Z5d', nombre: 'Trigal cerrado', clase: 'opcional', col: 5, fila: 0 },
     { id: 'Z5e', nombre: 'Charca', clase: 'opcional', col: 4, fila: 2 },
     { id: 'Z5f', nombre: 'Acequia', clase: 'paso', col: 5, fila: 2 },
     { id: 'Z6b', nombre: 'Pajar', clase: 'opcional', col: 6, fila: 2, icono: 'hoguera' },
-    { id: 'Z6', nombre: 'Puerta de la Orden', clase: 'obligatoria', col: 6, fila: 1 },
+    { id: 'Z6', nombre: 'Puerta de la Estirpe', clase: 'obligatoria', col: 6, fila: 1 },
     { id: 'Z7', nombre: 'Corazón del trigal', clase: 'final', col: 6, fila: 0, icono: 'jefe' },
   ],
   // En la parte C cada cierre dependerá de la condición de su zona.
@@ -582,7 +568,6 @@ const ZONES = {
     z.piece('bayas',10,2);
     z.piece('haz', 12, 2);
     z.piece('manzanas',13,3);
-    z.ink(11,5,1);
     enemy(z, 10, 4, 5, { obligatorio: true, tutorial: true });
   },
 
@@ -632,8 +617,6 @@ const ZONES = {
     z.piece('malvas',11,4);
     z.piece('manzanas',12,3);
     z.terrain('charco',z.rect(2,6,2,2));
-    z.ink(5,4,0);
-    z.ink(9,8,2);
     enemy(z,4,5,7);
     enemy(z,10,7,8);
 
@@ -683,9 +666,6 @@ const ZONES = {
     z.piece('malvas',4,8);
     z.piece('girasoles',11,1);
     z.piece('cantos',1,2);
-    z.ink(11,4,0);
-    z.ink(4,6,1);
-    z.ink(12,8,'grande');
     enemy(z,13,7,9);
   },
 
@@ -700,11 +680,6 @@ const ZONES = {
     z.piece('cantos',9,8);
     z.piece('malvas',4,0);
     z.piece('girasoles',9,0);
-    z.ink(6, 4, 'grande');
-    z.ink(9, 3, 1);
-    z.ink(4, 4, 3);
-    z.ink(10, 6, 2);
-    z.ink(5, 2, 0);
 
     z.thing('alfa', 7, 3, 'alfa', {
       tipo: 'alfa',
@@ -725,11 +700,7 @@ const ZONES = {
     z.piece('haz',1,2);
     z.fenceH(0,2,6);
     z.fenceH(10,12,3);
-    z.ink(5,6,2);
     z.piece('haz',13,2);
-    z.ink(4,4,1);
-    z.ink(10,6,3);
-    z.ink(8,2,0);
     enemy(z,3,5,10,{ obligatorio:true, corta_paso:true });
     enemy(z,11,4,10,{ obligatorio:true, corta_paso:true });
   },
@@ -739,8 +710,6 @@ const ZONES = {
     z.wheat([...z.rect(0,0,15,2),...z.rect(0,2,2,8),...z.rect(13,2,2,8),
       ...z.rect(4,4,2,4),...z.rect(8,2,2,3),...z.rect(6,7,7,1),
       ...z.rect(2,9,4,1),...z.rect(9,9,4,1)]);
-    z.ink(3,5,1);
-    z.ink(7,4,3);
     enemy(z,6,5,11);
     z.thing('cofre_objetos',11,3,'cofre_objetos',{ tipo:'cofre', cofre:'objetos', recompensa:'revivir', cantidad:1 });
   },
@@ -758,8 +727,6 @@ const ZONES = {
     z.piece('malvas',13,0);
     z.piece('bayas',12,9);
     z.fenceH(9,11,0);
-    z.ink(4,4,1);
-    z.ink(10,8,2);
     enemy(z,6,8,9);
     z.thing('sobre',12,2,'cofre_captura',{tipo:'sobre',cartas:1});
   },
@@ -777,9 +744,6 @@ const ZONES = {
     z.piece('bayas',1,8);
     z.piece('girasoles',13,8);
     z.piece('musgo',11,8);
-    z.ink(9,4,'grande');
-    z.ink(11,2,0);
-    z.ink(2,5,2);
     enemy(z,9,2,10);
   },
 
@@ -793,8 +757,6 @@ const ZONES = {
     z.piece('tonel',13,7);
     z.fenceH(0,14,9);
     fire(z,9,4);
-    z.ink(4,5,3);
-    z.ink(8,1,1);
   },
 
   Z6(z) {
@@ -808,18 +770,8 @@ const ZONES = {
     z.piece('grano',7,5);
     z.piece('haz',8,5,{macizo:true});
     z.piece('farolEspiga',10,0);
-    z.ink(1,4,'grande');
-    z.ink(4,3,0);
-    z.ink(5,5,3);
-    z.ink(8,3,1);
-    z.ink(13,0,'grande');
-    z.ink(3,3,0);
-    z.ink(3,2,1);
-    z.ink(4,7,'grande');
-    z.ink(8,7,2);
-    z.ink(14,9,3);
     z.thing('soldado_orden',7,2,'soldado_orden',{
-      tipo:'orden', nombre_rival:'Soldado de la Orden', criaturas:3, niveles:'11,11,12', obligatorio:true
+      tipo:'orden', nombre_rival:'Soldado de la Estirpe', criaturas:3, niveles:'11,11,12', obligatorio:true
     });
   },
 
@@ -836,16 +788,6 @@ const ZONES = {
     }
     z.wheat(wheat);
     z.terrain('charco', z.rect(9, 5, 2, 1));
-    z.ink(4, 3, 'grande');
-    z.ink(9, 2, 'grande');
-    z.ink(6, 6, 3);
-    z.ink(8, 6, 1);
-    z.ink(10, 4, 0);
-    z.ink(3, 5, 2);
-    z.ink(11, 3, 1);
-    z.ink(5, 1, 0);
-    z.ink(4, 6, 3);
-    z.ink(10, 6, 2);
     z.thing('creddie', 7, 3, 'creddie_corrupto', {
       tipo: 'jefe',
       criatura: 'creddie',

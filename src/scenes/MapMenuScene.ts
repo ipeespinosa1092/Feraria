@@ -1,3 +1,5 @@
+import { prepare, ending, restartPanel, newGamePanel } from '../ui/aventura';
+import { profile } from '../world/guardado';
 import { openAlbum } from '../ui/album';
 import Phaser from 'phaser';
 import { MAPS, ZONE_MAPS } from '../data/worldConfig';
@@ -9,6 +11,8 @@ export class MapMenuScene extends Phaser.Scene {
   private title!: Phaser.GameObjects.Text;
   private subtitle!: Phaser.GameObjects.Text;
   private mapButton!: Button;
+  private restartButton?: Button;
+  private freshButton?: Button;
   private testMapButton!: Button;
   private battleButton!: Button;
   private albumButton!: Button;
@@ -18,7 +22,9 @@ export class MapMenuScene extends Phaser.Scene {
     super('MapMenu');
   }
 
-  create(): void {
+  create(data?:{prepareRun?:boolean}): void {
+    this.freshButton=profile().starter ? new Button(this,'Partida nueva',()=>newGamePanel(this),'secondary') : undefined;
+    this.restartButton=profile().run ? new Button(this, 'Reiniciar vuelta',()=>restartPanel(this),'secondary') : undefined;
     this.cameras.main.setBackgroundColor(COLORS.background);
 
     this.title = this.add
@@ -38,7 +44,7 @@ export class MapMenuScene extends Phaser.Scene {
         if (this.input.keyboard) this.input.keyboard.enabled = true;
       });
     });
-    this.mapButton = new Button(this, ZONE_MAPS.mapa1.name, () => this.scene.start('Zone', { mapId: 'mapa1' }));
+    this.mapButton = new Button(this, profile().run ? 'Continuar · Los trigales' : ZONE_MAPS.mapa1.name, () => prepare(this));
     this.testMapButton = new Button(this, MAPS.mapa1.name, () => this.scene.start('World', { mapId: 'mapa1' }), 'secondary');
     this.battleButton = new Button(this, 'Combate de prueba', () => this.scene.start('Select'), 'secondary');
     this.movesButton = new Button(this, 'Enciclopedia', () => this.scene.start('Dex'), 'secondary');
@@ -53,6 +59,8 @@ export class MapMenuScene extends Phaser.Scene {
     kb?.on('keydown-FOUR', () => this.movesButton.press());
 
     this.layout();
+    if (profile().ending) ending(this);
+    else if(data?.prepareRun) {data.prepareRun=false;prepare(this);}
     this.scale.on('resize', this.layout, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.layout, this));
   }
@@ -66,19 +74,20 @@ export class MapMenuScene extends Phaser.Scene {
     this.subtitle.setFontSize(subFs);
 
     // Cinco botones uno debajo de otro; si la pantalla es baja, se hacen más finos para caber.
+    const buttons=[this.mapButton,...(this.restartButton?[this.restartButton]:[]),...(this.freshButton?[this.freshButton]:[]),this.albumButton,this.battleButton,this.movesButton,this.testMapButton];
     const head = titleFs + subFs * 2.6;
     let btnH = Math.round(Phaser.Math.Clamp(short * 0.12, 40, 72));
-    btnH = Math.max(36, Math.min(btnH, Math.floor((height - 32 - head) / 6.2)));
-    const gap = Math.round(btnH * 0.3);
-    const btnW = Math.min(Math.round(btnH * 5.4), width - 40, 420);
+    btnH = Math.max(28, Math.min(btnH, Math.floor((height - 20 - head) / (buttons.length*1.3))));
+    const gap = Math.max(2,Math.min(Math.round(btnH*.3),Math.floor((height-head-buttons.length*btnH-10)/(buttons.length-1))));
+    const btnW = Math.min(Math.round(Math.max(216,btnH * 5.4)), width - 40, 420);
 
-    const blockH = head + btnH * 5 + gap * 4;
+    const blockH = head + btnH * buttons.length + gap * (buttons.length-1);
     let y = height / 2 - blockH / 2 + titleFs / 2;
     this.title.setPosition(width / 2, y);
     y += titleFs / 2 + subFs;
     this.subtitle.setPosition(width / 2, y);
     y += subFs * 1.6 + btnH / 2;
-    for (const b of [this.mapButton, this.albumButton, this.battleButton, this.movesButton, this.testMapButton]) {
+    for (const b of buttons) {
       b.resize(btnW, btnH).setPosition(width / 2, y);
       y += btnH + gap;
     }

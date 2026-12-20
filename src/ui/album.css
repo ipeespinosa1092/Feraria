@@ -83,3 +83,6 @@
 .collection .replace div{display:grid;gap:1cqh}
 .collection .detail button{margin:2px}
 @media(prefers-reduced-motion:reduce){.collection *{animation:none!important;transition:none!important}}
+.collection .illustration.shaded img{filter:brightness(0) drop-shadow(0 0 5px #000);animation:veil 2s ease-in-out infinite alternate}
+@keyframes veil{to{opacity:.82}}
+@media(prefers-reduced-motion:reduce){.collection .illustration.shaded img{animation:none}}

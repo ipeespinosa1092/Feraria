@@ -1,0 +1,245 @@
+import type Phaser from 'phaser';
+import { byId, maxCopies, type Copy } from '../data/sobres';
+import { starters, squadLimit } from '../data/trigales';
+import { BATTLE_UI } from '../data/battleConfig';
+import { canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, switchTo, type Run } from '../world/partida';
+import { profile, save, resetAdventure } from '../world/guardado';
+import { face, openAlbum, stats, wrapper } from './album';
+import './aventura.css';
+
+const button=(id:string,label:string,off=false)=>'<button data-go="'+id+'" '+(off?'disabled':'')+'>'+label+'</button>';
+const picture=(id:string)=>'<img src="assets/ilustraciones/'+id+'.png" alt="">';
+type View = {title:string;body:string;foot:string;hint?:string;style?:string};
+type Click = (id:string,close:()=>void,refresh:()=>void)=>void;
+
+function panel(scene:Phaser.Scene,view:()=>View,click:Click,escape?:string) {
+  const d=document.createElement('dialog');
+  d.className='collection adventure';
+  const scenes=[scene];
+  if(scene.scene.key==='ZoneHud') scenes.push(scene.scene.get('Zone'));
+  function enable(on:boolean) {
+    for(const s of scenes) {
+      s.input.enabled=on;
+      if(s.input.keyboard) s.input.keyboard.enabled=on;
+    }
+  }
+  enable(false);
+  document.body.append(d);
+  function close() {
+    d.close();
+    d.remove();
+    enable(true);
+    scene.events.off('shutdown',close);
+  }
+  scene.events.once('shutdown',close);
+  function refresh() {
+    const v=view();
+    d.innerHTML='<header><strong>LOS TRIGALES</strong><h2>'+v.title+'</h2><span>'+(v.hint??'')+'</span></header>'+
+      '<section class="'+(v.style??'')+'">'+v.body+'</section><footer>'+v.foot+'</footer>';
+    d.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({preventScroll:true});
+  }
+  d.oncancel=e=>e.preventDefault();
+  d.onkeydown=e=>{
+    e.stopPropagation();
+    if(e.key==='Escape' && escape) { e.preventDefault(); click(escape,close,refresh); }
+  };
+  d.onclick=e=>{
+    const b=(e.target as Element).closest('button');
+    if(b?.dataset.go) click(b.dataset.go,close,refresh);
+  };
+  d.showModal();
+  refresh();
+}
+
+function showCollection(refresh:()=>void) {
+  openAlbum(()=>{save();refresh();},profile().album);
+}
+
+export function newGamePanel(scene:Phaser.Scene,cancel=()=>{}) {
+  let error=false;
+  panel(scene,()=>({
+    title:'¿Empezar de cero?',
+    body:'<div class="summary"><h3>Volverás a elegir inicial</h3><p>Se borrarán la vuelta actual, el equipo, todas las cartas del álbum de la aventura, las victorias y los desbloqueos de este navegador.</p><p><b>Esta acción no se puede deshacer.</b></p>'+(error?'<p>No se pudo guardar el cambio. Tu partida sigue intacta.</p>':'')+'</div>',
+    foot:button('cancel','Cancelar')+button('erase','Borrar partida y elegir inicial'),
+  }),(id,close,refresh)=>{
+    if(id==='cancel'){close();cancel();return;}
+    if(!resetAdventure()){error=true;refresh();return;}
+    close();
+    if(scene.scene.key==='ZoneHud') scene.scene.stop('Zone');
+    if(scene.scene.key==='MapMenu') scene.scene.restart({prepareRun:true});
+    else scene.scene.start('MapMenu',{prepareRun:true});
+  },'cancel');
+}
+
+export function restartPanel(scene:Phaser.Scene,cancel=()=>{}) {
+  const p=profile();
+  if(!p.run) return;
+  const count=p.run.pending.length+(p.run.pack?1:0);
+  panel(scene,()=>({
+    title:'¿Reiniciar la vuelta?',
+    body:'<div class="summary"><h3>Volverás al Sendero</h3><p>Conservas tu inicial y las cartas aseguradas del álbum.</p><p>Perderás los niveles de esta vuelta, los objetos y las cartas sin asegurar ('+count+'). Los combates, sobres y hogueras volverán a estar disponibles.</p></div>',
+    foot:button('cancel','Cancelar')+button('restart','Reiniciar vuelta')+button('zero','Partida nueva'),
+  }),(id,close)=>{
+    close();
+    if(id==='cancel') return cancel();
+    if(id==='zero') return newGamePanel(scene,()=>restartPanel(scene,cancel));
+    abandonRun(p);
+    save();
+    if(scene.scene.key==='ZoneHud') scene.scene.stop('Zone');
+    if(scene.scene.key==='MapMenu') scene.scene.restart({prepareRun:true});
+    else scene.scene.start('MapMenu',{prepareRun:true});
+  },'cancel');
+}
+
+export function prepare(scene:Phaser.Scene) {
+  const p=profile();
+  if(p.run) {
+    scene.scene.start(p.run.fight?'Battle':'Zone',p.run.fight?{campaign:true}:{mapId:'mapa1'});
+    return;
+  }
+  let lead=p.starter?.id??'';
+  const extras=new Set<string>();
+  function options() {
+    if(!p.starter) return starters;
+    return Object.keys(p.album.copies).filter(id=>p.album.copies[id].length);
+  }
+  panel(scene,()=>{
+    const body=options().map(id=>{
+      const chosen=id===lead || extras.has(id);
+      const c=species(id);
+      return '<button data-go="'+id+'" class="member '+(chosen?'picked':'')+'">'+picture(id)+'<b>'+c.name+'</b><small>'+c.type+' · '+(id===lead?'Inicial':chosen?'En equipo':'Nv. 5')+'</small></button>';
+    }).join('');
+    return {title:p.starter?'Prepara tu equipo':'Elige tu inicial',body:'<div class="row">'+body+'</div>',
+      hint:(lead?1+extras.size:0)+' / '+squadLimit,
+      foot:button('cancel','Volver')+button('album','Mi álbum')+button('start',lead?'Empezar con '+species(lead).name:'Empezar',!lead)};
+  },(id,close,refresh)=>{
+    if(id==='cancel') return close();
+    if(id==='album') return showCollection(refresh);
+    if(id==='start' && lead) {
+      startRun(p,lead,[...extras].map(key=>p.album.copies[key][0]));
+      save();
+      close();
+      scene.scene.start('Zone',{mapId:'mapa1'});
+      return;
+    }
+    if(!p.starter) lead=id;
+    else if((id==='creddie'||id===p.starter.id) && id!==lead && !extras.has(id)) {
+      if(extras.size<squadLimit-1) extras.add(lead);
+      lead=id;
+    }
+    else if(extras.has(id)) extras.delete(id);
+    else if(id!==lead && extras.size<squadLimit-1) extras.add(id);
+    refresh();
+  },'cancel');
+}
+
+function members(r:Run,mode:string) {
+  return '<div class="row">'+r.team.map(({fighter:f},i)=>{
+    const selected=i===r.active;
+    const disabled=mode==='revivir'?f.hp>0:mode==='pocion'?!f.hp || f.hp===f.maxHp:!f.hp || selected;
+    const status=f.status?' · '+BATTLE_UI.statusBadges[f.status].label:'';
+    return '<button class="member '+(selected?'picked':'')+'" data-go="'+i+'" '+(disabled?'disabled':'')+'>'+
+      picture(f.data.id)+'<b>'+f.data.name+'</b><small>Nv. '+f.level+status+'</small>'+
+      '<progress value="'+f.hp+'" max="'+f.maxHp+'"></progress><span>'+f.hp+' / '+f.maxHp+' PS</span></button>';
+  }).join('')+'</div>';
+}
+
+export function teamPanel(scene:Phaser.Scene,done:()=>void,swap?:(index:number)=>void) {
+  const r=profile().run!;
+  let mode='team';
+  panel(scene,()=>({
+    title:swap?'Cambiar cuesta un turno':mode==='team'?'Equipo y mochila':mode==='pocion'?'Elige a quién curar':'Elige a quién revivir',
+    hint:swap?'':r.pending.length+' sin asegurar',
+    body:members(r,mode),
+    foot:button('back','Volver')+(swap?'Elige un relevo':button('album','Álbum')+button('pocion','Poción ×'+r.items.pocion,!r.items.pocion)+
+      button('revivir','Revivir ×'+r.items.revivir,!r.items.revivir)+button('team','Cambiar líder')+button('restart','Reiniciar vuelta')),
+  }),(id,close,refresh)=>{
+    if(id==='back'){close();done();return;}
+    if(id==='restart'){close();restartPanel(scene,()=>teamPanel(scene,done,swap));return;}
+    if(id==='album') return showCollection(refresh);
+    if(['team','pocion','revivir'].includes(id)) mode=id;
+    else {
+      const i=Number(id);
+      if(swap){close();swap(i);return;}
+      if(mode==='team') switchTo(r,i);
+      else {
+        useItem(r,mode==='pocion'?'pocion':'revivir',i);
+        mode='team';
+      }
+      save();
+    }
+    refresh();
+  },'back');
+}
+
+export function packPanel(scene:Phaser.Scene,done:()=>void) {
+  const r=profile().run!;
+  const pack=r.pack!;
+  let opened=false;
+  panel(scene,()=>({
+    title:opened?(pack.size===2?'Elige una carta':'Tu nueva carta'):'Sobre encontrado',
+    style:opened?'reveal':'packs',
+    body:opened?pack.offers.map((copy,i)=>'<button data-go="'+i+'" class="choice">'+face(byId.get(copy.id)!,copy)+
+      '<small>'+stats(copy)+'</small><b>'+(canJoin(r,copy)?'Añadir al equipo':'Llevar a la hoguera')+'</b></button>').join(''):
+      wrapper(pack.size).replace('data-open','data-go'),
+    foot:opened?'Asegura tu carta en una hoguera o al completar el mapa.':'Toca el sobre para abrirlo',
+  }),(id,close,refresh)=>{
+    if(!opened){
+      const foil=document.querySelector<HTMLButtonElement>('.adventure .foil');
+      if(!foil || foil.disabled) return;
+      foil.disabled=true;
+      foil.classList.add('torn');
+      setTimeout(()=>{if(foil.isConnected){opened=true;refresh();}},650);
+      return;
+    }
+    chooseCard(r,Number(id));
+    save();
+    close();
+    done();
+  });
+}
+
+function credits(scene:Phaser.Scene) {
+  panel(scene,()=>({
+    title:'Créditos',body:'<div class="summary"><h3>Feraria</h3><p>Diseño de juego · Felipe</p><p>Criaturas, cartas y dibujos de combate · Criadero de Feraria</p><p>Escenarios y viajero · Sendero, Campo, Granja y Trigal del molino</p><p>Iconos y efectos · Colección de recursos de Feraria</p><p>Phaser · Tiled · Poppins</p></div>',
+    foot:button('back','Volver'),
+  }),(_,close)=>{ close(); ending(scene); },'back');
+}
+
+export function resolveCopies(scene:Phaser.Scene,done:()=>void):boolean {
+  const p=profile();
+  const copies=excess(p);
+  if(!copies) return false;
+  panel(scene,()=>({
+    title:species(copies[0].id).name+' · Elige una copia para vender',
+    body:'<div class="sale">'+copies.map((c,i)=>button(String(i),'Nv. '+(c.level??5)+' · '+stats(c))).join('')+'</div>',
+    foot:'La copia quedará apartada hasta que se fije el precio de venta.',
+  }),(id,close)=>{
+    reserveSale(p,Number(id));
+    save();
+    close();
+    if(!resolveCopies(scene,done)) done();
+  });
+  return true;
+}
+
+export function ending(scene:Phaser.Scene) {
+  if(resolveCopies(scene,()=>ending(scene))) return;
+  const p=profile();
+  const won=p.ending==='win';
+  panel(scene,()=>({
+    title:won?'¡Los trigales, completado!':'Tu equipo se ha debilitado',
+    body:(won?face(byId.get('creddie')!,p.album.copies.creddie[0]):'')+
+      '<div class="summary"><h3>'+(won?'Has liberado a Creddie':'De vuelta al Sendero')+'</h3><p>'+
+      (won?'Creddie ya está en tu álbum y puede acompañarte en la próxima vuelta.':'Cartas sin asegurar perdidas · '+p.lost)+
+      '</p><p>Cartas aseguradas esta vuelta · '+p.secured+'</p></div>',
+    foot:button('menu','Mapas')+button('credits','Créditos')+button('album','Mi álbum')+button('again','Nueva vuelta'),
+  }),(id,close,refresh)=>{
+    if(id==='album') return showCollection(refresh);
+    if(id==='credits'){close();credits(scene);return;}
+    p.ending=undefined;
+    save();
+    close();
+    if(id==='again') prepare(scene);
+  });
+}

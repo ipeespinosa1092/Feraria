@@ -7,6 +7,7 @@
 import aprendizajeCsv from '../../datos/aprendizaje.csv?raw';
 import discosCsv from '../../datos/discos.csv?raw';
 import discosCriaturaCsv from '../../datos/discos_por_criatura.csv?raw';
+import { movesForMap } from './trigales';
 import { BATTLE } from './battleConfig';
 import { CREATURES, type CreatureData } from './creatures';
 import { ALL_MOVES, type MoveData } from './moves';
@@ -111,6 +112,8 @@ if (errors.length) throw new Error(`Tablas de aprendizaje (carpeta datos/):\n${e
 
 /** Los ataques que sabe una criatura a un nivel: los últimos 4 aprendidos hasta ese nivel. */
 export function knownMovesAt(creatureId: string, level: number): string[] {
+  if(movesForMap[creatureId]) return movesForMap[creatureId];
+  if(creatureId==='pyrewt') creatureId='magmanis';
   const learned = (LEARNSETS[creatureId] ?? []).filter((e) => e.level <= level).map((e) => e.moveId);
   return learned.slice(-LEARN_RULES.maxKnown);
 }

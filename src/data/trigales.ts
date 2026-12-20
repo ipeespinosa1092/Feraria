@@ -1,0 +1,37 @@
+import teams from './encuentros.json';
+import type { CreatureData } from './creatures';
+
+export const starters = ['glidelon','pyrewt','axozap','bouldrino','falkryo','cuprynx'];
+export const thresholds = [1,2,3,3.5,4,5,9,12,14,16];
+export const levelAt = (xp: number) => 5 + thresholds.filter(n => n <= xp).length;
+export const bossBoost = { hp: 1.52, alphaHp: 1.55, stats: 1.15, bossAttack: 1.06 };
+export const squadLimit = 5;
+
+// Estadísticas exportadas del Criadero. Las fichas sin rol se usan como equilibradas.
+export const wild: CreatureData[] = [
+  { id: 'leafis', name: 'Leafis', type: 'Natura', role: 'Equilibrado', stats: { hp: 50, attack: 50, defense: 50, speed: 50 } },
+  { id: 'chickling', name: 'Chickling', type: 'Fera', role: 'Equilibrado', stats: { hp: 42, attack: 42, defense: 40, speed: 41 } },
+  { id: 'rakkit', name: 'Rakkit', type: 'Fera', role: 'Equilibrado', stats: { hp: 50, attack: 43, defense: 45, speed: 42 } },
+  { id: 'acornet', name: 'Acornet', type: 'Natura', role: 'Equilibrado', stats: { hp: 50, attack: 50, defense: 50, speed: 50 } },
+  { id: 'capynap', name: 'Capynap', type: 'Fera', role: 'Defensivo', stats: { hp: 58, attack: 38, defense: 63, speed: 33 } },
+  { id: 'hopkit', name: 'Hopkit', type: 'Fera', role: 'Atacante', stats: { hp: 40, attack: 52, defense: 36, speed: 52 } },
+  { id: 'sheafy', name: 'Sheafy', type: 'Fera', role: 'Equilibrado', stats: { hp: 41, attack: 36, defense: 38, speed: 35 } },
+  { id: 'tidlet', name: 'Tidlet', type: 'Aqua', role: 'Atacante', stats: { hp: 40, attack: 51, defense: 30, speed: 44 } },
+];
+
+// Ajustes jugables del mapa 1. Los niveles los proporciona Tiled.
+export const settings = { inkHp:0.5, pocion:0.5, revivir:0.5 };
+export const encounters: Record<string,string[]> = teams;
+export function lineup(key:string, count:number) {
+  const ids=encounters[key];
+  if(ids?.length!==count) throw Error('Revisar el encuentro '+key);
+  return ids;
+}
+
+export const alphaMoves=['rodillazo','lamer-heridas'];
+export const movesForMap:Record<string,string[]> = {
+  leafis:['pincho-espino','hoja-afilada'], acornet:['pincho-espino','hoja-afilada'],
+  chickling:['zarpazos','salto-rapido'], rakkit:['zarpazos','directo'],
+  hopkit:['salto-rapido','directo'], sheafy:['zarpazos','directo'],
+  capynap:['salto-rapido','directo'], tidlet:['chorro-rapido','dardos-hielo'],
+};

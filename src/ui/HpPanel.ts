@@ -22,7 +22,7 @@ export class HpPanel extends Phaser.GameObjects.Container {
   private status: StatusId | null = null;
   private badgeGeom = { x: 0, y: 0, fs: 12 };
 
-  constructor(scene: Phaser.Scene, name: string, type: TypeId, level: number, hp: number, maxHp: number, showHp = true) {
+  constructor(scene: Phaser.Scene, name: string, type: TypeId, level: number, hp: number, maxHp: number, showHp = true, private dark = false) {
     super(scene, 0, 0);
     this.maxHp = maxHp;
     this.shownHp = hp;
@@ -33,6 +33,10 @@ export class HpPanel extends Phaser.GameObjects.Container {
     this.nameText = text({ fontStyle: '700' }).setText(name).setOrigin(0, 0.5);
     this.levelText = text({ fontStyle: '600', color: COLORS.textSoft }).setText(`Nv. ${level}`).setOrigin(1, 0.5);
     this.hpText = text({ fontStyle: '600' }).setOrigin(1, 0.5).setVisible(showHp);
+    if(dark) {
+      this.nameText.setColor('#e6f0ff');
+      this.levelText.setColor('#e6f0ff');
+    }
     this.chip = new TypeChip(scene, type);
     this.badgeBg = scene.add.graphics();
     this.badgeText = text({ fontStyle: '700' }).setOrigin(0.5, 0.5);
@@ -47,10 +51,10 @@ export class HpPanel extends Phaser.GameObjects.Container {
     this.bg.clear();
     this.bg.fillStyle(COLORS.shadow, 0.14);
     this.bg.fillRoundedRect(-w / 2 + 2, -h / 2 + 4, w, h, 16);
-    this.bg.fillStyle(0xfffefa, 1);
+    this.bg.fillStyle(this.dark?0:0xfffefa, 1);
     this.bg.fillRoundedRect(-w / 2, -h / 2, w, h, 16);
 
-    this.bg.lineStyle(2, 0xe7d9bb, 1);
+    this.bg.lineStyle(2, this.dark?0xe6f0ff:0xe7d9bb, 1);
     this.bg.strokeRoundedRect(-w / 2, -h / 2, w, h, 16);
     const left = -w / 2 + pad;
     const right = w / 2 - pad;

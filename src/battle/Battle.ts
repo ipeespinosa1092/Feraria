@@ -174,6 +174,15 @@ export class Battle {
     return events;
   }
 
+  /** El relevo ya ha entrado. Solo el oponente ataca en este turno. */
+  afterSwitch(): BattleEvent[] {
+    const events: BattleEvent[] = [];
+    this.act('enemy', this.enemyMoveIndex(), events);
+    if (!this.isOver) this.endOfTurn('enemy', events);
+    if (!this.isOver) this.endOfTurn('player', events);
+    return events;
+  }
+
   private act(side: Side, moveIndex: number, events: BattleEvent[]): void {
     const me = this.fighter(side);
     const foeSide = other(side);

@@ -35,7 +35,7 @@ export interface ZoneMapData {
 export interface ZoneDoor {
   side: Side;
   to: string;
-  /** true si es la salida cerrada de una zona obligatoria (barrera de tinta). */
+  /** true si es la salida cerrada de una zona obligatoria (cadena). */
   locked: boolean;
   aviso?: string;
 }

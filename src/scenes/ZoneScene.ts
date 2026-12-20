@@ -1,3 +1,6 @@
+import { profile, save } from '../world/guardado';
+import { restAtAlpha, beginFight, camp, openPack, type Run } from '../world/partida';
+import { resolveCopies, packPanel, teamPanel } from '../ui/aventura';
 import Phaser from 'phaser';
 import { PLAYER_MARKER, ZONE_MAPS, ZONE_WORLD, type ZoneMapId } from '../data/worldConfig';
 import { DIR_VECTORS, DirectionInput, type Dir } from '../world/DirectionInput';
@@ -20,7 +23,7 @@ export interface ZoneSceneData {
   zoneId?: string;
 }
 
-/** Algo del mapa con lo que se puede interactuar (hasta la parte C solo se mira). */
+/** Algo del mapa con lo que se puede interactuar . */
 export interface ZoneThing {
   name: string;
   tile: { x: number; y: number };
@@ -74,6 +77,8 @@ export class ZoneScene extends Phaser.Scene {
   private stepFoot = false;
   private restingMs = 0;
   private locked = false;
+  private modal = false;
+  private get run(): Run { return profile().run!; }
   private zoom = 1;
 
   constructor() {
@@ -94,7 +99,9 @@ export class ZoneScene extends Phaser.Scene {
     this.mapId = data.mapId ?? 'mapa1';
     this.startZone = data.zoneId ?? null;
     this.dirInput = new DirectionInput();
-    this.visited = new Set();
+    this.warnedDoor=null;
+    this.visited = new Set(this.run.visited);
+    this.modal=false;
     this.moving = false;
     this.progress = 0;
     this.locked = false;
@@ -111,6 +118,7 @@ export class ZoneScene extends Phaser.Scene {
     const base = this.cfg.base;
     const mapKey = `zmapa-${this.mapId}`;
     const queuedImages = new Set<string>();
+    if(this.cache.json.exists(mapKey) && this.textures.exists(PLAYER_KEY)) return;
     this.load.on('filecomplete', (key: string, type: string, data: unknown) => {
       if (key === mapKey) {
         for (const z of (data as ZoneMapData).zonas) this.load.tilemapTiledJSON(this.zoneKey(z.id), base + z.archivo);
@@ -163,7 +171,15 @@ export class ZoneScene extends Phaser.Scene {
     if (this.dev) (window as unknown as { feraZone: ZoneScene }).feraZone = this;
 
     const first = this.startZone && this.mapData.zonas.some((z) => z.id === this.startZone) ? this.startZone : this.mapData.inicial;
-    this.showZone(first, null);
+    const pos=this.run.pos;
+    this.showZone(this.startZone ? first : this.run.zone,null);
+    if(pos && !this.startZone) {
+      this.tile={x:pos.x,y:pos.y};
+      this.from={...this.tile};
+      this.facing=pos.facing;
+      this.placePlayer();
+    }
+    this.record();
 
     this.fitCamera();
     this.scale.on('resize', this.fitCamera, this);
@@ -191,6 +207,8 @@ export class ZoneScene extends Phaser.Scene {
 
     this.zoneId = zoneId;
     this.visited.add(zoneId);
+    this.run.zone=zoneId;
+    this.run.visited=[...this.visited];
     const map = this.make.tilemap({ key: this.zoneKey(zoneId) });
     this.map = map;
 
@@ -211,6 +229,10 @@ export class ZoneScene extends Phaser.Scene {
     };
     layer('suelo', DEPTH.suelo);
     layer('decoracion', DEPTH.deco);
+    if(zoneId==='Z6'||zoneId==='Z7') {
+      this.zoneStuff.push(this.add.rectangle(0,0,this.W*ZONE_WORLD.tileSize,this.H*ZONE_WORLD.tileSize,0x243241,0.28)
+        .setOrigin(0).setDepth(DEPTH.deco2+1));
+    }
     layer('decoracion2', DEPTH.deco2);
     layer('encima', DEPTH.encima);
     const col = layer('colisiones', DEPTH.dev - 1);
@@ -230,6 +252,13 @@ export class ZoneScene extends Phaser.Scene {
         start = { x: Math.floor((o.x ?? 0) / T), y: Math.floor((o.y ?? 0) / T) };
         continue;
       }
+      if(this.run.done.includes(zoneId+'/'+o.name)) {
+        // La capa de colisiones también reserva la base de los encuentros.
+        if(o.gid) this.solids.delete(Math.floor((o.x+o.width/2)/T)+','+Math.floor((o.y-1)/T));
+        continue;
+      }
+      if(props.aparece==='tras_vencer_alfa' && !this.run.done.includes(zoneId+'/alfa')) continue;
+      if(props.aparece==='tras_vencer_todos' && !this.run.done.includes(zoneId+'/borron_1')) continue;
       if (props.tipo === 'puerta') continue; // las puertas las manda el archivo del mapa
       const w = o.width ?? T;
       const h = o.height ?? T;
@@ -276,6 +305,7 @@ export class ZoneScene extends Phaser.Scene {
     // Puertas (solo las que define el mapa)
     this.doors = doorsOf(this.mapData, zoneId);
     for (const d of this.doors) {
+      d.locked = (d.locked || (zoneId==='Z5c' && d.to!==(this.run.entry??'Z5'))) && this.things.some(t=>t.props.obligatorio);
       for (const c of doorCells(d.side, this.W, this.H)) this.solids.delete(`${c.x},${c.y}`);
       if (d.locked) this.drawBarrier(d.side);
     }
@@ -296,10 +326,10 @@ export class ZoneScene extends Phaser.Scene {
     this.player.setDepth(DEPTH.actors + (this.tile.y + 1) * T / 1000 + 0.0001);
     this.placePlayer();
     this.drawDev();
-    this.hud?.onZoneChanged(entry?.side === 'norte');
+    if(this.scene.isActive('ZoneHud')) this.hud.onZoneChanged(entry?.side === 'norte');
   }
 
-  /** Barrera de tinta en una puerta cerrada (en la parte A se puede cruzar igualmente). */
+  /** Cadena en una puerta cerrada (hasta completar el objetivo). */
   private drawBarrier(side: Side): void {
     const T = ZONE_WORLD.tileSize;
     const cells = doorCells(side, this.W, this.H);
@@ -309,24 +339,23 @@ export class ZoneScene extends Phaser.Scene {
     const minY = Math.min(...cells.map((c) => c.y)) * T;
     const w = horizontal ? cells.length * T : T;
     const h = horizontal ? T : cells.length * T;
-    // Gotas de tinta en fila, con un brillo morado alrededor
-    const blobs: { x: number; y: number; r: number }[] = [];
-    const n = cells.length * 3;
-    for (let i = 0; i < n; i++) {
-      const t = (i + 0.5) / n;
-      const along = t * (horizontal ? w : h);
-      const across = (horizontal ? h : w) * 0.5 + Math.sin(i * 2.1) * 4;
-      const x = horizontal ? minX + along : minX + across;
-      const y = horizontal ? minY + across : minY + along;
-      blobs.push({ x, y, r: 7 + ((i * 37) % 5) });
+    // Cadena de hierro anclada a ambos lados de la salida.
+    const length=horizontal?w:h;
+    const n=Math.round(length/7);
+    for(let i=0;i<=n;i++) {
+      const along=i*length/n;
+      const across=T*.42+Math.sin(Math.PI*i/n)*5;
+      const x=Math.round(minX+(horizontal?along:across));
+      const y=Math.round(minY+(horizontal?across:along));
+      const narrow=i%2?4:8;
+      const cw=horizontal?12:narrow, ch=horizontal?narrow:12;
+      g.lineStyle(4,0x080c11).strokeRoundedRect(x-cw/2,y-ch/2,cw,ch,2);
+      g.lineStyle(1.5,0xbecfdb).strokeRoundedRect(x-cw/2,y-ch/2-1,cw,ch,2);
+      if(i===0||i===n) {
+        g.fillStyle(0x121921).fillRect(x-5,y-6,10,12);
+        g.fillStyle(0xe6f0ff).fillRect(x-2,y-2,4,4);
+      }
     }
-    g.fillStyle(0x9660e6, 0.22);
-    for (const b of blobs) g.fillCircle(b.x, b.y, b.r + 5);
-    g.fillStyle(0x161122, 0.88);
-    for (const b of blobs) g.fillCircle(b.x, b.y, b.r);
-    g.fillStyle(0x845ebe, 0.7);
-    for (const b of blobs) g.fillRect(Math.round(b.x - b.r / 3), Math.round(b.y - b.r / 2), 2, 2);
-    this.tweens.add({ targets: g, alpha: 0.72, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.zoneStuff.push(g);
   }
 
@@ -350,7 +379,7 @@ export class ZoneScene extends Phaser.Scene {
     const offset = Math.max(0, headroom - (height / z - zh) / 2);
     cam.centerOn(zw / 2, zh / 2 - offset);
     this.placePlayer();
-    this.hud?.layout();
+    if(this.scene.isActive('ZoneHud')) this.hud.layout();
   }
 
   /** Rectángulo de la zona en la pantalla (para colocar los controles en los huecos). */
@@ -370,10 +399,12 @@ export class ZoneScene extends Phaser.Scene {
     const kb = this.input.keyboard;
     if (!kb) return;
     kb.on('keydown', (e: KeyboardEvent) => {
+      if(this.modal) return;
       const dir = KEYS[e.code];
       if (dir && !e.repeat) this.dirInput.press(e.code, dir);
       if (e.repeat) return;
       if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') this.hud?.actionPressed();
+      if(e.code==='KeyE') this.team();
       if (e.code === 'Escape') this.backToMenu();
       if (e.code === 'KeyG' && this.dev) this.toggleGrid();
     });
@@ -387,7 +418,7 @@ export class ZoneScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     this.restingMs = this.moving ? 0 : (this.restingMs + Math.min(delta, 60)) % 2400;
-    if (this.locked || this.hud?.isBusy()) {
+    if (this.locked || this.modal || this.hud?.isBusy()) {
       if (!this.moving) this.placePlayer();
       this.dirInput.take(); // no acumular pasos mientras hay un cartel abierto
       return;
@@ -407,7 +438,11 @@ export class ZoneScene extends Phaser.Scene {
           this.crossDoor(door);
           break;
         }
-        if (this.isBlocked(nx, ny)) break; // se gira, pero no se mueve
+        if (this.isBlocked(nx, ny)) {
+          const t=this.thingInFront();
+          if(t && ['borron','rival','orden','jefe'].includes(String(t.props.tipo))) this.interact(t);
+          break;
+        } // se gira, pero no se mueve
         this.from = { ...this.tile };
         this.warnedDoor = null;
         this.tile = { x: nx, y: ny };
@@ -423,6 +458,7 @@ export class ZoneScene extends Phaser.Scene {
         dt -= left;
         this.progress = 1;
         this.moving = false;
+        this.record();
       }
     }
     this.placePlayer();
@@ -446,6 +482,11 @@ export class ZoneScene extends Phaser.Scene {
   private warnedDoor: ZoneDoor | null = null;
 
   private crossDoor(door: ZoneDoor): void {
+    if(door.locked) {
+      this.hud.showMessage(this.zoneId==='Z3'?'Abre el sobre de la Era antes de salir.':'Vence a los rivales de esta zona para despejar las sombras.');
+      this.dirInput.clear();
+      return;
+    }
     if (door.aviso && this.warnedDoor !== door && this.hud) {
       this.warnedDoor = door;
       this.hud.showMessage(door.aviso);
@@ -465,7 +506,10 @@ export class ZoneScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.fadeOut(ZONE_WORLD.fadeMs, 0x1f, 0x24, 0x30);
     cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.run.entry=doorsOf(this.mapData,zoneId).find(d=>d.side===entry?.side)?.to;
       this.showZone(zoneId, entry);
+      if(restAtAlpha(this.run)) this.hud.showMessage('Descanso antes del Alfa. Tu equipo se ha recuperado. Las cartas siguen sin asegurar.');
+      this.record();
       cam.fadeIn(ZONE_WORLD.fadeMs, 0x1f, 0x24, 0x30);
       this.locked = false;
     });
@@ -529,7 +573,84 @@ export class ZoneScene extends Phaser.Scene {
     return this.showGrid;
   }
 
+  private record() {
+    this.run.pos={...this.tile,facing:this.facing};
+    save();
+  }
+
+  private refreshZone() {
+    const pos={...this.tile};
+    const dir=this.facing;
+    this.showZone(this.zoneId,null);
+    this.tile=pos;
+    this.from={...pos};
+    this.facing=dir;
+    this.placePlayer();
+    this.modal=false;
+    this.record();
+  }
+
+  readyHud() {
+    if(resolveCopies(this.hud,()=>{this.modal=false;this.readyHud();})) { this.modal=true; return; }
+    if(this.run.pack) this.offer();
+    else if(this.run.notice) {
+      this.hud.showMessage(this.run.notice);
+      this.run.notice=undefined;
+      save();
+    }
+  }
+
+  team() {
+    if(this.modal||this.locked||this.hud.isBusy()) return;
+    this.dirInput.clear();
+    this.modal=true;
+    teamPanel(this.hud,()=>{this.modal=false;this.dirInput.clear();});
+  }
+
+  private offer() {
+    this.modal=true;
+    packPanel(this.hud,()=>{
+      this.refreshZone();
+      this.hud.showMessage('Carta recogida. Asegúrala en la hoguera antes de una derrota.');
+    });
+  }
+
+  interact(t:ZoneThing) {
+    if(this.modal||this.locked||this.moving) return;
+    const r=this.run;
+    const key=this.zoneId+'/'+t.name;
+    const props=t.props;
+    if(r.done.includes(key)) return;
+    this.dirInput.clear();
+    this.record();
+    if(props.tipo==='sobre') {
+      openPack(profile(),key,props.opciones?2:1);
+      save();
+      this.offer();
+    } else if(props.tipo==='hoguera') {
+      const n=r.pending.length;
+      camp(profile(),key);
+      this.refreshZone();
+      this.run.notice='Equipo recuperado · '+n+(n===1?' carta asegurada.':' cartas aseguradas.')+' Esta hoguera ya se ha usado.';
+      this.readyHud();
+    } else if(props.tipo==='cofre') {
+      const item=props.recompensa==='revivir'?'revivir':'pocion';
+      r.items[item]++;
+      r.done.push(key);
+      this.refreshZone();
+      this.hud.showMessage((item==='revivir'?'Revivir':'Poción')+' guardado en Equipo y mochila.');
+    } else if(['borron','rival','orden','alfa','jefe'].includes(String(props.tipo))) {
+      beginFight(profile(),key,props);
+      save();
+      this.locked=true;
+      this.scene.stop('ZoneHud');
+      this.scene.start('Battle',{campaign:true});
+    }
+  }
+
   backToMenu(): void {
+    if(this.modal||this.locked) return;
+    this.record();
     this.scene.stop('ZoneHud');
     this.scene.start('MapMenu');
   }

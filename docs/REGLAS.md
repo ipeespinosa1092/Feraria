@@ -14,14 +14,20 @@ Actualizado: 20-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 ## 1. Estructura de una partida
 - [decidido] 12 mapas. Cada mapa tiene un tipo dominante (~60 % de sus criaturas). Calendario: 1 Fera · 2 Aqua · 3 Fortis · 4 Ignis · 5 Glacies · 6 Natura · 7 Machina · 8 Terra · 9 Lux · 10 Fulgur · 11 Umbra · 12 Ventus.
 - [decidido] Una vuelta a un mapa dura 10-15 minutos (mapa 1).
-- [decidido] Cada mapa está hecho de zonas pequeñas (una pantalla cada una), unas obligatorias (cerradas con tinta hasta cumplirlas) y otras opcionales. [hecho] Mapa 1: 16 zonas en laberinto (brief `docs/MAPA1_V2.md`).
+- [decidido] Cada mapa está hecho de zonas pequeñas (una pantalla cada una), unas obligatorias (cerradas con cadenas hasta cumplirlas) y otras opcionales. [hecho] Mapa 1: 16 zonas en laberinto (brief `docs/MAPA1_V2.md`).
 - [decidido] Al empezar un mapa eliges el equipo, máximo 5, entre el inicial y las cartas aseguradas en el álbum. En el mapa 1 todas empiezan a nivel 5.
 - [decidido] Derrota (todo el equipo a 0): vuelves al inicio, el mapa se reinicia entero y pierdes las cartas que no aseguraste en una hoguera.
 - [decidido] Hoguera: cada hoguera se usa una vez por vuelta; cura, revive (también los estados alterados) y asegura las cartas conseguidas hasta ese momento.
 - [decidido 16-12-2026] El número de hogueras no es fijo: cada mapa tiene las que pida su dificultad (el mapa 1 v2 tiene 2).
 - [decidido] Minijefe opcional: avisa de la recompensa y solo lucha si interactúas.
-- [decidido 19-12-2026] Rivales del mapa 1: el rival lleva 2 criaturas, la Orden 3 (niveles 11, 11 y 12) y el jefe (Creddie, nivel 14) lucha solo. Lo mismo vale para la criatura dominante o jefe final de cada mapa: lucha sola pero tiene que costar, que haya que jugar bien. Lo compensa un refuerzo por estar corrompido. [pendiente, propuesta de Claude] Refuerzo del jefe corrompido: +50 % de Vida, +15 % de Ataque, Defensa y Velocidad y 2 rangos por encima; Claude Code lo ajusta simulando combates con equipos normales de ese mapa.
+- [decidido 19-12-2026] Rivales del mapa 1: el rival lleva 2 criaturas, el soldado de la Estirpe 3 (niveles 11, 11 y 12) y el jefe (Creddie, nivel 14) lucha solo. Lo mismo vale para la criatura dominante o jefe final de cada mapa: lucha sola pero tiene que costar, que haya que jugar bien. Lo compensa un refuerzo por estar corrompido. [en prueba] Los refuerzos provisionales sin rangos se detallan debajo.
 - [decidido] Desde el mapa 2 eliges camino: cambia parte de las criaturas y el maestro, no el tipo dominante.
+
+### Ajustes de prueba del mapa 1 · 20-12-2026
+- [decidido para probar] Las sombras comunes tienen la mitad de vida. Poción recupera media vida y Revivir devuelve la mitad. La primera entrada al Pastizal del Alfa recupera al equipo una vez sin asegurar cartas.
+- [en prueba] Cada enemigo derrotado aporta 1 punto a la criatura activa y 0,5 al resto. Los niveles 6 a 15 se alcanzan con 1 · 2 · 3 · 3,5 · 4 · 5 · 9 · 12 · 14 · 16 puntos, respectivamente. El Alfa tiene un 55 % más de vida y un 15 % más en el resto. Creddie tiene un 52 % más de vida, un 6 % más de ataque y un 15 % más de defensa y velocidad. Los equipos y ataques son provisionales. El Alfa y Creddie pueden usar su curación una vez cada uno.
+- [decidido para probar] Sobres con cuatro comunes y tres raras, pesos 70 y 25 por especie, y Capynap al 0,27 % por sobre. Falta la épica. Al superar cinco copias se elige cuál apartar, sin cobrar hasta definir el precio.
+- [decidido] Partida nueva permite borrar toda la aventura local y volver a elegir inicial. Reiniciar vuelta conserva las cartas aseguradas y el inicial.
 
 ## 2. Equipo
 - [decidido] Máximo 5 criaturas.
@@ -138,7 +144,7 @@ Actualizado: 20-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido] 6 iniciales de salida: Glidelon (Natura), Pyrewt (Ignis), Axozap (Aqua), Bouldrino (Terra), Falkryo (Ventus), Cuprynx (Fulgur).
 - [decidido 18-12-2026] Pyrewt sustituye a Magmanis como inicial Ignis: Pyrewt → Blazewt (nivel 20) → Infernewt (Ignis/Terra, nivel 40). Rol defensivo; sus estadísticas, ataques y habilidades vienen de la línea Magmanis. Magmanis deja de ser inicial y pasa a épica salvaje del mapa 4: Magmanis → Embermanis (nivel 22) → Volcanis (Ignis/Terra, nivel 40). El mapa 1 se queda sin criaturas Ignis. Detalle en claude/album-criaturas.md.
 - [decidido 17-12-2026] Los 12 iniciales (de salida y corrompidos) tienen 3 etapas: cría → adolescente → adulto. Puntos de estadísticas: 225 / ~258 / 290. Detalle y nombres en claude/album-criaturas.md. [pendiente, propuesta de Claude] El segundo tipo llega en la etapa 3 (el adolescente solo lo insinúa).
-- [decidido] 6 iniciales corrompidos por la Orden, uno cada 2 mapas: Creddie (mapa 1), Tigrit (3), Narvicle (5), Tapirivet (7), Lumicub (9), Umbrake (11). Al vencerlos los liberas, los consigues y quedan desbloqueados como iniciales.
+- [decidido] 6 iniciales sombreados por la Estirpe, uno cada 2 mapas: Creddie (mapa 1), Tigrit (3), Narvicle (5), Tapirivet (7), Lumicub (9), Umbrake (11). Al vencerlos los liberas, los consigues y quedan desbloqueados como iniciales.
 
 ## 11b. Eventos aleatorios
 - [decidido 16-12-2026] En el mapa 1 jugable entran tres eventos por vuelta: mercader (objetos o un sobre por tokens), criatura rara (un enemigo especial que suelta un sobre de rareza mejor) y cofre especial (en una zona distinta cada vuelta). [pendiente] Probabilidad de cada uno (propuesta anterior: 1 evento garantizado por vuelta + 15 % de un segundo).
@@ -152,7 +158,8 @@ Actualizado: 20-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 
 ## 14. Historia y villanos
 - [decidido 16-12-2026] Base: antigua civilización que reinó dominando a los Guardianes de cada tipo; los corrompidos son sombras; Seis Virreyes como lugartenientes. Detalle y nombres propuestos en `claude/historia.md`.
-- [pendiente] El nombre «Orden del Borrón» queda descartado. Se busca un equipo malvado oscuro y potente, nada infantil. Se mantiene que las criaturas dominantes y jefes de cada mapa (Creddie en el mapa 1) están corrompidas u oscurecidas y que al vencerlas las liberas; la tinta como tal no es obligatoria.
+- [decidido 20-12-2026] El equipo enemigo es la Estirpe. Quiere recuperar el dominio de los Guardianes mediante sus sombras. Los seis Virreyes controlan a los seis iniciales sombreados. En el mapa 1 se combate por separado contra un soldado y contra Creddie. Vencer a Creddie lo libera y lo desbloquea.
+- [decidido] Fuera manchas y gotas de tinta. Sombras negras, contornos y humo blanco frío, hierro. El morado queda para Umbra. Las versiones sombreadas se obtienen por código. Sin marcas de ojos del Criadero se omite su brillo. Nombres propios, emblema y regla de máscaras pendientes. Referencia de historia de Felipe en el archivo externo «estirpe-brief.md».
 
 ## Contradicciones conocidas
 - `claude/brief-mapa-1-v2.md` aún describe cofres de captura con pick de 2 y de 3: queda sustituido por los sobres (sección 7).

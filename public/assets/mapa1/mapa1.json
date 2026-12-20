@@ -68,7 +68,7 @@
     },
     {
       "id": "Z5",
-      "nombre": "Corral manchado",
+      "nombre": "Corral",
       "clase": "cruce",
       "col": 4,
       "fila": 1,
@@ -126,7 +126,7 @@
     },
     {
       "id": "Z6",
-      "nombre": "Puerta de la Orden",
+      "nombre": "Puerta de la Estirpe",
       "clase": "obligatoria",
       "col": 6,
       "fila": 1,

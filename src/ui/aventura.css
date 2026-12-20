@@ -1,0 +1,30 @@
+.collection.adventure {
+  --bar:clamp(44px,11vh,78px);
+  background:linear-gradient(180deg,#f9f8f2f2,#efece4ec),url('/assets/fondos/TrigalMolino.png') center/cover;
+}
+.adventure header strong{color:#75562c;letter-spacing:.13em;font-size:.85em}
+.adventure header span{font-size:.92em}
+.adventure section{gap:1.2vw}
+.adventure .row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1.2vmin;max-height:100%;overflow:auto;padding:2vmin;touch-action:pan-y}
+.adventure .row .member{display:grid;place-items:center;gap:.45em;background:#fff;border:2px solid #dedacc;
+ border-radius:1.3em;padding:1.2vmin;min-width:13vw;box-shadow:0 .4em 1em #3d270e12}
+.adventure .row .member img{height:min(24vh,11vw);width:min(24vh,11vw);object-fit:contain}
+.adventure .row .member.picked{border-color:#d39725;background:#fff8df}
+.adventure .member progress{width:90%;height:.8em;accent-color:#43925c}
+.adventure .member small{font-size:.88em;color:#5d6170}
+.adventure .member b{font-size:1.1em}
+.adventure .row .member:disabled{opacity:.68}
+.adventure .summary{max-width:54vw;text-align:center;line-height:1.7}
+.adventure .summary h3{font-size:1.8em;margin:0 0 .45em}
+.adventure .summary p{margin:.5em 0}
+.adventure .summary button{margin:.35em}
+.adventure .sale{display:grid;gap:1vh}
+.adventure .sale button{font-size:.9em}
+.adventure .choice{height:94cqh}
+.adventure :is(section,footer) button[data-go]{padding:.65em 1.1em}
+.adventure footer button:disabled{opacity:.5}
+.adventure .hero{border-radius:1.2em;max-height:85%;max-width:36vw;box-shadow:0 1vh 3vh #58422238}
+@media(max-height:430px){.adventure footer{gap:.65vw;font-size:10px}.adventure .row .member{gap:.3em}.adventure h2{font-size:14px}}
+.adventure footer button{padding-inline:1.35vw;font-size:clamp(11px,1.55vw,17px)}
+.collection.adventure footer button[data-go="erase"]{background:#972c35;color:white}
+.collection.adventure footer button[data-go="restart"],.collection.adventure footer button[data-go="zero"]{background:#f7e6e1;color:#852d26}

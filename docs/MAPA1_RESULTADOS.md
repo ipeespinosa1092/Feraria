@@ -1,0 +1,60 @@
+# Los trigales · resultados de la aventura local
+
+20 de diciembre de 2026. Repetir con **node tools/run-sim.mjs vueltas**. Las reglas están en [REGLAS.md](REGLAS.md).
+
+## 36.000 intentos simulados
+
+Cada fila incluye 6.000 salidas, mil por inicial. El nivel es el promedio del miembro más avanzado al llegar al jefe. El porcentaje de cada combate cuenta a quienes lo empezaron. La última columna cuenta todas las salidas.
+
+| Ruta | Salida | Nivel | Alfa | Creddie, victorias / llegadas | Mapa superado |
+|---|---|---:|---:|---:|---:|
+| Mínima | Inicial | 10,8 | — | 698/2940 (23,7%) | 11,6% |
+| Mínima | Inicial + dos | 10,6 | — | 3767/5587 (67,4%) | 62,8% |
+| Casi completa | Inicial | 13,4 | — | 1843/3337 (55,2%) | 30,7% |
+| Casi completa | Inicial + dos | 13,0 | — | 4532/5093 (89,0%) | 75,5% |
+| Completa | Inicial | 14,0 | 57,2% | 1872/2347 (79,8%) | 31,2% |
+| Completa | Inicial + dos | 13,8 | 78,2% | 3818/3978 (96,0%) | 63,6% |
+
+## Primera vuelta por zona
+
+Cada celda indica **nivel medio del equipo al entrar · porcentaje que supera la visita**. En las zonas sin combate, o cuando el recorrido esquiva una pelea, el 100 % solo indica paso. En Huerto y Espantapájaros se cuentan juntas las dos peleas. El guion indica una zona omitida.
+
+| Zona | Mínima | Casi completa | Completa |
+|---|---:|---:|---:|
+| Sendero de las afueras | 5,0 · 100,0% | 5,0 · 100,0% | 5,0 · 100,0% |
+| Linde del trigal | 5,0 · 99,8% | 5,0 · 99,9% | 5,0 · 99,7% |
+| Era del granero | 6,0 · 100,0% | 6,0 · 100,0% | 6,0 · 100,0% |
+| Pozo | — | 5,5 · 99,9% | 5,5 · 99,9% |
+| Huerto abandonado | — | 6,0 · 98,6% | 6,0 · 98,7% |
+| Cruce de la granja | 5,5 · 71,0% | 8,0 · 99,3% | 8,0 · 99,3% |
+| Granero | 6,8 · 100,0% | 8,0 · 100,0% | 8,0 · 100,0% |
+| Corral | 6,8 · 100,0% | 9,1 · 100,0% | 9,1 · 98,8% |
+| Pastizal del alfa | — | — | 10,5 · 57,2% |
+| Espantapájaros | — | 8,8 · 92,9% | 9,3 · 92,2% |
+| Trigal cerrado | — | 9,7 · 91,7% | 10,0 · 91,3% |
+| Charca | 6,8 · 100,0% | 9,1 · 97,6% | 9,7 · 97,8% |
+| Acequia | 6,3 · 100,0% | 8,4 · 98,6% | 8,8 · 98,5% |
+| Pajar | 6,3 · 100,0% | 10,2 · 100,0% | 9,2 · 100,0% |
+| Puerta de la Estirpe | 6,3 · 69,1% | 10,2 · 69,2% | 9,2 · 87,5% |
+| Corazón del trigal | 8,5 · 23,7% | 11,4 · 55,2% | 10,5 · 79,8% |
+
+## Diferencias entre iniciales
+
+Victorias desde el Sendero por cada mil salidas completas, sin cartas previas.
+
+- Glidelon · 347
+- Pyrewt · 355
+- Axozap · 330
+- Bouldrino · 244
+- Falkryo · 570
+- Cuprynx · 26
+
+## Cómo se jugó
+
+El simulador comprueba las conexiones del mapa y usa los encuentros, sobres, objetos, niveles y turnos del juego. No reproduce los pasos del personaje ni mide minutos reales. La ruta mínima va por Charca y Acequia, recoge los sobres accesibles y evita las sombras opcionales. La casi completa omite Corral como combate y el Alfa. La completa incluye todas las peleas. Se usa el Granero al pasar por él y se vuelve al Pajar después del soldado. Se elige una especie nueva si se ofrece. En la variante con dos cartas se parte con dos especies distintas de vueltas anteriores.
+
+La estrategia prioriza daño esperado, cura fuera de combate si es posible, vuelve al primer miembro disponible antes de cada pelea y no hace relevos tácticos. No usa Calambre para paralizar. Esto puede perjudicar especialmente a Cuprynx. La comparación no predice la tasa de victoria de una persona. Conviene probar con cambios y estados antes de modificar las estadísticas de los iniciales.
+
+## Revisión
+
+Se revisaron las 16 vistas con cuadrícula y las zonas en el navegador. El control de accesos comprobó 91 entradas y 120 accesos a objetos. **node tools/run-sim.mjs comprobar-vuelta** comprueba además apertura interrumpida, objetos, derrota en el Alfa, conservación de cartas, copias y reinicio.

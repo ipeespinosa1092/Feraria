@@ -1,5 +1,7 @@
 # Los trigales · pruebas del 20 de diciembre de 2026
 
+Informe previo a la integración. [Ver resultados de la aventura jugable](MAPA1_RESULTADOS.md).
+
 Pruebas locales. Repetir con `node tools/run-sim.mjs prueba-mapa`. Las curvas y los refuerzos solo existen en este simulador. Las decisiones del juego se consultan en [REGLAS.md](REGLAS.md).
 
 ## Recorrido

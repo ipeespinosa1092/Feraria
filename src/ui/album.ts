@@ -15,28 +15,29 @@ const number = (c: Card) => '#' + String(catalogue.indexOf(c) + 1).padStart(3, '
 const labels: Record<string,string> = { comun:'Común', rara:'Rara', epica:'Épica', mitica:'Mítica', inicial:'Inicial' };
 const escape = (s: string) => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 
-function face(c: Card, copy?: Copy) {
+export function face(c: Card, copy?: Copy) {
   const color = '#' + TYPES[c.types[0] as TypeId].color.toString(16).padStart(6,'0');
-  const playable = CREATURES.find(p => p.id === c.id);
-  const known = knownMovesAt(c.id, BATTLE.level).map(getMove);
-  const hp = maxHpFor((playable?.stats.hp ?? c.hp) * (copy ? ivMultiplier(copy.iv.hp) : 1), BATTLE.level);
+  const playable = CREATURES.find(p => p.id === (c.id==='pyrewt'?'magmanis':c.id));
+  const level=copy?.level ?? BATTLE.level;
+  const known = knownMovesAt(c.id, level).map(getMove);
+  const hp = maxHpFor((playable?.stats.hp ?? c.hp) * (copy ? ivMultiplier(copy.iv.hp) : 1) * (copy?.shiny ? 1.1 : 1), level);
   const moves = c.moves.map((move,i) => {
     const m = known[i];
     return !move.name && m ? { name:m.name, info:m.description, power:m.power, type:m.type } : move;
   }).map(m => `<span class="attack">${icon(m.type)}
     <span><b>${escape(m.name || 'Por definir')}</b><small>${escape(m.info)}</small></span><strong>${m.power || '—'}</strong></span>`).join('');
   return `<span class="card ${copy?.shiny ? 'shine' : ''}" style="--type:${color}">
-    <span class="face"><span class="identity"><b>${hp}<small>Nv. ${BATTLE.level}</small></b>
+    <span class="face"><span class="identity"><b>${hp}<small>Nv. ${level}</small></b>
     <strong>${escape(c.name)}</strong><span>${c.types.map(icon).join('')}<small>D</small></span></span>
     <span class="illustration"><img src="${art(c.id)}" alt=""></span>
     ${moves}<span class="foot">${number(c)} <b>${copy?.shiny ? '✦ ' : ''}${labels[c.rarity]}</b> Etapa ${c.stage}/${c.stages}</span></span></span>`;
 }
 
-function stats(c: Copy) {
+export function stats(c: Copy) {
   return `PS ${c.iv.hp} · ATQ ${c.iv.attack} · DEF ${c.iv.defense} · VEL ${c.iv.speed}${c.shiny ? ' ✦ Shiny' : ''}`;
 }
 
-function wrapper(size: number) {
+export function wrapper(size: number) {
   const pair = size === 2;
   return `<button data-open="${size}" class="foil ${pair ? 'pair' : ''}">
     <span class="seal"></span><strong>FERARIA</strong><small>LOS TRIGALES</small>
@@ -44,7 +45,7 @@ function wrapper(size: number) {
     <b>${pair ? 'Elección' : 'Individual'}</b><span>${pair ? 'Elige 1 de 2' : '1 carta'}</span></button>`;
 }
 
-export function openAlbum(onClose: () => void) {
+export function openAlbum(onClose: () => void, real?: Collection) {
   if (document.querySelector('.collection')) return;
   const dialog = document.createElement('dialog');
   dialog.className = 'collection';
@@ -52,11 +53,12 @@ export function openAlbum(onClose: () => void) {
   let album: Collection = { copies: {}, seen: [], offer: [] };
   let saved = true;
   try {
-    const raw = localStorage.getItem(storage);
+    const raw = real ? null : localStorage.getItem(storage);
+    if (real) album = real;
     if (raw) album = JSON.parse(raw);
   } catch { saved = false; }
   function save() {
-    try { if (saved) localStorage.setItem(storage, JSON.stringify(album)); }
+    try { if (saved && !real) localStorage.setItem(storage, JSON.stringify(album)); }
     catch { saved = false; }
   }
   let page = 0;
@@ -67,8 +69,8 @@ export function openAlbum(onClose: () => void) {
   const pages = Math.ceil(catalogue.length / 18);
   const action = (id: string, label: string, off = false) => `<button data-go="${id}" ${off ? 'disabled' : ''}>${label}</button>`;
   function render(title: string, content: string, footer: string) {
-    dialog.innerHTML = `<header>${action('close','‹ Mapas')}<h2>${title}</h2>
-      <nav>${action('packs','Sobres')}${action('book','Álbum')}</nav></header>
+    dialog.innerHTML = `<header>${action('close',real ? '‹ Volver' : '‹ Mapas')}<h2>${title}</h2>
+      <nav>${real ? '' : action('packs','Sobres')}${action('book','Álbum')}</nav></header>
       <section class="${screen}">${content}</section><footer>${footer}</footer>
       ${saved ? '' : '<aside>Sin guardado local</aside>'}`;
     dialog.querySelector<HTMLButtonElement>('[data-open], [data-take], footer button:not(:disabled)')?.focus({preventScroll:true});
@@ -124,14 +126,14 @@ export function openAlbum(onClose: () => void) {
     }).join('');
     render(preview ? 'Vista previa · 63 cartas' : 'Mi álbum · ' + Object.keys(album.copies).length + '/' + catalogue.length,
       leaves, action('prev','‹ Anterior',page === 0) + ' Págs. ' + (2*page+1) + ' – ' + (2*page+2) +
-      action('next','Siguiente ›',page === pages-1) + action('toggle',preview ? 'Mi álbum' : 'Ver todas'));
+      action('next','Siguiente ›',page === pages-1) + (real ? '' : action('toggle',preview ? 'Mi álbum' : 'Ver todas')));
   }
   function detail(id: string, index = 0) {
     screen = 'detail';
     const c = byId.get(id)!;
     const copies = album.copies[id] ?? [];
     const copy = copies[index];
-    render(escape(c.name), face(c,copy) + `<div><b>${c.types.join(' · ')} · ${labels[c.rarity]}</b>
+    render(escape(c.name), face(c,copy).replace('class="illustration"',real && id==='creddie' && !copy?'class="illustration shaded"':'class="illustration"') + `<div><b>${c.types.join(' · ')} · ${labels[c.rarity]}</b>
       <p>${copy ? 'Copia ' + (index+1) + ' de ' + copies.length : preview ? 'Vista previa' : 'Vista · Sin conseguir'}</p>
       ${copy ? '<small>Valores individuales</small><p>' + stats(copy) + '</p>' : ''}
       ${copies.length > 1 ? copies.map((_,i)=>action('copy-'+i,String(i+1),i===index)).join(' ') : ''}
@@ -195,5 +197,5 @@ export function openAlbum(onClose: () => void) {
   };
   dialog.onclose = () => { dialog.remove(); onClose(); };
   dialog.showModal();
-  packs();
+  if (real) book(); else packs();
 }

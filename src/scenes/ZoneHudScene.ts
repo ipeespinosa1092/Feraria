@@ -4,7 +4,7 @@ import { DPad } from '../ui/DPad';
 import { COLORS, FONT_FAMILY, TEXT_RESOLUTION } from '../ui/theme';
 import type { DirectionInput } from '../world/DirectionInput';
 import { doorsOf, type ZoneIcon } from '../world/zoneMap';
-import type { ZoneScene, ZoneThing } from './ZoneScene';
+import type { ZoneScene } from './ZoneScene';
 
 interface HudData {
   zone: ZoneScene;
@@ -12,31 +12,6 @@ interface HudData {
 }
 
 const PLAYER_COLOR = 0xe0a934;
-
-/** Qué se enseña al mirar un objeto en la parte A (todavía no hacen nada). */
-function describe(t: ZoneThing): string {
-  const p = t.props;
-  switch (p.tipo) {
-    case 'borron':
-      return `Borrón de tinta · nivel ${p.nivel}`;
-    case 'alfa':
-      return `Alfa de la tinta · nivel ${p.nivel}. Solo lucha si tú quieres.`;
-    case 'rival':
-      return `${p.nombre_rival ?? 'Rival'} · ${p.criaturas} criaturas de nivel ${p.nivel}`;
-    case 'orden':
-      return `${p.nombre_rival ?? 'Soldado de la Orden'} · ${p.criaturas} criaturas (niveles ${p.niveles})`;
-    case 'jefe':
-      return `Creddie corrompido · nivel ${p.nivel}. Algo lo tiene atrapado en la tinta…`;
-    case 'sobre':
-      return p.opciones ? 'Sobre de elección · Elige una de dos cartas al vencer al alfa.' : 'Sobre individual · Una carta del mapa.';
-    case 'cofre':
-      return p.recompensa === 'revivir' ? 'Cofre · Objeto para revivir' : 'Cofre · Poción';
-    case 'hoguera':
-      return 'Hoguera: cura, revive y asegura tus cartas (un solo uso).';
-    default:
-      return t.name;
-  }
-}
 
 /** Capa encima de la zona (sin zoom): cruceta, botón de acción, minimapa, carteles y modo desarrollo. */
 export class ZoneHudScene extends Phaser.Scene {
@@ -51,6 +26,7 @@ export class ZoneHudScene extends Phaser.Scene {
   private actionHit!: Phaser.Geom.Circle;
   private actionR = 40;
 
+  private teamBtn!: Button;
   private menuBtn!: Button;
   private zoneLabel!: Phaser.GameObjects.Text;
   private zoneLabelBg!: Phaser.GameObjects.Graphics;
@@ -74,6 +50,7 @@ export class ZoneHudScene extends Phaser.Scene {
   }
 
   init(data: HudData): void {
+    this.zoneLabelTween=null;
     this.zone = data.zone;
     this.dirInput = data.input;
     this.msgBox = null;
@@ -90,6 +67,7 @@ export class ZoneHudScene extends Phaser.Scene {
     this.dpad.setEnabled(this.touch);
     this.createActionButton();
 
+    this.teamBtn = new Button(this,'Equipo',()=>this.zone.team(),'secondary');
     this.menuBtn = new Button(this, '← Mapas', () => this.zone.backToMenu(), 'secondary');
 
     this.zoneLabelBg = this.add.graphics();
@@ -110,6 +88,7 @@ export class ZoneHudScene extends Phaser.Scene {
     this.scale.on('resize', this.layout, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.layout, this));
     this.onZoneChanged();
+    this.zone.readyHud();
   }
 
   // -------------------------------------------------------------------------
@@ -156,7 +135,7 @@ export class ZoneHudScene extends Phaser.Scene {
     const t = this.zone.thingInFront();
     if (!t) return;
     if (t.props.tipo === 'cartel') this.showMessage(String(t.props.texto ?? ''));
-    else this.showMessage(describe(t));
+    else this.zone.interact(t);
   }
 
   isBusy(): boolean {
@@ -366,6 +345,7 @@ export class ZoneHudScene extends Phaser.Scene {
     // Botón de volver arriba a la izquierda
     const btnH = Math.round(Phaser.Math.Clamp(short * 0.08, 34, 46));
     const btnW = Math.round(btnH * 2.9);
+    this.teamBtn.resize(btnW,btnH).setPosition(margin+btnW/2,margin+btnH*1.65);
     this.menuBtn.resize(btnW, btnH).setPosition(margin + btnW / 2, margin + btnH / 2);
 
     // Mostrar el nombre en el extremo opuesto a la entrada norte.

@@ -1,3 +1,4 @@
+import { shadows } from './data/sombras.mjs';
 // Atlas compartido para las quince zonas que siguen al Sendero.
 import { readPNG, writePNG, Img } from './lib/png.mjs';
 import { PIECES } from './data/piezas.mjs';
@@ -37,19 +38,34 @@ prop('pozo',[86,71,277,360],granja);
 prop('granero',[416,40,416,387],granja);
 prop('guardián',[881,68,288,363],granja);
 prop('noria',[847,472,371,349],granja);
-// Fila 13: rival, soldado y cofres. La hoja del juego conserva borrones y jefe.
+// Fila 13: rival, soldado y cofres.
 [[140,472,182,353],[526,469,228,360],[90,911,295,263],[480,910,304,265],[873,909,303,265]]
 .forEach((rect,i)=>place(granja,rect,[i,13,1,1]));
+// El soldado usa hierro y blanco frío incluso en las vistas de Tiled.
+for(let y=13*T;y<14*T;y++) for(let x=T;x<2*T;x++){
+  const [r,g,b,a]=atlas.get(x,y);
+  const v=Math.max(0,Math.round(((r+2*g+b)/4-50)*1.15));
+  atlas.px.set([v,Math.min(255,v*1.04),Math.min(255,v*1.11),a],atlas.idx(x,y));
+}
 const sendero=readPNG(dir+'sendero.png');
 place(sendero,[13*T,14*T,2*T,T],PIECES.tramo.rect,1);
 place(sendero,[13*T,14*T,56,T],PIECES.poste.rect,2);
-// Tinta del mapa original, con la misma escala lógica.
-const tinta=readPNG(dir+'tinta.png');
-function pixel(id,x,y,c){ atlas.set(id%cols*T+x,Math.floor(id/cols)*T+y,c); }
-for(let y=0;y<T;y++) for(let x=0;x<T;x++){
-  for(let i=0;i<8;i++) pixel(216+i,x,y,tinta.get(i*32+Math.floor(x/3),Math.floor(y/3)));
-  pixel(215,x,y,[240,60,45,150]);
-}
+// Siluetas de las criaturas reales del encuentro, con el fondo transparente.
+for(let y=0;y<T;y++) for(let x=0;x<T;x++) atlas.set(7*T+x,13*T+y,[240,60,45,150]);
+shadows.forEach((name,i)=>{
+  const src=readPNG('public/assets/criaturas/'+name+'.png');
+  const opaque=(x,y)=>x>=0&&y>=0&&x<src.w&&y<src.h&&src.get(x,y)[3]>60;
+  let left=src.w,top=src.h,right=0,bottom=0;
+  for(let y=0;y<src.h;y++) for(let x=0;x<src.w;x++) if(opaque(x,y)){
+    left=Math.min(x,left);right=Math.max(x,right);top=Math.min(y,top);bottom=Math.max(y,bottom);
+    const [r,g,b]=src.get(x,y);
+    const edge=!opaque(x+1,y)||!opaque(x-1,y)||!opaque(x,y+1)||!opaque(x,y-1);
+    const light=(r+2*g+b)/4;
+    const v=edge?230:light>155?70:light>95?33:0;
+    src.set(x,y,[v,v*1.04,v*1.11,255]);
+  }
+  place(src,[left,top,right-left+1,bottom-top+1],[8+i,13,1,1],name==='creddie'||name==='hopkit'?3:11);
+});
 writePNG(dir+'trigales.png',atlas);
 writeFileSync(dir+'trigales.tsj',JSON.stringify({name:'trigales',type:'tileset',version:'1.10',tiledversion:'1.11.0',
   image:'trigales.png',imagewidth:atlas.w,imageheight:atlas.h,tilewidth:T,tileheight:T,

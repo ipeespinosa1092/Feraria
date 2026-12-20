@@ -14,6 +14,11 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-20 — Codex (Los trigales jugable)
+- Conecté los combates, relevos, niveles, objetos, sobres, hogueras y álbum de la aventura. Se puede continuar en el navegador, volver al Sendero con las cartas aseguradas o borrar toda la aventura para elegir otro inicial.
+- Sustituí la tinta por siluetas de las criaturas y cadenas. El soldado de la Estirpe y Creddie tienen encuentros separados. Las sombras se disipan al vencer.
+- Añadí pruebas de guardado y derrota, simulaciones de rutas y el informe de equilibrio de Los trigales.
+
 ## 2026-12-20 — Codex (sobres y álbum de prueba)
 - En Mapas se puede abrir «Sobres y álbum» y probar las dos aperturas con ilustraciones del Criadero. El álbum conserva las copias, las cartas vistas y cualquier elección pendiente en este navegador. La vista previa muestra todo el catálogo sin desbloquearlo.
 - La prueba está separada del mapa y no concede fichas por las copias descartadas. Los huecos y números se basan en las 63 ilustraciones disponibles.
