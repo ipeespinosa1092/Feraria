@@ -1,3 +1,4 @@
+import { openAlbum } from '../ui/album';
 import Phaser from 'phaser';
 import { MAPS, ZONE_MAPS } from '../data/worldConfig';
 import { Button } from '../ui/Button';
@@ -10,6 +11,7 @@ export class MapMenuScene extends Phaser.Scene {
   private mapButton!: Button;
   private testMapButton!: Button;
   private battleButton!: Button;
+  private albumButton!: Button;
   private movesButton!: Button;
 
   constructor() {
@@ -28,6 +30,14 @@ export class MapMenuScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setResolution(TEXT_RESOLUTION);
 
+    this.albumButton = new Button(this, 'Sobres y álbum', () => {
+      this.input.enabled = false;
+      if (this.input.keyboard) this.input.keyboard.enabled = false;
+      openAlbum(() => {
+        this.input.enabled = true;
+        if (this.input.keyboard) this.input.keyboard.enabled = true;
+      });
+    });
     this.mapButton = new Button(this, ZONE_MAPS.mapa1.name, () => this.scene.start('Zone', { mapId: 'mapa1' }));
     this.testMapButton = new Button(this, MAPS.mapa1.name, () => this.scene.start('World', { mapId: 'mapa1' }), 'secondary');
     this.battleButton = new Button(this, 'Combate de prueba', () => this.scene.start('Select'), 'secondary');
@@ -39,6 +49,7 @@ export class MapMenuScene extends Phaser.Scene {
     kb?.on('keydown-ONE', () => this.mapButton.press());
     kb?.on('keydown-TWO', () => this.testMapButton.press());
     kb?.on('keydown-THREE', () => this.battleButton.press());
+    kb?.on('keydown-FIVE', () => this.albumButton.press());
     kb?.on('keydown-FOUR', () => this.movesButton.press());
 
     this.layout();
@@ -54,20 +65,20 @@ export class MapMenuScene extends Phaser.Scene {
     this.title.setFontSize(titleFs);
     this.subtitle.setFontSize(subFs);
 
-    // Cuatro botones uno debajo de otro; si la pantalla es baja, se hacen más finos para caber.
+    // Cinco botones uno debajo de otro; si la pantalla es baja, se hacen más finos para caber.
     const head = titleFs + subFs * 2.6;
     let btnH = Math.round(Phaser.Math.Clamp(short * 0.12, 40, 72));
-    btnH = Math.max(36, Math.min(btnH, Math.floor((height - 32 - head) / 4.9)));
+    btnH = Math.max(36, Math.min(btnH, Math.floor((height - 32 - head) / 6.2)));
     const gap = Math.round(btnH * 0.3);
     const btnW = Math.min(Math.round(btnH * 5.4), width - 40, 420);
 
-    const blockH = head + btnH * 4 + gap * 3;
+    const blockH = head + btnH * 5 + gap * 4;
     let y = height / 2 - blockH / 2 + titleFs / 2;
     this.title.setPosition(width / 2, y);
     y += titleFs / 2 + subFs;
     this.subtitle.setPosition(width / 2, y);
     y += subFs * 1.6 + btnH / 2;
-    for (const b of [this.mapButton, this.testMapButton, this.battleButton, this.movesButton]) {
+    for (const b of [this.mapButton, this.albumButton, this.battleButton, this.movesButton, this.testMapButton]) {
       b.resize(btnW, btnH).setPosition(width / 2, y);
       y += btnH + gap;
     }

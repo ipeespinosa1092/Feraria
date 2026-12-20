@@ -1,0 +1,57 @@
+import cards from './cartas.json';
+import { rollIVs, type IVs } from './individuals';
+
+export type Card = typeof cards[number];
+export type Copy = { id: string; iv: IVs; shiny: boolean };
+export type Collection = {
+  seen: string[];
+  copies: Record<string, Copy[]>;
+  offer: Copy[];
+};
+
+export const catalogue = cards;
+export const pool = cards.filter(c => c.map === 1 && c.stage === 1);
+export const byId = new Map(cards.map(c => [c.id, c]));
+// Pesos de la prueba, por especie. El sorteo de mítica se hace una vez por sobre.
+const weights: Record<string, number> = { comun: 70, rara: 25, epica: 5 };
+const mythicChance = 0.0027;
+export function chance(rarity:string): string {
+  const total = pool.reduce((sum,c)=>sum+(weights[c.rarity] ?? 0),0);
+  const p = rarity === 'mitica' ? mythicChance : (1-mythicChance)*weights[rarity]/total;
+  return (100*p).toFixed(2).replace('.',',') + ' %';
+}
+export const maxCopies = 5;
+
+export function drawPack(size: 1 | 2, rng = Math.random): Copy[] {
+  const available = pool.filter(c => weights[c.rarity]);
+  const result: Card[] = [];
+  const mythic = pool.find(c => c.rarity === 'mitica');
+  if (mythic && rng() < mythicChance) result.push(mythic);
+  while (result.length < size) {
+    let pick = rng() * available.reduce((sum,c) => sum + weights[c.rarity], 0);
+    const index = available.findIndex(c => (pick -= weights[c.rarity]) < 0);
+    if (index < 0) throw new Error('Faltan cartas distintas en el sobre');
+    result.push(available.splice(index, 1)[0]);
+  }
+  if (size === 2 && rng() < 0.5) result.reverse();
+  return result.map(c => ({ id: c.id, iv: rollIVs(rng), shiny: rng() < 1 / 200 }));
+}
+
+export function reveal(album: Collection, size: 1 | 2): void {
+  if (album.offer.length) return;
+  album.offer = drawPack(size);
+  album.seen = [...new Set([...album.seen, ...album.offer.map(c => c.id)])];
+}
+
+export function keep(album: Collection, index: number, discard?: number): void {
+  const copy = album.offer[index];
+  if (!copy) return;
+  const copies = album.copies[copy.id] ??= [];
+  if (copies.length === maxCopies) {
+    if (discard === undefined || discard < 0 || discard > maxCopies) return;
+    if (discard === maxCopies) { album.offer = []; return; }
+    copies.splice(discard, 1);
+  }
+  copies.unshift(copy);
+  album.offer = [];
+}

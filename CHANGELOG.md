@@ -14,6 +14,11 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-20 — Codex (sobres y álbum de prueba)
+- En Mapas se puede abrir «Sobres y álbum» y probar las dos aperturas con ilustraciones del Criadero. El álbum conserva las copias, las cartas vistas y cualquier elección pendiente en este navegador. La vista previa muestra todo el catálogo sin desbloquearlo.
+- La prueba está separada del mapa y no concede fichas por las copias descartadas. Los huecos y números se basan en las 63 ilustraciones disponibles.
+- [Pruebas del mapa y simulaciones](docs/MAPA1_PRUEBAS.md). No se ha modificado la dificultad.
+
 ## 2026-12-20 — Codex (ilustraciones del Criadero)
 - Preparadas 63 ilustraciones para cartas, incluidas las versiones actuales de Falkryo y Lumicub. Se pueden revisar por familias en [la galería](recursos/vistas/ilustraciones.html).
 - Las dos evoluciones sin nombre de Tidlet se distinguen por etapa. No cambia la lista de criaturas jugables.

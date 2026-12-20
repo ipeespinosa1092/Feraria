@@ -146,7 +146,7 @@ Lógica pura del combate (sin pantallas): crear luchador, calcular daño, orden 
 | Pantalla | Qué hace |
 |---|---|
 | `TitleScene` | Título «Feraria» y botón Empezar (Enter/Espacio también). |
-| `MapMenuScene` | Menú: Mapa 1, Mapa de prueba, Combate de prueba, Enciclopedia (teclas 1-4). |
+| `MapMenuScene` | Menú: Mapa 1, Mapa de prueba, Combate de prueba, Enciclopedia (teclas 1-4) y Sobres y álbum (5). |
 | `SelectScene` | Selección de prueba: tu criatura, la rival (botón «Aleatoria», que también sortea el fondo) y el fondo de combate. |
 | `BattleScene` | Combate de prueba 1 contra 1 con contador de turnos, paneles de vida y botones con potencia y precisión. |
 | `ResultScene` | «¡Has ganado!» / «Has perdido» y volver. |
@@ -156,12 +156,15 @@ Lógica pura del combate (sin pantallas): crear luchador, calcular daño, orden 
 | `ZoneScene` + `ZoneHudScene` | Mapa 1 por zonas: movimiento, puertas, objetos que se pueden mirar, cruceta, botón de acción, minimapa y modo desarrollo. |
 
 ### 4.6 `src/ui/` y `src/world/`
+La prueba de sobres y álbum se abre desde MapMenuScene con `src/ui/album.ts` y `album.css`. Usa `src/data/cartas.json` (extracto del Criadero, con los nombres de archivo de las ilustraciones) y `src/data/sobres.ts`. La colección local `feraria.sobres.prueba.v1` se guarda aparte. No está conectada con hogueras, equipo, ventas ni cofres. Los ataques vacíos se completan con el aprendizaje jugable si existe. El resto aparece por definir.
+
 `Button`, `pressable` (efecto de pulsar), `DPad` (cruceta táctil), `HpPanel`, `MoveButton`, `TypeChip` (iconos de tipo), `ScrollList`, `BattleAnims` (reproductor de animaciones), `Trigal` (viento y polen), `Impactos` (golpes y efectos de ataque), `battlebackImages`, `creatureSprites`, `dexParts`, `editForms`, `formParts`, `theme` (colores y medidas). `world/DirectionInput` junta cruceta y teclado; `world/zoneMap` lee el archivo de mapa por zonas.
 
 ### 4.7 `tools/` (se ejecutan con Node desde la carpeta `juego`)
 | Script | Para qué |
 |---|---|
 | `run-sim.mjs` | Ejecuta un `.ts` de tools a través de Vite (sin instalar nada). Sin argumento → `simulate.ts`. |
+| `prueba-mapa.ts` | Comprobaciones de accesos, sobres y equilibrio. Informe en `docs/MAPA1_PRUEBAS.md`. |
 | `simulate.ts` | Simulador de equilibrio: miles de combates, turnos medios y % de victorias. |
 | `comprobar-ataques.ts` | Valida `ataques.csv` (se ejecuta solo antes de cada build). |
 | `generate-map.mjs` | Arte provisional y mapa de prueba del paso 3. |
