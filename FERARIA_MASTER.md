@@ -148,7 +148,7 @@ Lógica pura del combate (sin pantallas): crear luchador, calcular daño, orden 
 | `TitleScene` | Título «Feraria» y botón Empezar (Enter/Espacio también). |
 | `MapMenuScene` | Menú: Mapa 1, Mapa de prueba, Combate de prueba, Enciclopedia (teclas 1-4). |
 | `SelectScene` | Selección de prueba: tu criatura, la rival (botón «Aleatoria», que también sortea el fondo) y el fondo de combate. |
-| `BattleScene` | Combate 1 contra 1 (paneles de vida en las esquinas, 4 botones de ataque, franja de mensajes, animaciones). |
+| `BattleScene` | Combate de prueba 1 contra 1 con contador de turnos, paneles de vida y botones con potencia y precisión. |
 | `ResultScene` | «¡Has ganado!» / «Has perdido» y volver. |
 | `DexScene`, `MovesScene`, `AbilitiesScene` | Enciclopedia: pestañas Criaturas, Ataques y Habilidades. |
 | `FormScene`, `PickerScene` | Pantallas de editar y de elegir de la Enciclopedia. |
@@ -156,7 +156,7 @@ Lógica pura del combate (sin pantallas): crear luchador, calcular daño, orden 
 | `ZoneScene` + `ZoneHudScene` | Mapa 1 por zonas: movimiento, puertas, objetos que se pueden mirar, cruceta, botón de acción, minimapa y modo desarrollo. |
 
 ### 4.6 `src/ui/` y `src/world/`
-`Button`, `pressable` (efecto de pulsar), `DPad` (cruceta táctil), `HpPanel`, `MoveButton`, `TypeChip` (iconos de tipo), `ScrollList`, `BattleAnims` (reproductor de animaciones), `battlebackImages`, `creatureSprites`, `dexParts`, `editForms`, `formParts`, `theme` (colores y medidas). `world/DirectionInput` junta cruceta y teclado; `world/zoneMap` lee el archivo de mapa por zonas.
+`Button`, `pressable` (efecto de pulsar), `DPad` (cruceta táctil), `HpPanel`, `MoveButton`, `TypeChip` (iconos de tipo), `ScrollList`, `BattleAnims` (reproductor de animaciones), `Trigal` (viento y polen), `Impactos` (golpes y efectos de ataque), `battlebackImages`, `creatureSprites`, `dexParts`, `editForms`, `formParts`, `theme` (colores y medidas). `world/DirectionInput` junta cruceta y teclado; `world/zoneMap` lee el archivo de mapa por zonas.
 
 ### 4.7 `tools/` (se ejecutan con Node desde la carpeta `juego`)
 | Script | Para qué |
@@ -330,7 +330,7 @@ Nada programado (ni tokens, ni tienda, ni sobres, ni venta de copias). Reglas en
 
 - **Interfaz**: moderna y minimalista, fondo claro, fuente sans geométrica **Poppins**, botones redondeados. Colores en `src/ui/theme.ts`; colores de tipo sacados de los iconos.
 - **Pixel art solo** para mapas y sprites de combate, siempre escalado sin difuminar (vecino más próximo) y a múltiplos enteros.
-- **Combate**: estilo clásico de juego de criaturas de consola portátil: fondo de combate entero (sin recortar) con dos círculos donde se apoyan las criaturas, paneles de vida en las esquinas, ataques con selección y franja de mensajes. Criaturas grandes; sprites de 128 px (antes 96).
+- **Combate**. El Trigal usa `public/assets/fondos/TrigalMolino.png` con espigas animadas. Los demás fondos conservan sus imágenes y proporciones. La franja inferior alterna los ataques y los mensajes junto a la vida propia. Ver `docs/REGLAS.md`, sección 3.
 - **Mapas**: tilesets y autotiles en estilo RPG Maker XP (casillas de 32 px en el mapa 1), ambientación de granja y trigales; la amenaza es la **tinta** (los «borrones»), que aumenta hacia el final del mapa. El nombre del equipo malvado está en revisión (ver `docs/REGLAS.md` sección 14).
 - **Monstruos** (paso 4): borrones de tinta teñidos del color de su tipo, hechos por código mientras no haya arte.
 - Mientras no haya arte, formas y colores simples; **no bloquear un paso por falta de arte**. No descargar arte de internet por cuenta propia.

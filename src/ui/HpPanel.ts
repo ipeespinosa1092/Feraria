@@ -22,7 +22,7 @@ export class HpPanel extends Phaser.GameObjects.Container {
   private status: StatusId | null = null;
   private badgeGeom = { x: 0, y: 0, fs: 12 };
 
-  constructor(scene: Phaser.Scene, name: string, type: TypeId, level: number, hp: number, maxHp: number) {
+  constructor(scene: Phaser.Scene, name: string, type: TypeId, level: number, hp: number, maxHp: number, showHp = true) {
     super(scene, 0, 0);
     this.maxHp = maxHp;
     this.shownHp = hp;
@@ -32,7 +32,7 @@ export class HpPanel extends Phaser.GameObjects.Container {
     this.bar = scene.add.graphics();
     this.nameText = text({ fontStyle: '700' }).setText(name).setOrigin(0, 0.5);
     this.levelText = text({ fontStyle: '600', color: COLORS.textSoft }).setText(`Nv. ${level}`).setOrigin(1, 0.5);
-    this.hpText = text({ fontStyle: '600' }).setOrigin(1, 0.5);
+    this.hpText = text({ fontStyle: '600' }).setOrigin(1, 0.5).setVisible(showHp);
     this.chip = new TypeChip(scene, type);
     this.badgeBg = scene.add.graphics();
     this.badgeText = text({ fontStyle: '700' }).setOrigin(0.5, 0.5);
@@ -47,9 +47,11 @@ export class HpPanel extends Phaser.GameObjects.Container {
     this.bg.clear();
     this.bg.fillStyle(COLORS.shadow, 0.14);
     this.bg.fillRoundedRect(-w / 2 + 2, -h / 2 + 4, w, h, 16);
-    this.bg.fillStyle(COLORS.panel, 1);
+    this.bg.fillStyle(0xfffefa, 1);
     this.bg.fillRoundedRect(-w / 2, -h / 2, w, h, 16);
 
+    this.bg.lineStyle(2, 0xe7d9bb, 1);
+    this.bg.strokeRoundedRect(-w / 2, -h / 2, w, h, 16);
     const left = -w / 2 + pad;
     const right = w / 2 - pad;
     const row1 = -h / 2 + pad + fs * 0.6;
@@ -58,8 +60,10 @@ export class HpPanel extends Phaser.GameObjects.Container {
     this.nameText.setFontSize(fs).setPosition(left + chipD + 8, row1);
     this.levelText.setFontSize(Math.round(fs * 0.85)).setPosition(right, row1);
 
+    const available = right - this.levelText.width - this.nameText.x - 6;
+    this.nameText.setScale(Math.min(1, available / this.nameText.width));
     const barH = Math.max(8, Math.round(h * 0.11));
-    const row2 = row1 + fs * 0.6 + pad * 0.7 + barH / 2;
+    const row2 = !this.hpText.visible && !this.status ? h * 0.19 : row1 + fs * 0.6 + pad * 0.7 + barH / 2;
     this.barGeom = { x: left, y: row2 - barH / 2, w: right - left, h: barH };
     const row3 = h / 2 - pad - fs * 0.45;
     this.hpText.setFontSize(Math.round(fs * 0.85)).setPosition(right, row3);
@@ -71,7 +75,7 @@ export class HpPanel extends Phaser.GameObjects.Container {
   /** Marca de estado (quemado, envenenado…) junto a la vida. null = sin estado. */
   setStatus(status: StatusId | null): void {
     this.status = status;
-    this.redrawBadge();
+    this.layout(this.width, this.height);
   }
 
   private redrawBadge(): void {
@@ -128,6 +132,6 @@ export class HpPanel extends Phaser.GameObjects.Container {
       this.bar.fillStyle(color, 1);
       this.bar.fillRoundedRect(x, y, fw, h, h / 2);
     }
-    this.hpText.setText(`${Math.ceil(this.shownHp)} / ${this.maxHp}`);
+    this.hpText.setText(`${Math.ceil(this.shownHp)} / ${this.maxHp} PS`);
   }
 }

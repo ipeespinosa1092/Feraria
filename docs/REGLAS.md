@@ -1,6 +1,6 @@
 # Feraria · Reglas del juego (fuente única)
 
-Actualizado: 19-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17 y 18-12 y la tabla de tipos completa). Unifica el código publicado en GitHub, las decisiones del chat del proyecto y las respuestas de Felipe a las preguntas de jugador.
+Actualizado: 20-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17 y 18-12 y la tabla de tipos completa). Unifica el código publicado en GitHub, las decisiones del chat del proyecto y las respuestas de Felipe a las preguntas de jugador.
 
 **Cómo se usa este archivo**
 - Vive en el repositorio como `docs/REGLAS.md` y en el proyecto como `claude/reglas-del-juego.md`. Es la única lista de reglas: si algo contradice a otro documento, manda esto.
@@ -28,6 +28,7 @@ Actualizado: 19-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido] Sin repetir especie: puedes llevar Sheafy y Sheavole a la vez, pero no dos Sheafy.
 
 ## 3. Combate
+- [decidido 20-12-2026] En combate se ven la barra y los puntos de vida actuales y máximos de tu criatura. Del rival solo se ve la barra de vida, sin cifras.
 - [hecho] Uno contra uno, por turnos. Ataca primero el que tiene más Velocidad (algunos ataques "atacan primero").
 - [hecho] Cada criatura lleva 4 ataques.
 - [decidido] En tu turno: atacar (uno de los 4) o cambiar de criatura. Cambiar gasta el turno.

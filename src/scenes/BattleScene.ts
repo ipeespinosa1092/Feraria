@@ -5,11 +5,13 @@ import { getBattleback, PLATFORM, type BattlebackData } from '../data/battleback
 import { getCreature } from '../data/creatures';
 import { EFFECT_ANIMS, MOVE_ANIMS } from '../data/moveAnims';
 import { ALL_MOVES, isDamaging, type MoveData } from '../data/moves';
-import { BattleAnims, preloadBattleAnims } from '../ui/BattleAnims';
+import { BattleAnims, preloadBattleAnims, type AnimStage } from '../ui/BattleAnims';
 import { addBattleback, preloadBattleback } from '../ui/battlebackImages';
 import { spriteKey } from '../ui/creatureSprites';
 import { HpPanel } from '../ui/HpPanel';
-import { MoveButton, moveInfoLine } from '../ui/MoveButton';
+import { Trigal } from '../ui/Trigal';
+import { Impactos } from '../ui/Impactos';
+import { MoveButton } from '../ui/MoveButton';
 import { COLORS, FONT_FAMILY, SPRITE_SIZE, TEXT_RESOLUTION } from '../ui/theme';
 
 export interface BattleData {
@@ -38,18 +40,13 @@ export class BattleScene extends Phaser.Scene {
   private msgBox!: Phaser.GameObjects.Graphics;
   private msgText!: Phaser.GameObjects.Text;
   private msgArrow!: Phaser.GameObjects.Text;
-  private infoBox!: Phaser.GameObjects.Graphics; // "Po · Prec" del ataque elegido, debajo de los botones
+  private infoBox!: Phaser.GameObjects.Graphics;
   private infoText!: Phaser.GameObjects.Text;
-  private ui: {
-    band: { h: number; fs: number }; // franja oscura de los mensajes
-    info: { right: number; y: number; fs: number };
-    margin: number;
-    playerPanelY: number; // tu cuadro de vida, abajo a la izquierda
-    playerPanelRight: number;
-  } | null = null;
-  private selected = 0; // ataque resaltado
-  /** Mientras salen mensajes, solo se ve el cuadro de vida de esta criatura (null = los dos). */
-  private focus: Side | null = null;
+  private ui: { top: number; left: number; margin: number; fs: number } | null = null;
+  private selected = 0;
+  private turn = 1;
+  private trigal: Trigal | null = null;
+  private impactos!: Impactos;
 
   private home = { player: { x: 0, y: 0 }, enemy: { x: 0, y: 0 } };
   private spritePx: Record<Side, number> = { player: SPRITE_SIZE, enemy: SPRITE_SIZE };
@@ -66,6 +63,9 @@ export class BattleScene extends Phaser.Scene {
 
   init(data: BattleData): void {
     this.ids = data;
+    this.turn = 1;
+    this.selected = 0;
+    this.ui = null;
     this.back = getBattleback(data.backId);
     this.battle = new Battle(getCreature(data.playerId), getCreature(data.enemyId));
     this.moveButtons = [];
@@ -80,15 +80,20 @@ export class BattleScene extends Phaser.Scene {
     preloadBattleback(this, this.back);
   }
 
+  update(time: number): void {
+    this.trigal?.update(time);
+  }
+
   create(): void {
-    this.bg = this.add.graphics();
-    this.backFill = addBattleback(this, this.back);
+    this.bg = this.add.graphics().setDepth(DEPTH_UI - 2);
+    this.backFill = this.back.id === 'trigo' ? null : addBattleback(this, this.back);
     this.backShade = this.add.graphics();
     this.backImg = addBattleback(this, this.back);
 
+    this.trigal = this.back.id === 'trigo' && this.backImg ? new Trigal(this) : null;
     this.shadows = {
-      player: this.add.ellipse(0, 0, 10, 10, COLORS.shadow, 0.1),
-      enemy: this.add.ellipse(0, 0, 10, 10, COLORS.shadow, 0.1),
+      player: this.add.ellipse(0, 0, 10, 10, COLORS.shadow, 0.23),
+      enemy: this.add.ellipse(0, 0, 10, 10, COLORS.shadow, 0.23),
     };
     this.sprites = {
       // Los sprites miran a la izquierda: la tuya se voltea para que mire a la rival.
@@ -129,6 +134,8 @@ export class BattleScene extends Phaser.Scene {
     kb?.on('keydown-SPACE', confirm);
     kb?.on('keydown-UP', () => this.choosing && this.select(this.selected - 1));
     kb?.on('keydown-DOWN', () => this.choosing && this.select(this.selected + 1));
+    kb?.on('keydown-LEFT', () => this.choosing && this.select(this.selected - 1));
+    kb?.on('keydown-RIGHT', () => this.choosing && this.select(this.selected + 1));
     // Teclas 1 a 4: usar ese ataque directamente.
     ['ONE', 'TWO', 'THREE', 'FOUR'].forEach((k, i) => {
       kb?.on(`keydown-${k}`, () => this.moveButtons[i] && this.chooseMove(i));
@@ -140,14 +147,12 @@ export class BattleScene extends Phaser.Scene {
     );
     this.msgBox.setDepth(DEPTH_UI - 1); // la franja va debajo de su texto
     this.infoBox.setDepth(DEPTH_UI - 1);
-    this.fx = new BattleAnims(
-      this,
-      {
-        center: (side) => ({ x: this.home[side].x, y: this.home[side].y - this.spritePx[side] / 2 }),
-        size: (side) => this.spritePx[side],
-      },
-      DEPTH_FX,
-    );
+    const stage: AnimStage = {
+      center: (side) => ({ x: this.home[side].x, y: this.home[side].y - this.spritePx[side] / 2 }),
+      size: (side) => this.spritePx[side],
+    };
+    this.fx = new BattleAnims(this, stage, DEPTH_FX);
+    this.impactos = new Impactos(this, stage, DEPTH_FX);
 
     this.setButtonsEnabled(false);
     this.layout();
@@ -159,7 +164,7 @@ export class BattleScene extends Phaser.Scene {
 
   private makePanel(side: Side): HpPanel {
     const f = this.battle.fighter(side);
-    return new HpPanel(this, this.displayName(side), f.data.type, f.level, f.hp, f.maxHp);
+    return new HpPanel(this, this.displayName(side), f.data.type, f.level, f.hp, f.maxHp, side === 'player');
   }
 
   /** Nombre en los mensajes. Si las dos son la misma criatura, a la rival se le añade "rival". */
@@ -192,7 +197,6 @@ export class BattleScene extends Phaser.Scene {
 
   private askForMove(): void {
     this.choosing = true;
-    this.focus = null;
     this.setMessage('');
     this.setButtonsEnabled(true);
     this.select(this.selected);
@@ -210,7 +214,6 @@ export class BattleScene extends Phaser.Scene {
     if (n === 0) return;
     this.selected = (index + n) % n;
     this.moveButtons.forEach((b, i) => b.setSelected(i === this.selected));
-    this.infoText.setText(moveInfoLine(this.moveButtons[this.selected].move));
     this.layoutMessage();
   }
 
@@ -231,23 +234,22 @@ export class BattleScene extends Phaser.Scene {
         backId: this.back.id,
       });
     } else {
+      this.turn++;
       this.askForMove();
     }
   }
 
   private async playEvent(ev: BattleEvent, next?: BattleEvent): Promise<void> {
-    // Cuando atacas tú se ve la vida de la rival; cuando ataca ella, la tuya.
-    // (Fallos y número de golpes no cambian cuál se ve.)
-    if (ev.kind === 'use') this.focus = ev.side === 'player' ? 'enemy' : 'player';
-    else if (ev.kind !== 'miss' && ev.kind !== 'fail' && ev.kind !== 'hits') this.focus = ev.side;
     switch (ev.kind) {
       case 'use':
         this.setMessage(`¡${this.displayName(ev.side)} usa ${ev.move.name}!`);
         await this.lunge(ev.side);
         // La animación solo se ve si el ataque acierta.
-        {
+        if (next?.kind !== 'miss') {
+          const custom = this.impactos.attack(ev.move.id, ev.side);
           const anim = moveAnimFor(ev.move);
-          if (next?.kind !== 'miss' && anim) await this.fx.play(anim, ev.side);
+          if (custom) await custom;
+          else if (anim) await this.fx.play(anim, ev.side);
         }
         break;
       case 'miss':
@@ -255,6 +257,7 @@ export class BattleScene extends Phaser.Scene {
         await this.say('¡Ha fallado!');
         break;
       case 'damage':
+        this.impactos.damage(ev.side, ev.amount, ev.crit);
         await Promise.all([this.hit(ev.side), this.panels[ev.side].animateTo(ev.hpAfter)]);
         if (ev.crit) await this.say(BATTLE_TEXT.crit);
         if (!ev.last) break; // varios golpes: el mensaje de eficacia sale solo tras el último
@@ -472,33 +475,25 @@ export class BattleScene extends Phaser.Scene {
 
   // ---------- Colocación según el tamaño de pantalla ----------
   //
-  // Como en los juegos de la saga: el fondo ocupa toda la pantalla. La rival, más pequeña, en el
-  // círculo de arriba a la derecha, con su cuadro de vida pegado a la esquina de arriba a la derecha;
-  // la tuya, grande, delante a la izquierda, con su cuadro pegado abajo a la izquierda.
-  // Mientras eliges: los ataques en columna abajo a la derecha y, debajo, la potencia y precisión
-  // del resaltado. Durante el turno: una franja oscura abajo con el mensaje y nada más.
-
   private layout(): void {
-    const { width: w, height: h } = this.scale;
-    const short = Math.min(w, h);
-    const margin = Math.round(Phaser.Math.Clamp(short * 0.025, 6, 18));
-    const gap = Math.round(Phaser.Math.Clamp(short * 0.016, 5, 10));
-
-    // ----- Cuadros de vida -----
-    const panelH = Math.round(Phaser.Math.Clamp(h * 0.14, 48, 112));
-    const panelW = Math.round(Phaser.Math.Clamp(w * 0.25, 170, 420));
-
-    // ----- Fondo: se ve entero, sin recortar, centrado -----
-    // Lo que sobra a los lados (o arriba y abajo) se rellena con el mismo fondo ampliado y oscurecido.
+    const { width: w, height } = this.scale;
+    const rows = Math.ceil(this.moveButtons.length / 2) || 1;
+    const margin = Math.round(Phaser.Math.Clamp(height * 0.023, 6, 18));
+    const dock = Math.round(Phaser.Math.Clamp(height * 0.215, rows > 1 ? 114 : 78, 158));
+    const h = height - dock;
+    const panelH = Math.round(Phaser.Math.Clamp(height * 0.16, 48, 108));
+    const panelW = Math.round(w * 0.3);
+    const gap = margin;
     const img = this.backImg;
     const fw = img ? img.frame.realWidth : 320;
     const fh = img ? img.frame.realHeight : 240;
     const s = Math.min(w / fw, h / fh);
-    const dw = fw * s;
-    const dh = fh * s;
+    const dw = this.trigal ? w : fw * s;
+    const dh = this.trigal ? h : fh * s;
     const ox = Math.round((w - dw) / 2);
     const oy = Math.round((h - dh) / 2);
-    if (img) img.setScale(s).setPosition(ox, oy);
+    img?.setDisplaySize(dw, dh).setPosition(ox, oy);
+    this.trigal?.resize(w, h);
     if (this.backFill) {
       const sf = Math.max(w / fw, h / fh) * 1.1;
       this.backFill.setScale(sf).setPosition((w - fw * sf) / 2, (h - fh * sf) / 2);
@@ -511,55 +506,42 @@ export class BattleScene extends Phaser.Scene {
     this.backShade.fillRect(ox - 4, oy - 4, dw + 8, dh + 8);
 
     // Las criaturas, de pie en el centro de sus círculos claros.
-    const platE = { x: ox + PLATFORM.enemy.x * dw, y: oy + PLATFORM.enemy.y * dh };
-    const platP = { x: ox + PLATFORM.player.x * dw, y: oy + PLATFORM.player.y * dh };
+    const platE = this.trigal ? { x: w * 0.735, y: h * 0.605 } : { x: ox + PLATFORM.enemy.x * dw, y: oy + PLATFORM.enemy.y * dh };
+    const platP = this.trigal ? { x: w * 0.276, y: h * 0.81 } : { x: ox + PLATFORM.player.x * dw, y: oy + PLATFORM.player.y * dh };
 
     this.panels.enemy.layout(panelW, panelH);
-    this.panels.player.layout(panelW, panelH);
+    this.panels.player.layout(panelW, dock - 2 * margin);
     this.panels.enemy.setPosition(w - margin - panelW / 2, margin + panelH / 2);
 
-    // ----- Tamaño de las criaturas, según lo grande que se vea el fondo -----
-    // La rival, la cuarta parte del alto del fondo; la tuya, un tercio (está más cerca).
-    // Si el cuadro de vida de la rival le queda encima, la rival se hace un poco más pequeña.
     const panelLeft = w - margin - panelW;
-    const enemyTarget = dh * 0.24;
+    const enemyTarget = dh * (this.trigal ? 0.35 : 0.24);
     const underPanel = platE.y - (margin + panelH + gap);
     const panelOver = platE.x + enemyTarget * 0.42 > panelLeft;
     const enemyMax = panelOver ? Math.max(48, underPanel) : platE.y - margin;
     const enemyPx = pixelSize(Math.min(enemyTarget, enemyMax), enemyMax);
     const playerMax = platP.y - margin;
-    const playerPx = pixelSize(Math.min(dh * 0.33, enemyPx * 1.5, playerMax), playerMax);
+    const playerPx = pixelSize(Math.min(dh * (this.trigal ? 0.49 : 0.33), enemyPx * 1.5, playerMax), playerMax);
     this.spritePx = { player: playerPx, enemy: enemyPx };
 
     this.home.enemy = { x: Math.round(platE.x), y: Math.round(platE.y) };
     this.home.player = { x: Math.round(platP.x), y: Math.round(platP.y) };
 
-    // ----- Franja de mensajes -----
-    const bandFs = Math.round(Phaser.Math.Clamp(short * 0.045, 14, 28));
-    const bandH = Math.round(Phaser.Math.Clamp(bandFs * 2.9, 44, 120));
-
-    // ----- Ataques: columna estrecha abajo a la derecha, por debajo de la rival -----
-    const n = Math.max(1, this.moveButtons.length);
-    const btnW = Math.round(Phaser.Math.Clamp(w * 0.2, 140, 320));
-    const infoFs = Math.round(Phaser.Math.Clamp(short * 0.034, 11, 20));
-    const infoH = Math.round(infoFs * 1.7);
-    const colBottom = h - margin - infoH - gap;
-    const colTop = platE.y + gap; // no tapan los pies de la rival
-    const btnH = Math.round(Phaser.Math.Clamp((colBottom - colTop - gap * (n - 1)) / n, 30, Math.min(64, h * 0.12)));
-    const cx = w - margin - btnW / 2;
+    this.bg.clear();
+    this.bg.fillStyle(0xf6f5f0);
+    this.bg.fillRect(0, h, w, dock);
+    this.bg.fillStyle(0xe6b34b);
+    this.bg.fillRect(0, h - 3, w, 3);
+    this.panels.player.setPosition(margin + panelW / 2, h + dock / 2);
+    const left = panelW + 2.5 * margin;
+    const cols = Math.min(2, this.moveButtons.length) || 1;
+    const btnW = (w - left - margin - gap * (cols - 1)) / cols;
+    const btnH = (dock - 2 * margin - gap * (rows - 1)) / rows;
     this.moveButtons.forEach((b, i) => {
       b.layout(btnW, btnH);
-      b.setPosition(cx, colBottom - btnH / 2 - (n - 1 - i) * (btnH + gap));
+      b.setPosition(left + btnW / 2 + i % cols * (btnW + gap),
+        h + margin + btnH / 2 + Math.floor(i / cols) * (btnH + gap));
     });
-
-    this.ui = {
-      band: { h: bandH, fs: bandFs },
-      info: { right: w - margin, y: h - margin - infoH / 2, fs: infoFs },
-      margin,
-      playerPanelY: h - margin - panelH / 2,
-      playerPanelRight: margin + panelW,
-    };
-    this.panels.player.setPosition(margin + panelW / 2, this.ui.playerPanelY);
+    this.ui = { top: h, left, margin, fs: Math.round(Phaser.Math.Clamp(height * 0.044, 14, 28)) };
     this.layoutMessage();
 
     for (const side of SIDES) {
@@ -573,52 +555,32 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  /** Enseña lo que toca: los ataques mientras eliges, o la franja del mensaje durante el turno. */
   private layoutMessage(): void {
-    const ui = this.ui;
-    if (!ui) return;
+    if (!this.ui) return;
+    const { top, left, margin, fs } = this.ui;
     const { width: w, height: h } = this.scale;
-    const choosing = this.choosing;
-    const bandOn = !choosing && this.msgText.text !== '';
-    this.moveButtons.forEach((btn) => btn.setVisible(choosing));
-    this.msgBox.clear();
-    this.infoBox.clear();
+    const show = !this.choosing && !!this.msgText.text;
+    this.moveButtons.forEach(btn => btn.setVisible(this.choosing));
     this.tweens.killTweensOf(this.msgArrow);
-
-    // Cuadros de vida: con mensaje, solo el de la criatura que importa en ese momento
-    // (el tuyo se queda en su sitio, por encima de la franja).
-    this.panels.enemy.setVisible(!bandOn || this.focus !== 'player');
-    const playerPanelOn = !bandOn || this.focus !== 'enemy';
-    this.panels.player.setVisible(playerPanelOn);
-
-    // Potencia y precisión del ataque resaltado, en una pastilla debajo de los botones.
-    const btnW = this.moveButtons[0]?.width ?? 0;
-    this.infoText.setVisible(choosing);
-    if (choosing) {
-      const cx = ui.info.right - btnW / 2;
-      this.infoText.setFontSize(ui.info.fs).setPosition(cx, ui.info.y);
-      const pw = Math.min(btnW, this.infoText.width + ui.info.fs * 1.6);
-      const ph = ui.info.fs * 1.6;
-      this.infoBox.fillStyle(COLORS.panel, 0.95);
-      this.infoBox.fillRoundedRect(cx - pw / 2, ui.info.y - ph / 2, pw, ph, ph / 2);
-    }
-
-    this.msgText.setVisible(bandOn);
-    if (!bandOn) {
+    this.infoText.setText(this.back.name + '   ·   Turno ' + this.turn)
+      .setColor('#fff4d2').setFontSize(Math.round(fs * 0.84));
+    const pw = this.infoText.width + 2 * fs;
+    const ph = fs * 2;
+    this.infoBox.clear().fillStyle(0x192638, 0.93).fillRoundedRect(margin, margin, pw, ph, ph / 2);
+    this.infoText.setPosition(margin + pw / 2, margin + ph / 2);
+    this.msgBox.clear();
+    this.msgText.setVisible(show);
+    if (!show) {
       this.msgArrow.setVisible(false);
       return;
     }
-    const b = ui.band;
-    this.msgBox.fillStyle(COLORS.shadow, 0.94);
-    this.msgBox.fillRect(0, h - b.h, w, b.h);
-    // Si se ve tu cuadro de vida, el texto se centra en el hueco que queda a su derecha.
-    const textLeft = playerPanelOn ? ui.playerPanelRight : 0;
-    this.msgText
-      .setFontSize(b.fs)
-      .setWordWrapWidth(w - textLeft - b.fs * 4)
-      .setPosition((textLeft + w) / 2, h - b.h / 2);
-    // La flechita "toca para seguir" bota un poco; se rehace el bote en su sitio nuevo.
-    this.msgArrow.setFontSize(Math.round(b.fs * 0.8)).setPosition(w - b.fs * 1.2, h - b.h * 0.22);
+    const width = w - left - margin;
+    const height = h - top - 2 * margin;
+    this.msgBox.fillStyle(0x202c40).fillRoundedRect(left, top + margin, width, height, 14);
+    this.msgText.setFontSize(fs).setWordWrapWidth(width - fs * 3)
+      .setPosition(left + width / 2, (h + top) / 2);
+    this.msgText.setScale(Math.min(1, (height - 6) / this.msgText.height));
+    this.msgArrow.setColor('#ffdb88').setFontSize(Math.round(fs * 0.8)).setPosition(w - margin - fs * 0.5, h - margin - 6);
     this.tweens.add({ targets: this.msgArrow, y: '+=4', duration: 450, yoyo: true, repeat: -1 });
   }
 }

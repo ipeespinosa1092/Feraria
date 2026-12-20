@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { BATTLEBACKS, DEFAULT_BATTLEBACK, getBattleback } from '../data/battlebacks';
 import { CREATURES, getCreature, type CreatureData } from '../data/creatures';
-import { preloadBattlebackThumbs, THUMBS_KEY, thumbFrame } from '../ui/battlebackImages';
+import { preloadBattlebackThumbs, MILL_KEY, THUMBS_KEY, thumbFrame } from '../ui/battlebackImages';
 import { Button } from '../ui/Button';
 import { spriteDisplaySize, spriteKey } from '../ui/creatureSprites';
 import { makePressable } from '../ui/pressable';
@@ -262,7 +262,8 @@ class BackPicker extends Phaser.GameObjects.Container {
 
   setBack(id: string): void {
     const b = getBattleback(id);
-    this.thumb.setFrame(thumbFrame(b));
+    if (b.id === 'trigo') this.thumb.setTexture(MILL_KEY);
+    else this.thumb.setTexture(THUMBS_KEY, thumbFrame(b));
     this.nameText.setText(b.name);
     this.layout(this.width, this.height);
   }

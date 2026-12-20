@@ -14,6 +14,11 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-20 — Codex (combate de prueba)
+- Nuevo Trigal con molino, espigas al viento y polen. El combate muestra el turno y los datos de cada ataque en su botón. Paneles de vida adaptados a la sección 3 de las reglas.
+- Efectos nuevos para Zarpazos, Salto rápido y Pincho de espino, con destellos al recibir golpes. Probado con Creddie y Glidelon en ordenador y en móvil horizontal simulado.
+- La prueba sigue separada de los encuentros del mapa.
+
 ## 2026-12-20 — Codex (caminos y respiración)
 - Los caminos, la hierba, las orillas y los campos de las 15 zonas posteriores al Sendero se dibujan de forma continua para evitar cortes entre casillas. Se mantienen los pasos y los objetos.
 - Al detenerse, el viajero respira y se le mueve la bufanda en las cuatro direcciones. Las botas siguen apoyadas en el suelo.
