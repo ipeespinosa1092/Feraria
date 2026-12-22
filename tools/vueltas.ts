@@ -8,7 +8,7 @@ import { emptyProfile, startRun, camp, chooseCard, beginFight,  openPack, battle
   useItem, restAtAlpha, type Profile, type Run, type Props } from '../src/world/partida';
 import { calcDamage } from '../src/battle/Battle';
 import { isDamaging } from '../src/data/moves';
-import { type Copy } from '../src/data/sobres';
+import { pool, type Copy } from '../src/data/sobres';
 
 const early=!!process.env.EARLY;
 settings.inkHp=Number(process.env.INK??settings.inkHp);
@@ -57,17 +57,28 @@ for(const [name,path] of Object.entries(routes)) {
   for(const [i,z] of route.entries()) if(i && !doorsOf(map,route[i-1]).some(d=>d.to===z)) throw Error('Puerta inexistente');
   seed=8971;
   for(const veteran of [false,true]) {
-    if(veteran && process.env.FIRST) continue;
+    if(veteran && (process.env.FIRST||process.env.SQUAD)) continue;
     const report:Record<string,{enter:number;wins:number;levels:number;high:number;at14:number}>={};
     const fallen:Record<string,number>={};
     const byStarter=starters.map(()=>0);
     for(let i=0;i<n;i++) {
+      const count=Number(process.env.SQUAD);
+      if(count) seed=8971+i*113;
       const p=emptyProfile();
       if(process.env.LIDER) p.wins=1; // Creddie ya libre: el final es el entrenador
       const extras:Copy[]=[];
       const starter=starters[i%starters.length];
       startRun(p,starter,[],rng);
-      if(veteran) {
+      if(count) {
+        const eligible=pool.filter(c=>c.rarity!=='mitica');
+        while(eligible.length){
+          const c=eligible.splice(Math.floor(rng()*eligible.length),1)[0];
+          extras.push({...p.starter!,id:c.id});
+        }
+        p.run=undefined;
+        startRun(p,starter,extras.slice(0,count-1),rng);
+        if(p.run!.team.length!==count) throw Error('Tamaño inicial incorrecto');
+      } else if(veteran) {
         openPack(p,'prev1',1,rng);
         chooseCard(p.run!,0);
         openPack(p,'prev2',2,rng);
@@ -96,6 +107,7 @@ for(const [name,path] of Object.entries(routes)) {
             openPack(p,key,props.opciones?2:1,rng);
             const fresh=r.pack!.offers.findIndex(c=>!r.team.some(m=>m.copy.id===c.id));
             chooseCard(r,Math.max(0,fresh));
+            if(count && r.team.length>count) r.team.pop(); // Comparar también el límite anterior.
           }
           if(props.tipo==='cofre') r.items[String(props.recompensa)]++;
           if(props.tipo==='hoguera' && (z!=='Z6b' || early)) camp(p,key);
@@ -121,7 +133,7 @@ for(const [name,path] of Object.entries(routes)) {
       if(p.ending==='win') byStarter[i%starters.length]++;
     }
     if(process.env.DETAIL) console.log(fallen);
-    console.log(name,veteran?'con dos cartas':'solo inicial',n,byStarter);
+    console.log(name,process.env.SQUAD??(veteran?'con dos cartas':'solo inicial'),n,byStarter);
     for(const [z,d] of Object.entries(report)) console.log(z,d.wins+'/'+d.enter, (100*d.wins/d.enter).toFixed(1)+'%',(d.levels/d.enter).toFixed(1),(d.high/d.enter).toFixed(1),d.at14);
   }
 }

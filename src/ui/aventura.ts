@@ -148,6 +148,37 @@ export function prepare(scene:Phaser.Scene) {
   },'cancel');
 }
 
+// Centro del rostro y ancho de la ilustración en porcentajes de la tarjeta.
+const portraits:Record<string,[number,number,number,string]>={
+  pyrewt:[34,41,151,'#ff994a'], acornet:[43,45,148,'#99c965'],
+  falkryo:[37,42,158,'#81baff'], rakkit:[34,31,135,'#bc9dc9'],
+  chickling:[43,40,156,'#edc157'], glidelon:[37,37,163,'#b5d854'],
+  bouldrino:[30,49,152,'#e1ac88'], axozap:[38,39,156,'#79daed'],
+  cuprynx:[36,47,158,'#feda68'], leafis:[37,43,177,'#9cc96c'],
+  capynap:[30,31,124,'#ffba94'], hopkit:[21,51,170,'#efaa78'],
+  sheafy:[32,36,187,'#efca98'], tidlet:[32,43,218,'#7bd8ef'], creddie:[36,21,169,'#96abe0'],
+};
+
+function portraitsPanel(r:Run) {
+  const size=Math.min(32, (93-(r.team.length-1)*1.6)/(r.team.length+.25));
+  const order=r.team.map((_,i)=>i);
+  order.unshift(...order.splice(r.active,1));
+  return '<div class="squad" style="--size:'+size+'cqw">'+order.map(i=>{
+    const {fighter:f,copy}=r.team[i];
+    const lead=i===r.active;
+    const [x,y,width,color]=portraits[f.data.id]??[45,38,120,'#96abe0'];
+    const hp=f.hp/f.maxHp;
+    const mark=f.status?BATTLE_UI.statusBadges[f.status].label:'';
+    const paper=['axozap','cuprynx','glidelon','bouldrino','leafis','sheafy','tidlet','creddie'].includes(f.data.id);
+    return '<div class="portrait-slot"><button data-go="'+i+'" class="portrait-card" style="--tone:'+color+'" '+
+      (lead?'aria-pressed="true" ':'')+(!f.hp||lead?'disabled':'')+'>'+
+      '<span class="crop"><img alt="" class="'+(paper?'paper ':'')+(copy.shiny?'shiny':'')+'" src="assets/ilustraciones/'+f.data.id+'.png" style="width:'+width+'%;transform:translate(-'+x+'%,-'+y+'%)"></span>'+
+      '<b>'+f.data.name+'</b><small>Nv. '+f.level+'</small>'+
+      (lead?'<em>Líder</em>':'')+(mark?'<i>'+mark+'</i>':'')+
+      '<strong>'+f.hp+'/'+f.maxHp+' PS</strong><span class="life"><span style="width:'+100*hp+'%;background:'+(hp>.5?'#38a962':hp>.2?'#e9a225':'#dc5341')+'"></span></span></button></div>';
+  }).join('')+'</div>';
+}
+
 function members(r:Run,mode:string) {
   return '<div class="row">'+r.team.map(({fighter:f},i)=>{
     const selected=i===r.active;
@@ -222,7 +253,7 @@ export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void) {
       button('pocion','Poción ×'+r.items.pocion+'<small>Recupera el 50 % de los PS</small>',!r.items.pocion)+
       button('revivir','Revivir ×'+r.items.revivir+'<small>Revive con el 50 % de los PS</small>',!r.items.revivir)+'</div>'};
     return {title:page==='team'?'Equipo':page==='pocion'?'Elige a quién curar':'Elige a quién revivir',
-      body:members(r,page),foot:page==='team'?'Elige a tu líder '+foot:foot,hint:r.pending.length+' sin asegurar'};
+      body:page==='team'?portraitsPanel(r):members(r,page),foot:page==='team'?'Elige a tu líder '+foot:foot,hint:r.pending.length+' sin asegurar'};
   },(id,close,refresh)=>{
     if(id==='album') return showCollection(refresh);
     if(id==='maps'||(id==='back'&&page==='main')) {close();done(id==='maps');return;}
@@ -249,7 +280,7 @@ export function teamPanel(scene:Phaser.Scene,done:()=>void,swap?:(index:number)=
   panel(scene,()=>({
     title:swap?'Cambiar cuesta un turno':mode==='team'?'Equipo y mochila':mode==='pocion'?'Elige a quién curar':'Elige a quién revivir',
     hint:swap?'':r.pending.length+' sin asegurar',
-    body:members(r,mode),
+    body:!swap&&mode==='team'?portraitsPanel(r):members(r,mode),
     foot:button('back','Volver')+(swap?'Elige un relevo':button('album','Álbum')+button('pocion','Poción ×'+r.items.pocion,!r.items.pocion)+
       button('revivir','Revivir ×'+r.items.revivir,!r.items.revivir)+button('team','Cambiar líder')+button('restart','Reiniciar vuelta')),
   }),(id,close,refresh)=>{

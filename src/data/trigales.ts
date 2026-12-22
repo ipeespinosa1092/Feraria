@@ -25,7 +25,7 @@ export const leader = {
 };
 
 export const bossBoost = { hp: 1.52, alphaHp: 1.55, stats: 1.15, bossAttack: 1.06 };
-export const squadLimit = 5;
+export const squadLimit = 6;
 
 // Estadísticas exportadas del Criadero. Las fichas sin rol se usan como equilibradas.
 export const wild: CreatureData[] = [

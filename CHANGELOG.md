@@ -14,6 +14,12 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-22 — Codex (equipo, entrada y muestra de trigo)
+
+- Ampliado el equipo a seis. El líder se ve primero y en grande. Se pueden comparar recorridos con distintos tamaños de equipo.
+- El viajero lanza la carta al entrar en combate y cada tipo tiene su propio efecto.
+- Muestra de trigo más pequeño con viento en la Linde, solo en la vista de prueba.
+
 ## 2026-12-22 — Codex (icono de Equipo y páginas del álbum)
 - Equipo tiene un icono de tres criaturas. El álbum anima la hoja al avanzar y retroceder y admite el gesto de deslizar. Si el dispositivo pide reducir el movimiento, las páginas cambian al instante.
 

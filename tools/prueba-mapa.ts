@@ -1,3 +1,4 @@
+import { squadLimit } from '../src/data/trigales';
 // node tools/run-sim.mjs prueba-mapa
 import { readFileSync } from 'node:fs';
 import { doorsOf, doorCells, tiledProps, type ZoneMapData } from '../src/world/zoneMap';
@@ -198,7 +199,7 @@ for(const [fraction,initial] of [[1,1],[0.5,1],[0.3,1],[0.5,3]]) for(const [name
       }
       if(failed) break;
       count[1]++;
-      if(team.length<5 && ['Z3','Z5e','Z5b'].includes(id)) team.push(recruit(Math.floor(rng()*CREATURES.length)));
+      if(team.length<squadLimit && ['Z3','Z5e','Z5b'].includes(id)) team.push(recruit(Math.floor(rng()*CREATURES.length)));
     }
   }
   console.log(fraction,initial,name,Object.entries(counts).map(([z,[n,w]])=>z+' '+w+'/'+n).join(' | '));

@@ -166,3 +166,14 @@ for(let i=0;i<1000;i++){
 }
 assert.deepEqual(drawn,new Set(pool.map(c=>c.id)));
 console.log('OK · Las ocho especies aparecen y coinciden al cargar y combatir.');
+
+const six=emptyProfile();
+startRun(six,'pyrewt',pool.slice(0,5).map(c=>({...first,id:c.id})),rng);
+assert.equal(six.run!.team.length,6);
+assert(switchTo(six.run!,5));
+six.run!.pack={key:'full',size:1,offers:[{...first,id:pool[5].id}]};
+chooseCard(six.run!,0);
+assert.equal(six.run!.team.length,6);
+assert.equal(six.run!.pending[0].id,pool[5].id);
+assert.equal(reload(six).run!.active,5);
+console.log('OK · Sexto integrante, cambio de líder y carta sobrante.');

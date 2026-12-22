@@ -1,3 +1,4 @@
+import { wheatSample } from '../world/WheatSample';
 import { challenges, leader } from '../data/trigales';
 import { profile, save } from '../world/guardado';
 import { pool } from '../data/sobres';
@@ -234,13 +235,16 @@ export class ZoneScene extends Phaser.Scene {
       return l;
     };
     layer('suelo', DEPTH.suelo);
-    layer('decoracion', DEPTH.deco);
+    const base=layer('decoracion', DEPTH.deco);
     if(zoneId==='Z6'||zoneId==='Z7') {
       this.zoneStuff.push(this.add.rectangle(0,0,this.W*ZONE_WORLD.tileSize,this.H*ZONE_WORLD.tileSize,0x243241,0.28)
         .setOrigin(0).setDepth(DEPTH.deco2+1));
     }
-    layer('decoracion2', DEPTH.deco2);
-    layer('encima', DEPTH.encima);
+    const middle=layer('decoracion2', DEPTH.deco2);
+    const top=layer('encima', DEPTH.encima);
+    if(import.meta.env.DEV && zoneId==='Z2' && new URLSearchParams(location.search).has('trigo') && base && middle && top) {
+      this.zoneStuff.push(...wheatSample(this,map,ZONE_WORLD.tileSize/48,[base,middle,top],[DEPTH.deco2+.5,DEPTH.encima]));
+    }
     const col = layer('colisiones', DEPTH.dev - 1);
     col?.setVisible(false);
     col?.forEachTile((t) => {

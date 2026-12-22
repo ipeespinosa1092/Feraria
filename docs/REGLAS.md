@@ -17,7 +17,7 @@ Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido 22-12-2026] Una vez liberado, el jefe final de ese mapa pasa a ser un entrenador especializado en el tipo del mapa, como un líder de gimnasio. Se le puede combatir todas las veces que se quiera, pero cada revancha exige volver a completar el mapa entero. [pendiente] Nombres, equipos, niveles y premio.
 - [decidido] Una vuelta a un mapa dura 10-15 minutos (mapa 1).
 - [decidido] Cada mapa está hecho de zonas pequeñas (una pantalla cada una), unas obligatorias (cerradas con cadenas hasta cumplirlas) y otras opcionales. [hecho] Mapa 1: 16 zonas en laberinto (brief `docs/MAPA1_V2.md`).
-- [decidido] Al empezar un mapa eliges el equipo, máximo 5, entre el inicial y las cartas aseguradas en el álbum. En el mapa 1 todas empiezan a nivel 5.
+- [decidido] Al empezar un mapa eliges el equipo, máximo 6, entre el inicial y las cartas aseguradas en el álbum. En el mapa 1 todas empiezan a nivel 5.
 - [decidido] Derrota (todo el equipo a 0): vuelves al inicio, el mapa se reinicia entero y pierdes las cartas que no aseguraste en una hoguera.
 - [decidido] Hoguera: cada hoguera se usa una vez por vuelta; cura, revive (también los estados alterados) y asegura las cartas conseguidas hasta ese momento.
 - [decidido 16-12-2026] El número de hogueras no es fijo: cada mapa tiene las que pida su dificultad (el mapa 1 v2 tiene 2).
@@ -38,7 +38,8 @@ Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido] Partida nueva permite borrar toda la aventura local y volver a elegir inicial. Reiniciar vuelta conserva las cartas aseguradas y el inicial.
 
 ## 2. Equipo
-- [decidido] Máximo 5 criaturas.
+- [decidido] Máximo 6 criaturas. El líder aparece primero, con su tarjeta un 25 % más grande.
+- [decidido] Al entrar en combate, el protagonista lanza la carta y la criatura aparece con efectos de su tipo.
 - [decidido] Sin repetir especie: puedes llevar Sheafy y Sheavole a la vez, pero no dos Sheafy.
 
 ## 3. Combate

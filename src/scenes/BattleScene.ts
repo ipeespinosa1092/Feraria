@@ -1,3 +1,4 @@
+import { preloadEntrance, summon } from '../ui/CardEntrance';
 import { shadowFrame } from '../ui/estirpe';
 import { battleFor, finishTurn, growth, switchTo, species, type TurnChoices, type Run } from '../world/partida';
 import { profile, save } from '../world/guardado';
@@ -114,6 +115,7 @@ export class BattleScene extends Phaser.Scene {
         this.load.spritesheet(motionKey(id), 'assets/animaciones/'+id+'.png', { frameWidth: SPRITE_SIZE, frameHeight: SPRITE_SIZE });
       }
     }
+    preloadEntrance(this,this.battle.player.data.id);
     preloadBattleAnims(this);
     preloadBattleback(this, this.back);
   }
@@ -223,7 +225,7 @@ export class BattleScene extends Phaser.Scene {
     this.scale.on('resize', resize);
     this.events.once('shutdown', () => this.scale.off('resize', resize));
 
-    void this.intro();
+    void this.intro(SIDES,this.turn===1);
   }
 
   private prepareSprite(side: Side): void {
@@ -278,16 +280,21 @@ export class BattleScene extends Phaser.Scene {
 
   // ---------- Flujo del combate ----------
 
-  private async intro(incoming: Side[] = SIDES): Promise<void> {
+  private async intro(incoming: Side[], opening=false): Promise<void> {
     this.setMessage('');
     const { width } = this.scale;
     for (const side of incoming) {
       this.sprites[side].x = side === 'player' ? -this.spritePx.player : width + this.spritePx.enemy;
       this.shadows[side].setAlpha(1);
     }
+    const cast=opening && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(cast) this.panels.player.setVisible(false);
     await Promise.all(
       incoming.map((side) =>
-        this.tweenPromise({
+        cast && side==='player'
+        ? summon(this,this.battle.player.data,this.sprites.player,this.shadows.player,
+          ()=>({...this.home.player,size:this.spritePx.player}))
+        : this.tweenPromise({
           targets: this.sprites[side],
           x: this.home[side].x,
           duration: BATTLE_UI.entranceMs,

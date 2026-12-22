@@ -29,7 +29,9 @@ export class TitleScene extends Phaser.Scene {
     const demo = query.get('combate');
     if (rehearsal) {
       const p=profile();
-      startRun(p,'pyrewt',['falkryo','axozap'].map(id=>({id,iv:rollIVs(),shiny:false})));
+      const allies=demo==='paseo' && query.has('seis') ?
+        ['acornet','falkryo','rakkit','chickling','axozap'] : ['falkryo','axozap'];
+      startRun(p,'pyrewt',allies.map(id=>({id,iv:rollIVs(),shiny:false})));
       if(demo==='paseo'){
         const r=p.run!;
         r.items={pocion:2,revivir:1};
