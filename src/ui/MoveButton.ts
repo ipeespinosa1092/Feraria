@@ -51,13 +51,13 @@ export class MoveButton extends Phaser.GameObjects.Container {
   layout(w: number, h: number): void {
     this.setSize(w, h);
     this.hitZone.setSize(w, h);
-    const pad = Math.round(Phaser.Math.Clamp(h * 0.18, 5, 12));
-    const chipD = Math.round(Phaser.Math.Clamp(h * 0.62, 16, 38));
+    const pad = Math.round(Phaser.Math.Clamp(Math.min(w * 0.045, h * 0.16), 5, 10));
+    const chipD = Math.round(Phaser.Math.Clamp(Math.min(w * 0.15, h * 0.56), 16, 33));
     const left = -w / 2 + pad;
     this.chip.setDiameter(chipD).setPosition(left + chipD / 2, 0);
     const x = left + chipD + pad;
     const available = w / 2 - pad - x;
-    const fs = Math.round(Phaser.Math.Clamp(h * 0.43, 13, 24));
+    const fs = Math.round(Phaser.Math.Clamp(h * 0.39, 13, 21));
     this.nameText.setOrigin(0, 0.5).setFontSize(fs).setPosition(x, 0);
     this.nameText.setScale(Math.min(1, available / this.nameText.width));
     this.redraw();

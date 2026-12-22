@@ -14,6 +14,10 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-22 — Codex (ataques y posición de los efectos)
+
+- El menú de combate queda en 2×2 con botones y panel inferior más pequeños. Brasa y los demás proyectiles salen del centro del dibujo visible de cada criatura.
+
 ## 2026-12-22 — Codex (comparación de ataques compactos)
 
 - El rival vuelve al centro de su terreno. Se pueden comparar los cuatro ataques en columna y en cuadrícula 2×2, con los datos de la selección al pie. Capturas en recursos/vistas.

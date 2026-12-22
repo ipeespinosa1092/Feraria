@@ -38,7 +38,6 @@ export class BattleScene extends Phaser.Scene {
   private ids!: BattleData;
   private effectBox!: Phaser.GameObjects.Graphics;
   private moveStats!: Phaser.GameObjects.Text;
-  private readonly grid = new URLSearchParams(location.search).get('vista') === 'cuadricula';
   private effectText!: Phaser.GameObjects.Text;
   private back!: BattlebackData;
   private backImg: Phaser.GameObjects.Sprite | null = null;
@@ -177,7 +176,7 @@ export class BattleScene extends Phaser.Scene {
     const confirm = () => (this.choosing ? this.chooseMove(this.selected) : this.advance());
     kb?.on('keydown-ENTER', confirm);
     kb?.on('keydown-SPACE', confirm);
-    const rowStep = () => this.grid && this.moveButtons.length === 4 ? 2 : 1;
+    const rowStep = () => this.moveButtons.length === 4 ? 2 : 1;
     kb?.on('keydown-UP', () => this.choosing && this.select(this.selected - rowStep()));
     kb?.on('keydown-DOWN', () => this.choosing && this.select(this.selected + rowStep()));
     kb?.on('keydown-LEFT', () => this.choosing && this.select(this.selected - 1));
@@ -195,8 +194,15 @@ export class BattleScene extends Phaser.Scene {
     this.msgText.setDepth(DEPTH_UI + 3);
     this.msgArrow.setDepth(DEPTH_UI + 3);
     this.infoBox.setDepth(DEPTH_UI - 1);
+    const centers = { player: bodyCenter(this.sprites.player), enemy: bodyCenter(this.sprites.enemy) };
     const stage: AnimStage = {
-      center: (side) => ({ x: this.home[side].x, y: this.home[side].y - this.spritePx[side] / 2 }),
+      center: (side) => {
+        const sp = this.sprites[side];
+        return {
+          x: sp.x + centers[side].x * sp.displayWidth * (sp.flipX ? -1 : 1),
+          y: sp.y - centers[side].y * sp.displayHeight,
+        };
+      },
       size: (side) => this.spritePx[side],
     };
     this.fx = new BattleAnims(this, stage, DEPTH_FX);
@@ -590,7 +596,7 @@ export class BattleScene extends Phaser.Scene {
     const gap = Math.max(4, Math.round(h * 0.014));
     const panelW = Math.round(Math.min(w * 0.35, Math.max(176, w * 0.25), 390));
     const panelH = Math.round(Phaser.Math.Clamp(h * 0.16, 50, 106));
-    const effectH = Math.round(Phaser.Math.Clamp(h * 0.095, 36, 90));
+    const effectH = Math.round(Phaser.Math.Clamp(h * 0.083, 34, 76));
     const img = this.backImg;
     const fw = img ? img.frame.realWidth : 320;
     const fh = img ? img.frame.realHeight : 240;
@@ -632,13 +638,13 @@ export class BattleScene extends Phaser.Scene {
     this.home.player = { x: Math.round(platP.x), y: Math.round(platP.y) };
 
     // El terreno fija los pies del rival. El menú se ajusta al hueco inferior.
-    const cols = this.grid ? 2 : 1;
+    const cols = Math.min(2, Math.max(1, this.moveButtons.length));
     const rows = Math.ceil(this.moveButtons.length / cols);
     const space = Math.max(3, Math.round(h * 0.009));
     const bottom = h - margin - effectH - space;
     const room = bottom - platE.y - h * 0.026;
-    const btnH = Math.floor(Math.min(this.grid ? h * 0.103 : h * 0.074, (room - (rows - 1) * space) / rows, 78));
-    const btnW = Math.round(Math.min(w * (this.grid ? 0.225 : 0.265), this.grid ? 270 : 326));
+    const btnH = Math.floor(Math.min(Math.max(36, h * 0.087), (room - (rows - 1) * space) / rows, 66));
+    const btnW = Math.round(Math.min(w * 0.205, 238));
     const menuW = cols * btnW + (cols - 1) * space;
     const left = w - margin - menuW;
     const cx = left + menuW / 2;
@@ -650,9 +656,9 @@ export class BattleScene extends Phaser.Scene {
     this.effectBox.clear().fillStyle(0x101c25, 0.92)
       .fillRoundedRect(left, h - margin - effectH, menuW, effectH, Math.min(16, effectH / 3));
     this.moveStats.setPosition(cx, h - margin - effectH * 0.72)
-      .setFontSize(Math.round(Phaser.Math.Clamp(h * 0.029, 11, 22)));
+      .setFontSize(Math.round(Phaser.Math.Clamp(h * 0.027, 11, 20)));
     this.effectText.setPosition(cx, h - margin - effectH * 0.30)
-      .setFontSize(Math.round(Phaser.Math.Clamp(h * 0.025, 10, 19)))
+      .setFontSize(Math.round(Phaser.Math.Clamp(h * 0.023, 10, 18)))
       .setWordWrapWidth(menuW - gap * 2);
     this.ui = { panelW, effectH, margin, fs: Math.round(Phaser.Math.Clamp(h * 0.044, 14, 28)) };
     this.layoutMessage();
@@ -735,4 +741,26 @@ function moveAnimFor(move: MoveData) {
 /** Rellena los huecos {n}, {s}… de un texto. */
 function fill(text: string, vars: Record<string, string>): string {
   return text.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
+}
+
+/** Centro de la silueta respecto a los pies, sin contar el margen transparente del dibujo. */
+function bodyCenter(sprite: Phaser.GameObjects.Image) {
+  const { source, cutX, cutY, cutWidth: w, cutHeight: h } = sprite.frame;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+  ctx.drawImage(source.image as CanvasImageSource, cutX, cutY, w, h, 0, 0, w, h);
+  const pixels = ctx.getImageData(0, 0, w, h).data;
+  let left = w, right = -1, top = h, bottom = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (pixels[4 * (y * w + x) + 3] < 32) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+    }
+  }
+  return { x: (left + right + 1) / (2 * w) - 0.5, y: 1 - (top + bottom + 1) / (2 * h) };
 }
