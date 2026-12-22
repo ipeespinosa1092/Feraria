@@ -26,8 +26,11 @@ export function wheatSample(scene:Phaser.Scene,map:Phaser.Tilemaps.Tilemap,scale
       const field=inside(a+dx,b+dy);
       const fringe=!inside(a+dx,b+dy+9)||!inside(a+dx-7,b+dy)||!inside(a+dx+7,b+dy);
       if(!field&&!inside(a+dx,b+dy-9)&&!inside(a+dx+7,b+dy)&&!inside(a+dx-7,b+dy)) continue;
-      const grass=!field||(fringe && rand()<.28);
-      const len=grass?3+rand()*7:21+rand()*13+(fringe?-5:0);
+      // Agrupar las espigas dejando claros irregulares en el interior del campo.
+      const patch=Math.sin(a*.095+b*.035)+Math.cos(b*.078-a*.043)+.6*Math.sin(a*.04+b*.067);
+      const grass=!field||rand()<.63-.23*patch+(fringe ? .08 : 0);
+      if(grass && field && rand()<.72) continue;
+      const len=grass?3+rand()*7:16+rand()*11+(fringe?-5:0);
       roots.push({a,b,len,grass,lean:rand()*7+1,shade:rand()*.55+.22+Math.sin(a*.05+b*.13)*.29+Math.cos(b*.107-a*.026)*.18});
     }
     roots.sort((a,b)=>a.b-b.b);
@@ -42,6 +45,11 @@ export function wheatSample(scene:Phaser.Scene,map:Phaser.Tilemaps.Tilemap,scale
       // Espigas en la casilla superior por delante de los pies. La base queda detrás.
       for(const {a,b,grass} of roots){
         const c=contexts[0];
+        if(!grass){
+          c.fillStyle='#95612165';
+          c.fillRect(a-7,b-4,15,7);
+          c.fillRect(a-4,b-6,9,11);
+        }
         c.fillStyle=grass?'#365d2526':'#60451c44';
         c.fillRect(a-7,b-2,11,4);
       }
@@ -61,13 +69,13 @@ export function wheatSample(scene:Phaser.Scene,map:Phaser.Tilemaps.Tilemap,scale
         }
         if(grass) continue;
         const tip=c;
-        for(let i=0;i<6;i++) {
+        for(let i=0;i<5;i++) {
           const x=a+Math.round(k*(.72+i*.075)),y=b-Math.floor(len)+6-3*i;
           const left=i%2===0;
           tip.fillStyle=p[1];tip.fillRect(x-3,y,7,4);
           tip.fillStyle=p[3];tip.fillRect(x-(left?3:0),y-1,4,4);
           tip.fillStyle=p[4];tip.fillRect(x-(left?3:-1),y-1,3,1);
-          if(i===5) tip.fillRect(x+1,y-4,1,4);
+          if(i===4) tip.fillRect(x+1,y-4,1,4);
         }
       }
       // Separar los extremos después de dibujar para conservar la profundidad entre tallos.

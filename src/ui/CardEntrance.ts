@@ -1,16 +1,12 @@
 import Phaser from 'phaser';
 import { TYPES, type TypeId } from '../data/types';
-import { PLAYER_MARKER } from '../data/worldConfig';
 import type { CreatureData } from '../data/creatures';
 import { byId } from '../data/sobres';
 import { spriteKey } from './creatureSprites';
 import { FONT_FAMILY } from './theme';
 
-const traveller='jugador-marcador';
 const art=(id:string)=>'entrada-'+id;
 export function preloadEntrance(scene:Phaser.Scene,id:string) {
-  const {file,frameWidth,frameHeight}=PLAYER_MARKER;
-  if(!scene.textures.exists(traveller)) scene.load.spritesheet(traveller,file,{frameWidth,frameHeight});
   if(byId.has(id)&&!scene.textures.exists(art(id))) scene.load.image(art(id),'assets/ilustraciones/'+id+'.png');
 }
 
@@ -59,9 +55,7 @@ function burst(g:Phaser.GameObjects.Graphics,type:TypeId,x:number,y:number,r:num
 export function summon(scene:Phaser.Scene,data:CreatureData,sp:Phaser.GameObjects.Image,
   shadow:Phaser.GameObjects.Ellipse,home:()=>{x:number;y:number;size:number}) {
   const color=TYPES[data.type].color;
-  const hero=scene.add.image(0,0,traveller,33).setOrigin(.5,1).setDepth(3);
-  hero.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
-  const ground=scene.add.ellipse(0,0,1,1,0x23182b,.31).setDepth(2);
+  const thumb=scene.add.graphics().setDepth(6);
   const arm=scene.add.graphics().setDepth(4);
   const effects=scene.add.graphics().setDepth(6);
   const frame=scene.add.graphics().fillStyle(0x302438).fillRoundedRect(-39,-55,78,110,7)
@@ -77,38 +71,54 @@ export function summon(scene:Phaser.Scene,data:CreatureData,sp:Phaser.GameObject
   function draw(ms:number) {
     const {x,y,size}=home();
     const h=Math.min(scene.scale.height*.49,x*1.52), u=h/156;
-    const wind=smooth(ms/440), throwArm=smooth((ms-430)/255), exit=smooth((ms-1060)/500);
-    const hx=x-h*(.29+exit*1.05)+h*(throwArm*.10-wind*.06), hy=y+h*.12;
-    const alpha=1-exit;
-    ground.setPosition(hx,hy-2*u).setSize(h*.41,h*.08).setAlpha(alpha);
-    hero.setFrame(ms<512?33:22).setPosition(hx,hy).setScale(u,u*(1-wind*.04+throwArm*.04))
-      .setAngle(-6*wind+10*throwArm).setAlpha(alpha);
-    // El brazo gira desde el hombro y se estira antes de soltar la carta.
-    const sx=hx+u*(17-13*throwArm), sy=hy-67*u;
-    const a=1.28-1.6*wind+.1*throwArm+smooth((ms-732)/340);
-    const b=.98-2.65*wind+1.03*throwArm+smooth((ms-735)/340)*1.45;
-    const ex=sx+u*21*Math.cos(a), ey=sy+u*21*Math.sin(a);
-    const handX=ex+u*24*Math.cos(b),handY=ey+u*24*Math.sin(b);
-    arm.clear().setAlpha(alpha);
-    function sleeve(width:number,c:number) {
-      arm.lineStyle(width*u,c).beginPath().moveTo(sx,sy).lineTo(ex,ey).lineTo(handX,handY).strokePath();
-      arm.fillStyle(c).fillCircle(ex,ey,width*u/2);
+    // Coordenadas locales desde la muñeca. El pulgar sujeta la carta por delante.
+    const enter=smooth(ms/320), push=smooth((ms-445)/240), exit=smooth((ms-760)/320);
+    const open=smooth((ms-620)/145);
+    const wx=x+u*(-115+58*enter+38*push-110*exit);
+    const wy=y+u*(126-95*enter-34*push+133*exit);
+    arm.clear().setPosition(wx,wy).setScale(u);
+    thumb.clear().setPosition(wx,wy).setScale(u);
+    const ink=0x392438, skin=0xffc18b;
+    function poly(c:number,...coords:number[]){
+      arm.fillStyle(c).beginPath().moveTo(coords[0],coords[1]);
+      for(let j=2;j<coords.length;j+=2) arm.lineTo(coords[j],coords[j+1]);
+      arm.closePath().fillPath();
     }
-    sleeve(19,0x30232b); sleeve(14,0x147381);
-    arm.fillStyle(0xffce68).fillCircle(handX-4*u*Math.cos(b),handY-4*u*Math.sin(b),8*u);
-    arm.fillStyle(0x402438).fillCircle(handX,handY,7*u).fillStyle(0xffbd82).fillCircle(handX,handY,5*u);
+    function finger(g:Phaser.GameObjects.Graphics,a:number,b:number,c:number,d:number,r:number){
+      for(const [w,col,dy] of [[r+2,ink,0],[r,skin,0],[r*.46,0xffdda7,-r*.4]]){
+        g.lineStyle(2*w,col).beginPath().moveTo(a,b+dy).lineTo(c,d+dy).strokePath();
+        g.fillStyle(col).fillCircle(a,b+dy,w).fillCircle(c,d+dy,w);
+      }
+    }
+    for(let i=3;i>=0;i--){
+      finger(arm,13+i*3,-24+i*6,28+i*2+open*(23-i*4),-33+i*7+open*(i*3-5),5);
+    }
+    poly(ink,-17,-10,9,-30,29,-19,32,-4,19,9,7,17);
+    poly(0xe8875b,-14,-9,10,-27,28,-17,30,-5,18,7,7,14);
+    poly(skin,-13,-10,10,-27,27,-16,19,0,6,9);
+    finger(thumb,0,-12,16-16*open,-24-10*open,7);
+    // Manga azul petróleo y ribete dorado.
+    poly(ink,-270,137,-26,-17,-13,-17,17,13,16,24,-125,268);
+    poly(0x104458,-265,137,-24,-14,-14,-14,14,14,13,23,-125,263);
+    poly(0x14798a,-260,137,-24,-14,9,18,-155,211);
+    poly(0x3da69e,-254,136,-24,-14,-18,-8,-90,53);
+    poly(0x092e44,-65,48,-31,17,-36,37,-26,30,-45,72);
+    poly(0xe8a841,-34,-7,-24,-14,14,23,7,34);
+    poly(0xffdf77,-34,-7,-24,-14,-5,4,-13,13);
+    poly(0xffce65,-44,0,-40,-3,-1,42,-5,48);
     const flight=clamp((ms-685)/670);
-    const rise=Math.sin(flight*Math.PI);
-    const cx=flight===0?handX:x+u*15*(1-flight)+rise*h*.39;
-    const cy=flight===0?handY-10*u:(hy-96*u)*(1-flight)+(y-size*.4)*flight-h*.45*rise;
-    const scale=u*(.23+wind*.14+flight*.46)*(1-smooth((ms-1340)/150));
-    card.setPosition(cx,cy).setAngle(20*(1-wind)+flight*360).setScale(scale*Math.cos(tau*flight),scale);
+    const path=(p:number)=>{
+      const arc=Math.sin(p*Math.PI);
+      return [x+u*(6*(1-p)+51*arc), (y-47*u)*(1-p)+(y-size*.4)*p-h*.39*arc];
+    };
+    const [cx,cy]=flight===0?[wx+25*u,wy-44*u]:path(flight);
+    const scale=u*(.83-.23*flight)*(1-smooth((ms-1340)/150));
+    card.setPosition(cx,cy).setAngle(-12+22*push+flight*350).setScale(scale*Math.cos(tau*flight),scale);
     effects.clear();
     if(flight>0 && flight<1){
       for(let i=1;i<=9;i++){
-        const p=clamp(flight-i*.014), s=Math.sin(p*Math.PI);
-        effects.fillStyle(i%2?0xffde81:0xffffff,.8-i*.08).fillCircle(x+u*15*(1-p)+s*h*.39,
-          (hy-96*u)*(1-p)+(y-size*.4)*p-h*.45*s,u*(5-i*.43));
+        const [px,py]=path(clamp(flight-i*.014));
+        effects.fillStyle(i%2?0xffde81:0xffffff,.8-i*.08).fillCircle(px,py,u*(5-i*.43));
       }
     }
     const reveal=smooth((ms-1380)/390);
@@ -125,7 +135,7 @@ export function summon(scene:Phaser.Scene,data:CreatureData,sp:Phaser.GameObject
     onUpdate:t=>draw(t.getValue()??0),
     onComplete:()=>{
       draw(2035);
-      for(const obj of [hero,ground,card,arm,effects]) obj.destroy();
+      for(const obj of [thumb,card,arm,effects]) obj.destroy();
       resolve();
     },
   }));

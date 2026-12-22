@@ -39,7 +39,7 @@ Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 
 ## 2. Equipo
 - [decidido] Máximo 6 criaturas. El líder aparece primero, con su tarjeta un 25 % más grande.
-- [decidido] Al entrar en combate, el protagonista lanza la carta y la criatura aparece con efectos de su tipo.
+- [decidido] Al entrar en combate, solo se ve el brazo del protagonista lanzando la carta desde la izquierda y la criatura aparece con efectos de su tipo.
 - [decidido] Sin repetir especie: puedes llevar Sheafy y Sheavole a la vez, pero no dos Sheafy.
 
 ## 3. Combate
