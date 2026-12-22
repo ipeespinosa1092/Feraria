@@ -14,6 +14,10 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-22 — Codex (comparación de ataques compactos)
+
+- El rival vuelve al centro de su terreno. Se pueden comparar los cuatro ataques en columna y en cuadrícula 2×2, con los datos de la selección al pie. Capturas en recursos/vistas.
+
 ## 2026-12-22 — Codex (combate a pantalla completa)
 - El escenario llega al borde inferior. La vida aparece en las esquinas y los ataques se eligen en una columna con la explicación debajo. La narración deja libre el panel de quien recibe el efecto.
 - Añadí tres demostraciones locales de Pyrewt con dos, tres o cuatro ataques. No modifican la aventura.

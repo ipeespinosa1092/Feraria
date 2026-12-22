@@ -6,6 +6,7 @@ export class Trigal {
   private stems: Phaser.GameObjects.Graphics;
   private seeds: Phaser.GameObjects.Graphics;
   private next = 0;
+  private horizon = 0;
   private w = 0;
   private h = 0;
 
@@ -14,7 +15,8 @@ export class Trigal {
     this.seeds = scene.add.graphics().setDepth(2);
   }
 
-  resize(w: number, h: number): void {
+  resize(w: number, h: number, horizon: number): void {
+    this.horizon = horizon;
     this.w = w;
     this.h = h;
     this.next = 0;
@@ -29,7 +31,7 @@ export class Trigal {
     this.seeds.clear();
     for (let i=0; i<54; i++) {
       const x = w * (0.29 + i * 0.008 + 0.003 * Math.sin(i*28));
-      this.ear(this.stems, x, h * 0.467, h*(0.059+0.032*Math.sin(i*4.43)), t, i);
+      this.ear(this.stems, x, this.horizon, h*(0.059+0.032*Math.sin(i*4.43)), t, i);
     }
     for (const sign of [-1,1]) for (let i=0; i<9; i++) {
       const x = (sign===1?w:0) - sign*w*(i*0.009);

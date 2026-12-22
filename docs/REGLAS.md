@@ -35,7 +35,7 @@ Actualizado: 20-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 
 ## 3. Combate
 - [decidido 20-12-2026] En combate se ven la barra y los puntos de vida actuales y máximos de tu criatura. Del rival solo se ve la barra de vida, sin cifras.
-- [decidido 22-12-2026] Vida propia abajo a la izquierda y rival arriba a la derecha. Los ataques van en columna a la derecha con tipo, nombre, potencia y precisión. Debajo aparece el efecto de la selección. Al actuar se muestra la vida de quien recibe el efecto y la narración ocupa la parte inferior.
+- [decidido 22-12-2026] Vida propia abajo a la izquierda y rival arriba a la derecha. Los botones solo muestran el tipo y el nombre. Al pie aparecen la potencia, la precisión y el efecto del ataque seleccionado. Se están probando dos distribuciones abajo a la derecha, columna compacta y cuadrícula 2×2. Al actuar se muestra la vida de quien recibe el efecto y la narración ocupa la parte inferior.
 - [hecho] Uno contra uno, por turnos. Ataca primero el que tiene más Velocidad (algunos ataques "atacan primero").
 - [hecho] Cada criatura lleva 4 ataques.
 - [decidido] En tu turno: atacar (uno de los 4) o cambiar de criatura. Cambiar gasta el turno.

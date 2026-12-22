@@ -8,7 +8,6 @@ import { TypeChip } from './TypeChip';
 export class MoveButton extends Phaser.GameObjects.Container {
   private bg: Phaser.GameObjects.Graphics;
   private nameText: Phaser.GameObjects.Text;
-  private stats: Phaser.GameObjects.Text;
   private chip: TypeChip;
   private hitZone: Phaser.Geom.Rectangle;
   private hovered = false;
@@ -26,11 +25,8 @@ export class MoveButton extends Phaser.GameObjects.Container {
       .text(0, 0, move.name, { fontFamily: FONT_FAMILY, fontStyle: '700', color: COLORS.text })
       .setOrigin(0.5, 0.5)
       .setResolution(TEXT_RESOLUTION);
-    this.stats = scene.add.text(0, 0, 'Pot. ' + (move.power || '—') + '   ·   Prec. ' + move.accuracy + '%', {
-      fontFamily: FONT_FAMILY, fontStyle: '600',
-    }).setOrigin(0, 0.5).setResolution(TEXT_RESOLUTION);
     this.chip = new TypeChip(scene, move.type);
-    this.add([this.bg, this.chip, this.nameText, this.stats]);
+    this.add([this.bg, this.chip, this.nameText]);
     scene.add.existing(this);
     this.hitZone = makePressable(this, () => this.press(), (h) => {
       this.hovered = h;
@@ -61,10 +57,9 @@ export class MoveButton extends Phaser.GameObjects.Container {
     this.chip.setDiameter(chipD).setPosition(left + chipD / 2, 0);
     const x = left + chipD + pad;
     const available = w / 2 - pad - x;
-    const fs = Math.round(Phaser.Math.Clamp(h * 0.30, 12, 26));
-    this.nameText.setOrigin(0, 0.5).setFontSize(fs).setPosition(x, -h * 0.17);
-    this.stats.setFontSize(Math.max(10, Math.round(fs * 0.73))).setPosition(x, h * 0.185);
-    for (const label of [this.nameText, this.stats]) label.setScale(Math.min(1, available / label.width));
+    const fs = Math.round(Phaser.Math.Clamp(h * 0.43, 13, 24));
+    this.nameText.setOrigin(0, 0.5).setFontSize(fs).setPosition(x, 0);
+    this.nameText.setScale(Math.min(1, available / this.nameText.width));
     this.redraw();
   }
 
@@ -86,6 +81,5 @@ export class MoveButton extends Phaser.GameObjects.Container {
       this.bg.strokeCircle(this.chip.x, 0, this.chip.width / 2);
     }
     this.nameText.setColor(on ? type.textColor : COLORS.text);
-    this.stats.setColor(on ? type.textColor : '#485164');
   }
 }

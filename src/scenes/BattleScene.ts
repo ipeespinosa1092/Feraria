@@ -37,6 +37,8 @@ export class BattleScene extends Phaser.Scene {
   private change?: Button;
   private ids!: BattleData;
   private effectBox!: Phaser.GameObjects.Graphics;
+  private moveStats!: Phaser.GameObjects.Text;
+  private readonly grid = new URLSearchParams(location.search).get('vista') === 'cuadricula';
   private effectText!: Phaser.GameObjects.Text;
   private back!: BattlebackData;
   private backImg: Phaser.GameObjects.Sprite | null = null;
@@ -107,6 +109,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.moveStats = this.add.text(0, 0, '', { fontFamily: FONT_FAMILY, fontStyle: '700',
+      color: '#ffe2a0' }).setOrigin(0.5).setResolution(TEXT_RESOLUTION).setDepth(DEPTH_UI + 1);
     this.effectBox = this.add.graphics().setDepth(DEPTH_UI);
     this.effectText = this.add.text(0, 0, '', { fontFamily: FONT_FAMILY, fontStyle: '600',
       align: 'center', color: '#ffffff' }).setOrigin(0.5).setResolution(TEXT_RESOLUTION).setDepth(DEPTH_UI + 1);
@@ -173,8 +177,9 @@ export class BattleScene extends Phaser.Scene {
     const confirm = () => (this.choosing ? this.chooseMove(this.selected) : this.advance());
     kb?.on('keydown-ENTER', confirm);
     kb?.on('keydown-SPACE', confirm);
-    kb?.on('keydown-UP', () => this.choosing && this.select(this.selected - 1));
-    kb?.on('keydown-DOWN', () => this.choosing && this.select(this.selected + 1));
+    const rowStep = () => this.grid && this.moveButtons.length === 4 ? 2 : 1;
+    kb?.on('keydown-UP', () => this.choosing && this.select(this.selected - rowStep()));
+    kb?.on('keydown-DOWN', () => this.choosing && this.select(this.selected + rowStep()));
     kb?.on('keydown-LEFT', () => this.choosing && this.select(this.selected - 1));
     kb?.on('keydown-RIGHT', () => this.choosing && this.select(this.selected + 1));
     // Teclas 1 a 4: usar ese ataque directamente.
@@ -585,17 +590,17 @@ export class BattleScene extends Phaser.Scene {
     const gap = Math.max(4, Math.round(h * 0.014));
     const panelW = Math.round(Math.min(w * 0.35, Math.max(176, w * 0.25), 390));
     const panelH = Math.round(Phaser.Math.Clamp(h * 0.16, 50, 106));
-    const effectH = Math.round(Phaser.Math.Clamp(h * 0.115, 40, 88));
+    const effectH = Math.round(Phaser.Math.Clamp(h * 0.095, 36, 90));
     const img = this.backImg;
     const fw = img ? img.frame.realWidth : 320;
     const fh = img ? img.frame.realHeight : 240;
     const s = Math.min(w / fw, h / fh);
     const dw = this.trigal ? w : fw * s;
-    const dh = this.trigal ? h : fh * s;
+    const dh = this.trigal ? h * 1.13 : fh * s;
     const ox = Math.round((w - dw) / 2);
-    const oy = Math.round((h - dh) / 2);
+    const oy = Math.round(this.trigal ? h - dh : (h - dh) / 2);
     img?.setDisplaySize(dw, dh).setPosition(ox, oy);
-    this.trigal?.resize(w, h);
+    this.trigal?.resize(w, h, oy + dh * 0.467);
     if (this.backFill) {
       const sf = Math.max(w / fw, h / fh) * 1.1;
       this.backFill.setScale(sf).setPosition((w - fw * sf) / 2, (h - fh * sf) / 2);
@@ -608,41 +613,47 @@ export class BattleScene extends Phaser.Scene {
     this.backShade.fillRect(ox - 4, oy - 4, dw + 8, dh + 8);
 
     // Las criaturas, de pie en el centro de sus círculos claros.
-    const platE = this.trigal ? { x: w * 0.735, y: h * 0.59 } : { x: ox + PLATFORM.enemy.x * dw, y: oy + PLATFORM.enemy.y * dh };
-    const platP = this.trigal ? { x: w * 0.276, y: h * 0.78 } : { x: ox + PLATFORM.player.x * dw, y: oy + PLATFORM.player.y * dh };
+    const platE = this.trigal ? { x: w * 0.735, y: oy + dh * 0.605 } : { x: ox + PLATFORM.enemy.x * dw, y: oy + PLATFORM.enemy.y * dh };
+    const platP = this.trigal ? { x: w * 0.276, y: oy + dh * 0.807 } : { x: ox + PLATFORM.player.x * dw, y: oy + PLATFORM.player.y * dh };
     const playerH = Math.round(panelH * 1.14);
     this.panels.enemy.layout(panelW, panelH);
     this.panels.player.layout(panelW, playerH);
     this.panels.enemy.setPosition(w - margin - panelW / 2, margin + panelH / 2);
     this.panels.player.setPosition(margin + panelW / 2, h - margin - playerH / 2);
-    const panelLeft = w - margin - panelW;
-    const enemyTarget = dh * (this.trigal ? 0.32 : 0.24);
-    const enemyMax = Math.min(platE.y - margin, w * 0.275);
+    const enemyTarget = this.trigal ? h * 0.32 : dh * 0.24;
+    const enemyMax = Math.min(platE.y - panelH - margin - gap, w * 0.275);
     const enemyPx = pixelSize(Math.min(enemyTarget, enemyMax), enemyMax);
-    // Dejar el centro libre incluso al desplegar los cuatro movimientos.
-    platE.x = Math.min(platE.x, panelLeft - gap - enemyPx * 0.43);
     platP.y = Math.min(platP.y, h - margin - playerH - gap);
     const playerMax = Math.min(platP.y - margin, w * 0.37);
-    const playerPx = pixelSize(Math.min(dh * (this.trigal ? 0.42 : 0.33), enemyPx * 1.5, playerMax), playerMax);
+    const playerPx = pixelSize(Math.min(this.trigal ? h * 0.42 : dh * 0.33, enemyPx * 1.5, playerMax), playerMax);
     this.spritePx = { player: playerPx, enemy: enemyPx };
 
     this.home.enemy = { x: Math.round(platE.x), y: Math.round(platE.y) };
     this.home.player = { x: Math.round(platP.x), y: Math.round(platP.y) };
 
-    const bottom = h - margin - effectH - gap;
-    const available = bottom - (margin + panelH + gap * 2);
-    const btnH = Math.floor(Math.min(92, (available - 3 * gap) / 4));
-    const cx = panelLeft + panelW / 2;
+    // El terreno fija los pies del rival. El menú se ajusta al hueco inferior.
+    const cols = this.grid ? 2 : 1;
+    const rows = Math.ceil(this.moveButtons.length / cols);
+    const space = Math.max(3, Math.round(h * 0.009));
+    const bottom = h - margin - effectH - space;
+    const room = bottom - platE.y - h * 0.026;
+    const btnH = Math.floor(Math.min(this.grid ? h * 0.103 : h * 0.074, (room - (rows - 1) * space) / rows, 78));
+    const btnW = Math.round(Math.min(w * (this.grid ? 0.225 : 0.265), this.grid ? 270 : 326));
+    const menuW = cols * btnW + (cols - 1) * space;
+    const left = w - margin - menuW;
+    const cx = left + menuW / 2;
     this.moveButtons.forEach((b, i) => {
-      b.layout(panelW, btnH);
-      const row = this.moveButtons.length - 1 - i;
-      b.setPosition(cx, bottom - btnH / 2 - row * (btnH + gap));
+      const row = rows - 1 - Math.floor(i / cols);
+      b.layout(btnW, btnH);
+      b.setPosition(left + btnW / 2 + i % cols * (btnW + space), bottom - btnH / 2 - row * (btnH + space));
     });
-    this.effectBox.clear().fillStyle(0x101c25, 0.87)
-      .fillRoundedRect(panelLeft, h - margin - effectH, panelW, effectH, Math.min(18, effectH / 3));
-    this.effectText.setPosition(cx, h - margin - effectH / 2)
-      .setFontSize(Math.round(Phaser.Math.Clamp(h * 0.026, 11, 20)))
-      .setWordWrapWidth(panelW - 2 * gap);
+    this.effectBox.clear().fillStyle(0x101c25, 0.92)
+      .fillRoundedRect(left, h - margin - effectH, menuW, effectH, Math.min(16, effectH / 3));
+    this.moveStats.setPosition(cx, h - margin - effectH * 0.72)
+      .setFontSize(Math.round(Phaser.Math.Clamp(h * 0.029, 11, 22)));
+    this.effectText.setPosition(cx, h - margin - effectH * 0.30)
+      .setFontSize(Math.round(Phaser.Math.Clamp(h * 0.025, 10, 19)))
+      .setWordWrapWidth(menuW - gap * 2);
     this.ui = { panelW, effectH, margin, fs: Math.round(Phaser.Math.Clamp(h * 0.044, 14, 28)) };
     this.layoutMessage();
 
@@ -667,9 +678,12 @@ export class BattleScene extends Phaser.Scene {
     const move = this.moveButtons[this.selected]?.move;
     const effect = move && (move.status || move.stats?.length || move.heal || move.drain || move.recoil ||
       move.priority || move.highCrit || move.hits) ? move.description : '';
-    this.effectBox.setVisible(this.choosing && !!effect);
-    this.effectText.setVisible(this.effectBox.visible).setText(effect);
-    this.effectText.setScale(Math.min(1, (effectH - 6) / Math.max(1, this.effectText.height)));
+    const visible = this.choosing && !!move;
+    this.effectBox.setVisible(visible);
+    this.moveStats.setVisible(visible).setText(move ? 'Pot. ' + (move.power || '—') + '    ·    Prec. ' + move.accuracy + '%' : '');
+    this.moveStats.y = h - margin - effectH * (effect ? 0.72 : 0.5);
+    this.effectText.setVisible(visible && !!effect).setText(effect.replace(/^.*?\. (?=\S)/, ''));
+    this.effectText.setScale(Math.min(1, (effectH * 0.54) / Math.max(1, this.effectText.height)));
     this.tweens.killTweensOf(this.msgArrow);
     this.infoText.setText((this.faction?'La Estirpe':this.back.name) + '   ·   Turno ' + this.turn)
       .setColor(this.faction?'#e6f0ff':'#fff4d2').setFontSize(Math.round(fs * 0.84));
