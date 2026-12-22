@@ -14,6 +14,9 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-22 — Claude (ficha de Ferin)
+- Nueva ficha docs/FERIN.md con el concepto propuesto de la criatura principal y los prompts para probar sus dibujos. El juego no cambia.
+
 ## 2026-12-22 — Codex (relevos, experiencia y encuentros)
 - El combate muestra la experiencia y las subidas de nivel. Puedes elegir el relevo y decidir qué ataque olvidar cuando se llenan los cuatro huecos.
 - El rival y el soldado hablan antes del combate. Las criaturas recuperan su color salvo Creddie. El álbum y los sobres distinguen la rareza con el borde.
