@@ -1,9 +1,10 @@
+import { simulateTurn as finishTurn } from './simular-turno';
 // node tools/run-sim.mjs vueltas
 import { readFileSync } from 'node:fs';
 import '../src/data/edits';
 import { starters, settings, encounters, alphaMoves } from '../src/data/trigales';
 import { tiledProps, doorsOf, type ZoneMapData } from '../src/world/zoneMap';
-import { emptyProfile, startRun, camp, chooseCard, beginFight, finishTurn, openPack, battleFor,
+import { emptyProfile, startRun, camp, chooseCard, beginFight,  openPack, battleFor,
   useItem, restAtAlpha, type Profile, type Run, type Props } from '../src/world/partida';
 import { calcDamage } from '../src/battle/Battle';
 import { isDamaging } from '../src/data/moves';

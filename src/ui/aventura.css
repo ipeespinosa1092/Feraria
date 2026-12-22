@@ -28,3 +28,16 @@
 .adventure footer button{padding-inline:1.35vw;font-size:clamp(11px,1.55vw,17px)}
 .collection.adventure footer button[data-go="erase"]{background:#972c35;color:white}
 .collection.adventure footer button[data-go="restart"],.collection.adventure footer button[data-go="zero"]{background:#f7e6e1;color:#852d26}
+
+.collection.adventure .learn{padding:2vh 4vw;align-items:stretch}
+.learn .newMove,.collection .learn button[data-go]{display:flex;flex-direction:column;justify-content:center;gap:.45em;padding:1.6vmin;border-radius:1em;line-height:1.28;text-align:left}
+.learn .newMove{width:29%;background:#172a42;color:white;padding:2.6vmin}
+.learn .newMove strong{color:#8edfff;text-transform:uppercase;letter-spacing:.1em;font-size:.78em}
+.learn .knownMoves{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5vmin;flex:1;overflow:auto;touch-action:pan-y;padding:5px}
+.collection .learn button[data-go]{background:#fff;border:2px solid #dfded9}
+.collection .learn button[aria-pressed=true]{border-color:#2775b0;background:#e6f4ff}
+.learn b{font-size:1.2em}
+.learn span{font-size:.92em}
+.learn small{font-weight:400;font-size:.93em}
+.collection.adventure:has(.learn) header strong{visibility:hidden}
+.collection.adventure:has(.learn) footer button[data-go=skip]{background:#e8e8e6;color:#293545}

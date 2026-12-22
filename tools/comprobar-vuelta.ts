@@ -1,11 +1,13 @@
+import { simulateTurn as finishTurn } from './simular-turno';
 // node tools/run-sim.mjs comprobar-vuelta
 import assert from 'node:assert/strict';
 import '../src/data/edits';
 import { starters } from '../src/data/trigales';
 import { pool } from '../src/data/sobres';
 import { isDamaging } from '../src/data/moves';
-import { abandonRun, emptyProfile, startRun, recruit, camp, chooseCard, beginFight,
-  finishTurn, openPack, battleFor, switchTo, useItem, restAtAlpha, reserveSale, excess } from '../src/world/partida';
+import { createFighter } from "../src/battle/Battle";
+import { growth, finishTurn as settle, abandonRun, emptyProfile, startRun, recruit, camp, chooseCard, beginFight,
+   openPack, battleFor, switchTo, useItem, restAtAlpha, reserveSale, excess } from '../src/world/partida';
 
 const rng=()=>.42;
 const reload=<T>(p:T):T=>JSON.parse(JSON.stringify(p));
@@ -76,3 +78,36 @@ reserveSale(p,3);
 assert.equal(p.sales.length,1);
 assert(!excess(p));
 console.log('OK · Iniciales, sobres, guardado, hoguera, objetos, relevos, derrota ante el Alfa, reinicio y copias.');
+
+const trial=emptyProfile();
+startRun(trial,'pyrewt',['falkryo','axozap'].map(id=>({...first,id})),rng);
+const run=trial.run!;
+beginFight(trial,'Z4/rival',{tipo:'rival',niveles:'8,9'},rng);
+const duel=battleFor(run,rng);
+duel.player.hp=0;
+duel.enemy.hp-=4;
+assert.equal(settle(trial,duel,[],{replacement:2}),'relay');
+assert.equal(run.active,2);
+assert.equal(battleFor(run,rng).enemy.hp,duel.enemy.hp);
+for (const accept of [true,false]) {
+  const test=emptyProfile();
+  startRun(test,'pyrewt',[first],rng);
+  beginFight(test,'Z4/rival',{tipo:'rival',niveles:'8,9'},rng);
+  const team=test.run!.team;
+  const lead=team[0];
+  lead.fighter=createFighter(lead.fighter.data,11,lead.copy.iv);
+  lead.xp=8;
+  const battle=battleFor(test.run!,rng);
+  battle.enemy.hp=0;
+  const gains=growth(team,0);
+  assert.equal(gains[0].learned[0].name,'Chamuscar');
+  if (accept) gains[0].moves[2]=gains[0].learned[0];
+  assert.equal(settle(test,battle,[],{gains}),'relay');
+  const saved=reload(team);
+  assert.equal(saved[0].fighter.level,12);
+  assert.equal(saved[0].xp,9);
+  assert.equal(saved[1].xp,0.5);
+  assert.equal(saved[0].fighter.moves.some(m=>m.name==='Chamuscar'),accept);
+  assert.deepEqual(growth(saved,0)[0].learned,[]);
+}
+console.log('OK · Relevo manual, experiencia compartida, aprender y rechazar ataques.');

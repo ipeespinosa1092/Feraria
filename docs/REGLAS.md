@@ -25,8 +25,11 @@ Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido 19-12-2026] Rivales del mapa 1: el rival lleva 2 criaturas, el soldado de la Estirpe 3 (niveles 11, 11 y 12) y el jefe (Creddie, nivel 14) lucha solo. Lo mismo vale para la criatura dominante o el inicial sombreado de cada mapa: lucha sola pero tiene que costar, que haya que jugar bien. Lo compensa un refuerzo por estar corrompido. [en prueba] Los refuerzos provisionales sin rangos se detallan debajo.
 - [decidido] Desde el mapa 2 eliges camino: cambia parte de las criaturas y el maestro, no el tipo dominante.
 
+- [hecho 22-12-2026] En el mapa 1 solo Creddie aparece en sombra. Las criaturas salvajes comunes combaten al tocarlas. Ante el rival y el soldado, pulsa acción para hablar y confirma el diálogo para luchar.
+- [hecho 22-12-2026] Al caer la criatura activa, eliges entre las que siguen con vida sin gastar otro turno. La barra azul muestra el progreso de experiencia de la activa. Cada victoria sobre una criatura anuncia el reparto y las subidas de nivel.
+
 ### Ajustes de prueba del mapa 1 · 20-12-2026
-- [decidido para probar] Las sombras comunes tienen la mitad de vida. Poción recupera media vida y Revivir devuelve la mitad. La primera entrada al Pastizal del Alfa recupera al equipo una vez sin asegurar cartas.
+- [decidido para probar] Las criaturas salvajes comunes tienen la mitad de vida. Poción recupera media vida y Revivir devuelve la mitad. La primera entrada al Pastizal del Alfa recupera al equipo una vez sin asegurar cartas.
 - [en prueba] Cada enemigo derrotado aporta 1 punto a la criatura activa y 0,5 al resto. Los niveles 6 a 15 se alcanzan con 1 · 2 · 3 · 3,5 · 4 · 5 · 9 · 12 · 14 · 16 puntos, respectivamente. El Alfa tiene un 55 % más de vida y un 15 % más en el resto. Creddie tiene un 52 % más de vida, un 6 % más de ataque y un 15 % más de defensa y velocidad. Los equipos y ataques son provisionales. El Alfa y Creddie pueden usar su curación una vez cada uno.
 - [decidido para probar] Sobres con cuatro comunes y tres raras, pesos 70 y 25 por especie, y Capynap al 0,27 % por sobre. Falta la épica. Al superar cinco copias se elige cuál apartar, sin cobrar hasta definir el precio.
 - [decidido] Partida nueva permite borrar toda la aventura local y volver a elegir inicial. Reiniciar vuelta conserva las cartas aseguradas y el inicial.
@@ -71,7 +74,7 @@ Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido] Experiencia: la criatura que lucha se lleva la experiencia entera y el resto del equipo la mitad.
 
 ## 4. Ataques
-- [hecho] Cada especie aprende ataques por nivel (`datos/aprendizaje.csv`); en combate usa los 4 últimos que ha aprendido hasta su nivel.
+- [hecho] Las especies con aprendizaje por nivel (`datos/aprendizaje.csv`) empiezan con los últimos cuatro ataques disponibles. En la aventura se avisa al aprender uno nuevo. Si ya hay cuatro, eliges cuál olvidar o rechazas el nuevo.
 - [hecho] Discos de ataque (`datos/discos.csv`): enseñan un ataque y no se gastan. Cada criatura puede usar los discos de su tipo y de los tipos que se le asignen.
 - [decidido] Recordador de movimientos gratuito, desde el menú de la criatura: elige cuáles de los ataques aprendidos lleva.
 - [decidido] Dos copias de la misma criatura pueden llevar ataques distintos.
@@ -100,7 +103,7 @@ Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido 16-12-2026] Legendarias: 6, todas de doble tipo; sus 6 tipos principales y sus 6 secundarios son distintos y cubren los 12 tipos. En los mapas finales (10, 11 y 12) y Feraxis fuera de mapa. Nunca en sobres.
 - [decidido 16-12-2026] Míticas: 12 familias de 3 etapas, una por tipo principal y una por mapa (ver 8).
 - [decidido 16-12-2026] Tipos principales equilibrados: 22-26 cartas de cada tipo principal. Cada mapa, ~55-65 % de su tipo dominante.
-- [decidido 16-12-2026] Bordes: común bronce, rara plata, épica oro, mítica morado, legendaria multicolor (intercambiados respecto a antes).
+- [hecho en el álbum y los sobres 22-12-2026] Bordes: común bronce, rara plata, épica oro, mítica morado, legendaria multicolor (intercambiados respecto a antes).
 
 ## 7. Conseguir cartas
 - [decidido 16-12-2026] Dentro del mapa ya no hay elecciones: lo normal es encontrar **sobres**, que dan 1 sola carta al azar del mapa (cuanto más rara, menos probable). Unos 2-3 sobres por vuelta. Motivo: el mapa 1 solo tiene 8 cartas conseguibles (5 comunes, 2 raras, 1 épica); elegir 1 de 3 entre tan pocas no era una decisión real.

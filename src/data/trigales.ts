@@ -4,6 +4,18 @@ import type { CreatureData } from './creatures';
 export const starters = ['glidelon','pyrewt','axozap','bouldrino','falkryo','cuprynx'];
 export const thresholds = [1,2,3,3.5,4,5,9,12,14,16];
 export const levelAt = (xp: number) => 5 + thresholds.filter(n => n <= xp).length;
+export function xpFraction(xp: number) {
+  const index = thresholds.findIndex(t => t > xp);
+  if (index < 0) return 1;
+  const start = thresholds[index - 1] ?? 0;
+  return (xp - start) / (thresholds[index] - start);
+}
+
+export const challenges: Record<string, string> = {
+  rival: 'Rival · ¡También vas al molino! Antes de seguir, veamos cuánto ha mejorado tu equipo.',
+  orden: 'Soldado de la Estirpe · No darás un paso más. Creddie nos pertenece.',
+};
+
 export const bossBoost = { hp: 1.52, alphaHp: 1.55, stats: 1.15, bossAttack: 1.06 };
 export const squadLimit = 5;
 

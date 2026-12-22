@@ -1,7 +1,8 @@
 import { shadowFrame } from '../ui/estirpe';
-import { battleFor, finishTurn, switchTo, species } from '../world/partida';
+import { battleFor, finishTurn, growth, switchTo, species, type TurnChoices, type Run } from '../world/partida';
 import { profile, save } from '../world/guardado';
-import { teamPanel } from '../ui/aventura';
+import { LEARN_RULES } from '../data/learnsets';
+import { teamPanel, learnPanel, pickReplacement } from '../ui/aventura';
 import { Button } from '../ui/Button';
 import Phaser from 'phaser';
 import { Battle, createFighter, type BattleEvent, type Side } from '../battle/Battle';
@@ -168,7 +169,12 @@ export class BattleScene extends Phaser.Scene {
     this.input.on('pointerdown', () => this.advance());
     const kb = this.input.keyboard;
     // Mientras eliges: flechas arriba/abajo cambian de ataque y Enter/Espacio lo usa.
-    const confirm = () => (this.choosing ? this.chooseMove(this.selected) : this.advance());
+    const confirm = (event: KeyboardEvent) => {
+      event.preventDefault();
+      if (event.repeat) return;
+      if (this.choosing) void this.chooseMove(this.selected);
+      else this.advance();
+    };
     kb?.on('keydown-ENTER', confirm);
     kb?.on('keydown-SPACE', confirm);
     // En una cuadrícula 2×2 las dos flechas del eje alternan entre los dos extremos.
@@ -223,8 +229,8 @@ export class BattleScene extends Phaser.Scene {
     const id = this.battle.fighter(side).data.id;
     const animated = this.textures.exists(motionKey(id));
     const key = animated ? motionKey(id) : spriteKey(id);
-    const dark = side === 'enemy' && ((this.ids.preview && !this.ids.previewColor) ||
-      (this.ids.campaign && ['borron','jefe','alfa'].includes(profile().run!.fight!.kind)));
+    const dark = side === 'enemy' && (this.ids.campaign ? profile().run!.fight!.kind === 'jefe'
+      : this.ids.preview && !this.ids.previewColor && id === 'creddie');
     const sprite = this.sprites[side];
     sprite.setTexture(dark ? shadowFrame(this, key) : key, animated ? 0 : undefined).setAlpha(1).clearTint();
     sprite.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
@@ -255,6 +261,10 @@ export class BattleScene extends Phaser.Scene {
     const f = this.battle.fighter(side);
     const panel = new HpPanel(this, this.displayName(side), f.data.type, f.level, f.hp, f.maxHp, side === 'player', side==='enemy' && this.faction);
     if (f.status) panel.setStatus(f.status);
+    if (side === 'player' && this.ids.campaign) {
+      const run = profile().run!;
+      panel.setExperience(run.team[run.active].xp);
+    }
     return panel.setDepth(DEPTH_UI);
   }
 
@@ -365,12 +375,54 @@ export class BattleScene extends Phaser.Scene {
     await this.intro(incoming);
   }
 
+  private async postTurn(run: Run): Promise<TurnChoices> {
+    const choices: TurnChoices = {};
+    if (!this.battle.isOver) return choices;
+    if (this.battle.winner === 'player') {
+      const gains = choices.gains = growth(run.team, run.active);
+      const lead = run.team[run.active];
+      const active = gains[run.active];
+      this.showRecipient('player');
+      this.setMessage(lead.fighter.data.name+' gana 1 EXP.' + (run.team.length > 1 ? ' Cada compañero gana 0,5 EXP.' : ''));
+      await this.panels.player.awardXp(lead.xp,active.xp);
+      await this.waitTap();
+      const upgrades = gains.flatMap((g,i) => g.level > run.team[i].fighter.level ?
+        [run.team[i].fighter.data.name+' · Nv. '+g.level] : []);
+      for (let i=0; i<upgrades.length; i+=2) await this.say('¡Subida de nivel! '+upgrades.slice(i,i+2).join('   /   '));
+      for (const [i,g] of gains.entries()) {
+        const name = run.team[i].fighter.data.name;
+        for (const move of g.learned) {
+          if (g.moves.some(m => m.id === move.id)) continue;
+          if (g.moves.length < LEARN_RULES.maxKnown) {
+            g.moves.push(move);
+            await this.say('¡'+name+' ha aprendido '+move.name+'!');
+          } else {
+            await this.wait(1); // La tecla que cerró el aviso no debe seleccionar un botón.
+            const index = await learnPanel(this,name,g.moves,move);
+            if (index === null) continue;
+            const forgotten = g.moves[index];
+            g.moves[index] = move;
+            await this.say(name+' olvida '+forgotten.name+' y aprende '+move.name+'.');
+          }
+        }
+      }
+    }
+    if (this.battle.player.hp <= 0 && run.team.some((m,i) => i !== run.active && m.fighter.hp > 0)) {
+      this.setMessage('');
+      run.team[run.active].fighter = this.battle.player;
+      await this.wait(1);
+      choices.replacement = await pickReplacement(this,run);
+    }
+    return choices;
+  }
+
   private async resolveTurn(events: BattleEvent[]): Promise<void> {
     for (let i = 0; i < events.length; i++) await this.playEvent(events[i], events[i + 1]);
 
     if(this.ids.campaign) {
       const p=profile();
-      const result=finishTurn(p,this.battle,events);
+      const choices = await this.postTurn(p.run!);
+      const result=finishTurn(p,this.battle,events,choices);
       save();
       if(result==='relay') { await this.relay([...this.fainted]); return; }
       if(result==='map') { this.scene.start('Zone',{mapId:'mapa1'}); return; }
@@ -436,7 +488,7 @@ export class BattleScene extends Phaser.Scene {
         else if (!ev.crit) await this.waitTap();
         break;
       case 'hits':
-        await this.say(fill(BATTLE_TEXT.hits, { x: String(ev.count) }));
+        if (ev.count > 1) await this.say(fill(BATTLE_TEXT.hits, { x: String(ev.count) }));
         break;
       case 'hp':
         if (ev.reason === 'burn' || ev.reason === 'poison') await this.fx.play(EFFECT_ANIMS[ev.reason], ev.side);
@@ -633,7 +685,7 @@ export class BattleScene extends Phaser.Scene {
     this.breathe[side]?.stop();
     const s = this.sprites[side];
     s.setScale(this.baseScale(side));
-    if(side==='enemy' && this.ids.campaign && ['borron','jefe','alfa'].includes(profile().run!.fight!.kind)) {
+    if(side==='enemy' && this.ids.campaign && profile().run!.fight!.kind === 'jefe') {
       s.setTexture(spriteKey(this.battle.enemy.data.id));
       for(let i=0;i<24;i++) {
         const a=i*Math.PI/12;
@@ -695,7 +747,7 @@ export class BattleScene extends Phaser.Scene {
     // Las criaturas, de pie en el centro de sus círculos claros.
     const platE = this.trigal ? { x: w * 0.735, y: oy + dh * 0.605 } : { x: ox + PLATFORM.enemy.x * dw, y: oy + PLATFORM.enemy.y * dh };
     const platP = this.trigal ? { x: w * 0.276, y: oy + dh * 0.807 } : { x: ox + PLATFORM.player.x * dw, y: oy + PLATFORM.player.y * dh };
-    const playerH = Math.round(panelH * 1.14);
+    const playerH = Math.round(panelH * 1.32);
     this.panels.enemy.layout(panelW, panelH);
     this.panels.player.layout(panelW, playerH);
     this.panels.enemy.setPosition(w - margin - panelW / 2, margin + panelH / 2);

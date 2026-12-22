@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { thresholds, xpFraction, levelAt } from '../data/trigales';
 import { BATTLE_UI } from '../data/battleConfig';
 import type { StatusId } from '../data/moves';
 import type { TypeId } from '../data/types';
@@ -13,6 +14,9 @@ export class HpPanel extends Phaser.GameObjects.Container {
   private levelText: Phaser.GameObjects.Text;
   private hpText: Phaser.GameObjects.Text;
   private chip: TypeChip;
+  private xpTrack: Phaser.GameObjects.Graphics;
+  private xpLabel: Phaser.GameObjects.Text;
+  private xpRatio = 0;
   private maxHp: number;
   private shownHp: number; // vida que se está mostrando (baja poco a poco)
   private barGeom = { x: 0, y: 0, w: 1, h: 1 };
@@ -40,25 +44,29 @@ export class HpPanel extends Phaser.GameObjects.Container {
     this.chip = new TypeChip(scene, type);
     this.badgeBg = scene.add.graphics();
     this.badgeText = text({ fontStyle: '700' }).setOrigin(0.5, 0.5);
-    this.add([this.bg, this.bar, this.nameText, this.levelText, this.chip, this.hpText, this.badgeBg, this.badgeText]);
+    this.xpTrack = scene.add.graphics().setVisible(showHp);
+    this.xpLabel = text({fontStyle:'700', color:'#94dcff'}).setText('EXP').setOrigin(0,0.5).setVisible(showHp);
+    this.add([this.bg, this.bar, this.nameText, this.levelText, this.chip, this.hpText, this.badgeBg, this.badgeText, this.xpTrack, this.xpLabel]);
     scene.add.existing(this);
   }
 
   layout(w: number, h: number): void {
     this.setSize(w, h);
+    const fullHeight = h;
+    if (this.hpText.visible) h = Math.round(h * 0.82);
     const pad = Math.round(h * 0.12);
     const fs = Math.round(Math.min(h * 0.215, w * 0.085));
     this.bg.clear();
     this.bg.fillStyle(COLORS.shadow, 0.14);
-    this.bg.fillRoundedRect(-w / 2 + 2, -h / 2 + 4, w, h, 16);
+    this.bg.fillRoundedRect(-w / 2 + 2, -fullHeight / 2 + 4, w, fullHeight, 16);
     this.bg.fillStyle(this.dark ? 0 : 0x101c25, this.dark ? 0.96 : 0.86);
-    this.bg.fillRoundedRect(-w / 2, -h / 2, w, h, 16);
+    this.bg.fillRoundedRect(-w / 2, -fullHeight / 2, w, fullHeight, 16);
 
     this.bg.lineStyle(this.dark ? 2 : 1, 0xe6f0ff, this.dark ? 1 : 0.42);
-    this.bg.strokeRoundedRect(-w / 2, -h / 2, w, h, 16);
+    this.bg.strokeRoundedRect(-w / 2, -fullHeight / 2, w, fullHeight, 16);
     const left = -w / 2 + pad;
     const right = w / 2 - pad;
-    const row1 = -h / 2 + pad + fs * 0.6;
+    const row1 = -fullHeight / 2 + pad + fs * 0.6;
     const chipD = Math.round(fs * 1.15);
     this.chip.setDiameter(chipD).setPosition(left + chipD / 2, row1);
     this.nameText.setFontSize(fs).setPosition(left + chipD + 8, row1);
@@ -69,11 +77,45 @@ export class HpPanel extends Phaser.GameObjects.Container {
     const barH = Math.max(6, Math.round(h * 0.115));
     const row2 = !this.hpText.visible && !this.status ? h * 0.19 : row1 + fs * 0.6 + pad * 0.52 + barH / 2;
     this.barGeom = { x: left, y: row2 - barH / 2, w: right - left, h: barH };
-    const row3 = h / 2 - pad - fs * 0.45;
+    const row3 = h - fullHeight / 2 - pad - fs * 0.35;
     this.hpText.setFontSize(Math.round(fs * 0.85)).setPosition(right, row3);
     this.badgeGeom = { x: left, y: row3, fs: Math.round(fs * 0.7) };
+    this.xpLabel.setFontSize(Math.max(8,Math.round(fs*0.58))).setPosition(left, fullHeight * 0.36);
+    this.drawXp();
     this.redrawBar();
     this.redrawBadge();
+  }
+
+  setExperience(xp: number) {
+    this.xpRatio = xpFraction(xp);
+    this.drawXp();
+  }
+
+  private drawXp() {
+    if (!this.xpLabel.visible) return;
+    const x = this.xpLabel.x + this.xpLabel.width + 5;
+    const w = -this.xpLabel.x - x;
+    const h = Math.max(4, Math.round(this.height * 0.049));
+    const y = this.xpLabel.y - h/2;
+    this.xpTrack.clear().fillStyle(0xffffff,0.22).fillRoundedRect(x,y,w,h,h/2);
+    if (this.xpRatio > 0) this.xpTrack.fillStyle(0x54c5ff).fillRoundedRect(x,y,Math.max(h,w*this.xpRatio),h,h/2);
+  }
+
+  async awardXp(from: number, to: number) {
+    const stops = thresholds.filter(t => t > from && t <= to);
+    if (!stops.includes(to)) stops.push(to);
+    for (const stop of stops) {
+      const target = thresholds.includes(stop) ? 1 : xpFraction(stop);
+      if (target > this.xpRatio) await new Promise<void>(resolve => {
+        this.scene.tweens.addCounter({
+          from:this.xpRatio, to:target, duration:440, ease:'Sine.easeOut',
+          onUpdate: tween => { this.xpRatio = tween.getValue() ?? target; this.drawXp(); },
+          onComplete: () => resolve(),
+        });
+      });
+      this.levelText.setText('Nv. ' + levelAt(stop));
+      this.setExperience(stop);
+    }
   }
 
   /** Marca de estado (quemado, envenenado…) junto a la vida. null = sin estado. */

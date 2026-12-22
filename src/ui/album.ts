@@ -12,7 +12,7 @@ const storage = 'feraria.sobres.prueba.v1';
 const art = (id: string) => 'assets/ilustraciones/' + id + '.png';
 const icon = (type: string) => '<img alt="' + type + '" src="assets/tipos/' + type + '.png">';
 const number = (c: Card) => '#' + String(catalogue.indexOf(c) + 1).padStart(3, '0');
-const labels: Record<string,string> = { comun:'Común', rara:'Rara', epica:'Épica', mitica:'Mítica', inicial:'Inicial' };
+const labels: Record<string,string> = { comun:'Común', rara:'Rara', epica:'Épica', mitica:'Mítica', inicial:'Inicial', legendaria:'Legendaria' };
 const escape = (s: string) => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 
 export function face(c: Card, copy?: Copy) {
@@ -26,7 +26,7 @@ export function face(c: Card, copy?: Copy) {
     return !move.name && m ? { name:m.name, info:m.description, power:m.power, type:m.type } : move;
   }).map(m => `<span class="attack">${icon(m.type)}
     <span><b>${escape(m.name || 'Por definir')}</b><small>${escape(m.info)}</small></span><strong>${m.power || '—'}</strong></span>`).join('');
-  return `<span class="card ${copy?.shiny ? 'shine' : ''}" style="--type:${color}">
+  return `<span data-rarity="${c.rarity}" class="card ${copy?.shiny ? 'shine' : ''}" style="--type:${color}">
     <span class="face"><span class="identity"><b>${hp}<small>Nv. ${level}</small></b>
     <strong>${escape(c.name)}</strong><span>${c.types.map(icon).join('')}<small>D</small></span></span>
     <span class="illustration"><img src="${art(c.id)}" alt=""></span>

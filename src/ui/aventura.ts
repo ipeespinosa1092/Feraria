@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { byId, maxCopies, type Copy } from '../data/sobres';
 import { starters, squadLimit } from '../data/trigales';
+import type { MoveData } from '../data/moves';
 import { BATTLE_UI } from '../data/battleConfig';
 import { canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, switchTo, type Run } from '../world/partida';
 import { profile, save, resetAdventure } from '../world/guardado';
@@ -41,6 +42,14 @@ function panel(scene:Phaser.Scene,view:()=>View,click:Click,escape?:string) {
   d.oncancel=e=>e.preventDefault();
   d.onkeydown=e=>{
     e.stopPropagation();
+    if (e.repeat && (e.key==='Enter' || e.key===' ')) e.preventDefault();
+    if (e.key.startsWith('Arrow')) {
+      const choices = [...d.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+      const index = choices.indexOf(document.activeElement as HTMLButtonElement);
+      const step = e.key==='ArrowRight' || e.key==='ArrowDown' ? 1 : -1;
+      choices[(index+step+choices.length)%choices.length]?.focus();
+      e.preventDefault();
+    }
     if(e.key==='Escape' && escape) { e.preventDefault(); click(escape,close,refresh); }
   };
   d.onclick=e=>{
@@ -142,6 +151,49 @@ function members(r:Run,mode:string) {
       picture(f.data.id)+'<b>'+f.data.name+'</b><small>Nv. '+f.level+status+'</small>'+
       '<progress value="'+f.hp+'" max="'+f.maxHp+'"></progress><span>'+f.hp+' / '+f.maxHp+' PS</span></button>';
   }).join('')+'</div>';
+}
+
+export function pickReplacement(scene: Phaser.Scene, run: Run): Promise<number> {
+  return new Promise(resolve => {
+    panel(scene, () => ({
+      title: 'Elige a quién sacar',
+      body: members(run, 'team'),
+      foot: 'Solo pueden entrar las criaturas con vida.',
+    }), (id, close) => {
+      const index = Number(id);
+      if (index === run.active || !run.team[index]?.fighter.hp) return;
+      close();
+      resolve(index);
+    });
+  });
+}
+
+function moveSummary(move: MoveData) {
+  const clean = (text: string) => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  return '<b>'+clean(move.name)+'</b><span>'+move.type+' · Pot. '+(move.power || '—')+' · Prec. '+move.accuracy+'%</span><small>'+clean(move.description)+'</small>';
+}
+
+export function learnPanel(scene: Phaser.Scene, name: string, moves: MoveData[], next: MoveData): Promise<number | null> {
+  return new Promise(resolve => {
+    let choice = -1;
+    panel(scene, () => ({
+      title: name+' quiere aprender '+next.name,
+      style: 'learn',
+      body: '<div class="newMove"><strong>Nuevo ataque</strong>'+moveSummary(next)+'</div>'+
+        '<div class="knownMoves">'+moves.map((move,i) =>
+          '<button data-go="'+i+'" aria-pressed="'+(choice===i)+'">'+moveSummary(move)+'</button>').join('')+'</div>',
+      foot: button('skip','No aprender') + (choice < 0 ? 'Elige qué ataque olvidar' : button('learn','Olvidar '+moves[choice].name)),
+    }), (id,close,refresh) => {
+      if (id==='skip' || id==='learn') {
+        close();
+        resolve(id==='skip' ? null : choice);
+      } else {
+        choice=Number(id);
+        refresh();
+        document.querySelector<HTMLButtonElement>('dialog .learn [aria-pressed="true"]')?.focus();
+      }
+    });
+  });
 }
 
 export function teamPanel(scene:Phaser.Scene,done:()=>void,swap?:(index:number)=>void) {

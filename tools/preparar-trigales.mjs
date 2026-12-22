@@ -50,7 +50,7 @@ for(let y=13*T;y<14*T;y++) for(let x=T;x<2*T;x++){
 const sendero=readPNG(dir+'sendero.png');
 place(sendero,[13*T,14*T,2*T,T],PIECES.tramo.rect,1);
 place(sendero,[13*T,14*T,56,T],PIECES.poste.rect,2);
-// Siluetas de las criaturas reales del encuentro, con el fondo transparente.
+// Las criaturas conservan sus colores, salvo Creddie bajo el control de la Estirpe.
 for(let y=0;y<T;y++) for(let x=0;x<T;x++) atlas.set(7*T+x,13*T+y,[240,60,45,150]);
 shadows.forEach((name,i)=>{
   const src=readPNG('public/assets/criaturas/'+name+'.png');
@@ -58,6 +58,7 @@ shadows.forEach((name,i)=>{
   let left=src.w,top=src.h,right=0,bottom=0;
   for(let y=0;y<src.h;y++) for(let x=0;x<src.w;x++) if(opaque(x,y)){
     left=Math.min(x,left);right=Math.max(x,right);top=Math.min(y,top);bottom=Math.max(y,bottom);
+    if(name!=='creddie') continue;
     const [r,g,b]=src.get(x,y);
     const edge=!opaque(x+1,y)||!opaque(x-1,y)||!opaque(x,y+1)||!opaque(x,y-1);
     const light=(r+2*g+b)/4;

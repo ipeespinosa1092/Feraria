@@ -110,6 +110,13 @@ if (errors.length) throw new Error(`Tablas de aprendizaje (carpeta datos/):\n${e
 
 // ----- Consultas -----
 
+/** Solo novedades del intervalo. Una decisión anterior nunca se deshace al subir nivel. */
+export function movesBetween(id: string, before: number, after: number) {
+  if (movesForMap[id]) return [];
+  const entries = LEARNSETS[id === 'pyrewt' ? 'magmanis' : id] ?? [];
+  return entries.filter(e => before < e.level && e.level <= after).map(e => e.moveId);
+}
+
 /** Los ataques que sabe una criatura a un nivel: los últimos 4 aprendidos hasta ese nivel. */
 export function knownMovesAt(creatureId: string, level: number): string[] {
   if(movesForMap[creatureId]) return movesForMap[creatureId];

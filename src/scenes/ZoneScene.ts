@@ -1,3 +1,4 @@
+import { challenges } from '../data/trigales';
 import { profile, save } from '../world/guardado';
 import { restAtAlpha, beginFight, camp, openPack, type Run } from '../world/partida';
 import { resolveCopies, packPanel, teamPanel } from '../ui/aventura';
@@ -440,7 +441,7 @@ export class ZoneScene extends Phaser.Scene {
         }
         if (this.isBlocked(nx, ny)) {
           const t=this.thingInFront();
-          if(t && ['borron','rival','orden','jefe'].includes(String(t.props.tipo))) this.interact(t);
+          if(t && ['borron','jefe'].includes(String(t.props.tipo))) this.interact(t);
           break;
         } // se gira, pero no se mueve
         this.from = { ...this.tile };
@@ -483,7 +484,7 @@ export class ZoneScene extends Phaser.Scene {
 
   private crossDoor(door: ZoneDoor): void {
     if(door.locked) {
-      this.hud.showMessage(this.zoneId==='Z3'?'Abre el sobre de la Era antes de salir.':'Vence a los rivales de esta zona para despejar las sombras.');
+      this.hud.showMessage(this.zoneId==='Z3'?'Abre el sobre de la Era antes de salir.':'Vence a los rivales de esta zona para despejar el camino.');
       this.dirInput.clear();
       return;
     }
@@ -640,11 +641,16 @@ export class ZoneScene extends Phaser.Scene {
       this.refreshZone();
       this.hud.showMessage((item==='revivir'?'Revivir':'Poción')+' guardado en Equipo y mochila.');
     } else if(['borron','rival','orden','alfa','jefe'].includes(String(props.tipo))) {
-      beginFight(profile(),key,props);
-      save();
-      this.locked=true;
-      this.scene.stop('ZoneHud');
-      this.scene.start('Battle',{campaign:true});
+      const fight = () => {
+        beginFight(profile(),key,props);
+        save();
+        this.locked=true;
+        this.scene.stop('ZoneHud');
+        this.scene.start('Battle',{campaign:true});
+      };
+      const line = challenges[String(props.tipo)];
+      if (line) this.hud.showMessage(line, fight);
+      else fight();
     }
   }
 

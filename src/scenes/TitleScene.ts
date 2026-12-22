@@ -1,3 +1,7 @@
+import { profile, rehearsal } from '../world/guardado';
+import { startRun,beginFight } from '../world/partida';
+import { rollIVs } from '../data/individuals';
+import { createFighter } from '../battle/Battle';
 import Phaser from 'phaser';
 import { animatedSpecies } from '../ui/CreatureMotion';
 import { Button } from '../ui/Button';
@@ -23,6 +27,20 @@ export class TitleScene extends Phaser.Scene {
     // Demostración local independiente del guardado de la aventura.
     const query = new URLSearchParams(location.search);
     const demo = query.get('combate');
+    if (rehearsal) {
+      const p=profile();
+      startRun(p,'pyrewt',['falkryo','axozap'].map(id=>({id,iv:rollIVs(),shiny:false})));
+      beginFight(p,'Z4/rival',{tipo:'rival', niveles:'8,9'});
+      const run=p.run!;
+      const lead=run.team[0];
+      if (demo==='experiencia') {
+        lead.xp=8;
+        lead.fighter=createFighter(lead.fighter.data,11,lead.copy.iv);
+        run.fight!.foes[0].hp=1;
+      } else lead.fighter.hp=1;
+      this.scene.start('Battle',{campaign:true});
+      return;
+    }
     if (import.meta.env.DEV && (demo === 'cuatro' || demo === 'tres' || demo === 'dos')) {
       const player = query.get('equipo') ?? '';
       const rival = query.get('rival') ?? '';

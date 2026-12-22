@@ -2,7 +2,9 @@ import { emptyProfile, type Profile } from './partida';
 
 // La partida normal y las pruebas con salto de zona nunca comparten recompensas.
 const key = 'feraria.mapa1.v1' + (new URLSearchParams(location.search).get('dev')==='1' ? '.dev' : '');
-let memory: Profile | undefined;
+const demo = new URLSearchParams(location.search).get('combate') ?? '';
+export const rehearsal = import.meta.env.DEV && ['experiencia','relevo'].includes(demo);
+let memory: Profile | undefined = rehearsal ? emptyProfile() : undefined;
 let failed = false;
 function warn() {
   if(failed) return;
@@ -21,7 +23,7 @@ export function profile():Profile {
   return memory??=emptyProfile();
 }
 export function save() {
-  if(!memory || failed) return;
+  if(rehearsal || !memory || failed) return;
   try { localStorage.setItem(key,JSON.stringify(memory)); }
   catch { warn(); }
 }
@@ -29,6 +31,7 @@ export function save() {
 // Descartar solo la aventura actual, nunca otras claves del navegador.
 export function resetAdventure() {
   const clean=emptyProfile();
+  if (rehearsal) { memory=clean; return true; }
   try {
     localStorage.setItem(key,JSON.stringify(clean));
     failed=false;

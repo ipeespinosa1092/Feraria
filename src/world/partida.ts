@@ -2,6 +2,7 @@ import { Battle, createFighter, type Fighter, type Rng, type BattleEvent } from 
 import { getCreature, type CreatureData } from '../data/creatures';
 import { rollIVs } from '../data/individuals';
 import { maxCopies, drawPack, type Collection, type Copy } from '../data/sobres';
+import { movesBetween } from '../data/learnsets';
 import { getMove } from '../data/moves';
 import { alphaMoves, settings, lineup, bossBoost, levelAt, squadLimit, wild } from '../data/trigales';
 import type { Dir } from './DirectionInput';
@@ -141,20 +142,31 @@ export function battleFor(r:Run,rng:Rng=Math.random) {
   return b;
 }
 
-function gain(m:Member,amount:number) {
-  m.xp+=amount;
-  const level=levelAt(m.xp);
+export function growth(team: Member[], active: number) {
+  return team.map(({fighter, xp}, i) => {
+    const amount = i === active ? 1 : 0.5;
+    const level = levelAt(xp + amount);
+    const moves = [...fighter.moves];
+    const learned = movesBetween(fighter.data.id, fighter.level, level).map(getMove);
+    return { amount, xp: xp + amount, level, moves, learned };
+  });
+}
+
+export type TurnChoices = { gains?: ReturnType<typeof growth>; replacement?: number };
+
+function gain(m:Member, choice: ReturnType<typeof growth>[number]) {
+  m.xp = choice.xp;
   const f=m.fighter;
-  if(level===f.level) return;
-  const next=createFighter(f.data,level,f.ivs);
+  if(choice.level===f.level) return;
+  const next=createFighter(f.data,choice.level,f.ivs);
   if(f.hp>0) f.hp+=next.maxHp-f.maxHp;
   f.maxHp=next.maxHp;
-  f.level=level;
-  f.moves=next.moves;
+  f.level=choice.level;
+  f.moves=choice.moves;
 }
 
 /** Tras cada turno, tanto en el juego como en el simulador. */
-export function finishTurn(p:Profile,b:Battle,events:BattleEvent[]) {
+export function finishTurn(p:Profile,b:Battle,events:BattleEvent[], choices:TurnChoices) {
   const r=p.run!;
   const fight=r.fight!;
   r.team[r.active].fighter=b.player;
@@ -166,17 +178,17 @@ export function finishTurn(p:Profile,b:Battle,events:BattleEvent[]) {
   if(!b.isOver) return 'turn';
   if(b.winner==='player') {
     fight.foes.shift();
-    r.team.forEach((m,i)=>gain(m,i===r.active?1:0.5));
+    const gains = choices.gains!;
+    r.team.forEach((m,i)=>gain(m,gains[i]));
   }
   if(b.player.hp<=0) {
-    const next=r.team.findIndex(m=>m.fighter.hp>0);
-    if(next<0) {
+    if(!r.team.some(m=>m.fighter.hp>0)) {
       p.lost=r.pending.length;
       p.run=undefined;
       p.ending='loss';
       return 'loss';
     }
-    switchTo(r,next);
+    if(choices.replacement === undefined || !switchTo(r,choices.replacement)) throw Error('Falta elegir una criatura viva');
   }
   if(fight.foes.length) {
     see(p,fight.foes[0].data.id);

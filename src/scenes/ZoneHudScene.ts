@@ -40,6 +40,7 @@ export class ZoneHudScene extends Phaser.Scene {
   private msgText!: Phaser.GameObjects.Text;
   private msgHint!: Phaser.GameObjects.Text;
   private msgOpenedAt = 0;
+  private onContinue?: () => void;
 
   private devBtn: Button | null = null;
   private devPanel: Phaser.GameObjects.Container | null = null;
@@ -51,6 +52,7 @@ export class ZoneHudScene extends Phaser.Scene {
 
   init(data: HudData): void {
     this.zoneLabelTween=null;
+    this.onContinue=undefined;
     this.zone = data.zone;
     this.dirInput = data.input;
     this.msgBox = null;
@@ -164,9 +166,10 @@ export class ZoneHudScene extends Phaser.Scene {
     });
   }
 
-  showMessage(text: string): void {
+  showMessage(text: string, onContinue?: () => void): void {
+    this.onContinue = onContinue;
     this.msgText.setText(text);
-    this.msgHint.setText(this.touch ? 'Toca para seguir' : 'Espacio para seguir');
+    this.msgHint.setText((this.touch ? 'Toca' : 'Espacio') + (onContinue ? ' para combatir' : ' para seguir'));
     this.msgBox = this.msgContainer;
     this.msgBox.setVisible(true).setAlpha(0);
     this.tweens.add({ targets: this.msgBox, alpha: 1, duration: 140 });
@@ -178,6 +181,9 @@ export class ZoneHudScene extends Phaser.Scene {
   private closeMessage(): void {
     this.msgContainer.setVisible(false);
     this.msgBox = null;
+    const next = this.onContinue;
+    this.onContinue = undefined;
+    next?.();
   }
 
   // -------------------------------------------------------------------------
