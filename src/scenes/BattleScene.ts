@@ -147,7 +147,7 @@ export class BattleScene extends Phaser.Scene {
     this.panels = { player: this.makePanel('player'), enemy: this.makePanel('enemy') };
     for (const side of SIDES) this.prepareSprite(side);
     this.refreshMoves();
-    if (this.ids.campaign) this.input.keyboard?.on('keydown-C', () => this.switchPanel());
+    if (this.ids.campaign) this.input.keyboard?.on('keydown-X', (e:KeyboardEvent) => {if(!e.repeat) this.switchPanel();});
 
     this.msgBox = this.add.graphics();
     this.msgText = this.add
@@ -175,6 +175,7 @@ export class BattleScene extends Phaser.Scene {
       if (this.choosing) void this.chooseMove(this.selected);
       else this.advance();
     };
+    kb?.on('keydown-C', confirm);
     kb?.on('keydown-ENTER', confirm);
     kb?.on('keydown-SPACE', confirm);
     // En una cuadrícula 2×2 las dos flechas del eje alternan entre los dos extremos.
@@ -245,7 +246,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.ids.campaign) {
       const run = profile().run!;
       const canChange = run.team.some((m,i) => i !== run.active && m.fighter.hp > 0);
-      if (canChange && !this.change) this.change = new Button(this,'Cambiar',()=>this.switchPanel()).setDepth(DEPTH_UI);
+      if (canChange && !this.change) this.change = new Button(this,'X · Cambiar',()=>this.switchPanel()).setDepth(DEPTH_UI);
       if (!canChange) {
         this.change?.destroy();
         this.change = undefined;
@@ -747,7 +748,7 @@ export class BattleScene extends Phaser.Scene {
     // Las criaturas, de pie en el centro de sus círculos claros.
     const platE = this.trigal ? { x: w * 0.735, y: oy + dh * 0.605 } : { x: ox + PLATFORM.enemy.x * dw, y: oy + PLATFORM.enemy.y * dh };
     const platP = this.trigal ? { x: w * 0.276, y: oy + dh * 0.807 } : { x: ox + PLATFORM.player.x * dw, y: oy + PLATFORM.player.y * dh };
-    const playerH = Math.round(panelH * 1.32);
+    const playerH = Math.round(panelH * 1.04);
     this.panels.enemy.layout(panelW, panelH);
     this.panels.player.layout(panelW, playerH);
     this.panels.enemy.setPosition(w - margin - panelW / 2, margin + panelH / 2);

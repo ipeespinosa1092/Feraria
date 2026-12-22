@@ -6,7 +6,7 @@ import { starters } from '../src/data/trigales';
 import { pool, drawPack, freed } from '../src/data/sobres';
 import { isDamaging } from '../src/data/moves';
 import { createFighter } from "../src/battle/Battle";
-import { growth, finishTurn as settle, abandonRun, emptyProfile, startRun, recruit, camp, chooseCard, beginFight,
+import { wildAt, growth, finishTurn as settle, abandonRun, emptyProfile, startRun, recruit, camp, chooseCard, beginFight,
    openPack, battleFor, switchTo, useItem, restAtAlpha, reserveSale, excess } from '../src/world/partida';
 
 const rng=()=>.42;
@@ -152,3 +152,17 @@ for(const size of [1,2] as const) {
   assert(Math.abs(hits/total-freed.chance)<.003,'Frecuencia '+hits/total);
 }
 console.log('OK · Creddie liberado sin carta, su carta en los sobres y entrenador de Fera.');
+
+const drawn=new Set<string>();
+for(let i=0;i<1000;i++){
+  const p=emptyProfile();
+  startRun(p,'pyrewt',[],()=>i/1000);
+  const key='Z2/borron_1';
+  const id=wildAt(p.run!,key);
+  drawn.add(id);
+  const saved=reload(p);
+  beginFight(saved,key,{tipo:'borron',nivel:5},rng);
+  assert.equal(saved.run!.fight!.foes[0].data.id,id);
+}
+assert.deepEqual(drawn,new Set(pool.map(c=>c.id)));
+console.log('OK · Las ocho especies aparecen y coinciden al cargar y combatir.');

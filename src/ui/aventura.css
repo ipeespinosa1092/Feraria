@@ -42,3 +42,9 @@
 .collection.adventure:has(.learn) header strong{visibility:hidden}
 .collection.adventure:has(.learn) footer button[data-go=skip]{background:#e8e8e6;color:#293545}
 .adventure .freed img{display:block;width:min(38vw,55vh);height:auto;border-radius:1.2em;box-shadow:0 1vh 3vh #58422238}
+
+.adventure .shortcuts{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(8px,2vh,18px);width:min(82vw,72em,108vh)}
+.adventure section.pause button[data-go]{background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.45em;font-size:1.26em;font-weight:700;min-height:23vh;border:1px solid #dbdbd8;border-radius:1em;box-shadow:0 .32em .8em #172b3b0d}
+.adventure section.pause button:enabled:is(:hover,:focus-visible){background:#19283b;color:#fff}
+.adventure .shortcuts svg{width:2.1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.adventure .shortcuts small{font-weight:500;font-size:.74em}

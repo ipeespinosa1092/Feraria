@@ -41,6 +41,7 @@ export const ZONE_WORLD = {
   tileSize: 32,
   /** Milisegundos que tarda el jugador en andar una casilla. */
   stepMs: 190,
+  runStepMs: 105,
   /** Duración del fundido al cruzar una puerta (cada mitad). */
   fadeMs: 160,
   /** Color de las bandas que sobran alrededor de la zona. */

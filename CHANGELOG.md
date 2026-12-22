@@ -14,6 +14,11 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-22 — Codex (controles, pausa y criaturas salvajes)
+- Se puede correr, confirmar acciones y abrir el menú desde el teclado y la pantalla táctil. El cartel del Sendero explica los controles. El álbum vuelve a abrirse desde los menús de aventura.
+- El panel de vida ocupa menos espacio. Las ocho especies salvajes pueden aparecer en el camino y el juego recuerda cada encuentro. Las partidas anteriores conservan las especies de las zonas ya visitadas.
+- Prueba local de paseo independiente de la partida. Ver FERARIA_MASTER.md y docs/REGLAS.md.
+
 ## 2026-12-22 — Claude (Creddie liberado y entrenador de Fera)
 - Vencer a Creddie lo libera, pero ya no regala su carta. Desde entonces puede salir en los sobres del mapa 1 (2 % por sobre). Las partidas que ya lo tenían lo conservan.
 - Con Creddie libre, el jefe final es un entrenador de Fera con tres criaturas. Para repetir hay que completar otra vuelta. Usa de momento el dibujo del rival. Los archivos del mapa no cambian: el cambio de jefe se hace al cargar la zona.

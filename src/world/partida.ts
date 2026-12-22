@@ -1,10 +1,10 @@
 import { Battle, createFighter, type Fighter, type Rng, type BattleEvent } from '../battle/Battle';
 import { getCreature, type CreatureData } from '../data/creatures';
 import { rollIVs } from '../data/individuals';
-import { maxCopies, drawPack, type Collection, type Copy } from '../data/sobres';
+import { maxCopies, drawWild, drawPack, type Collection, type Copy } from '../data/sobres';
 import { movesBetween } from '../data/learnsets';
 import { getMove } from '../data/moves';
-import { alphaMoves, settings, lineup, bossBoost, levelAt, squadLimit, wild, leader } from '../data/trigales';
+import { alphaMoves, encounters, settings, lineup, bossBoost, levelAt, squadLimit, wild, leader } from '../data/trigales';
 import type { Dir } from './DirectionInput';
 
 export type Member = { copy:Copy; xp:number; fighter:Fighter };
@@ -14,6 +14,7 @@ export type Run = {
   zone:string; entry?:string; pos?:{x:number;y:number;facing:Dir};
   pending:Copy[]; pack?:{key:string;size:1|2;offers:Copy[]};
   items:{pocion:number;revivir:number};
+  wildIds?: Record<string,string>;
   fight?: Encounter; notice?:string;
 };
 export type Profile = {
@@ -61,7 +62,25 @@ export function startRun(p:Profile, id:string, extras:Copy[], rng:Rng=Math.rando
   p.ending=undefined;
   p.secured=0;
   p.lost=0;
-  p.run={team:copies.map(recruit),active:0,done:[],visited:[],zone:'Z1',pending:[],items:{pocion:0,revivir:0}};
+  p.run={wildIds:rollWild(rng),team:copies.map(recruit),active:0,done:[],visited:[],zone:'Z1',pending:[],items:{pocion:0,revivir:0}};
+}
+
+function rollWild(rng:Rng) {
+  return Object.fromEntries(Object.keys(encounters).filter(k=>k.includes('/borron_')).map(k=>[k, drawWild(rng)]));
+}
+
+export function prepareWild(run:Run) {
+  // En partidas anteriores mantenemos las especies ya vistas y sorteamos las zonas pendientes.
+  if (!run.wildIds) {
+    run.wildIds=rollWild(Math.random);
+    for(const k of Object.keys(run.wildIds)) {
+      if(run.visited.includes(k.split('/')[0])) run.wildIds[k]=lineup(k,1)[0];
+    }
+  }
+}
+
+export function wildAt(run:Run,key:string) {
+  return run.wildIds?.[key] ?? lineup(key,1)[0];
 }
 
 export function abandonRun(p:Profile) {
@@ -230,7 +249,7 @@ export function beginFight(p:Profile,key:string,source:Props,rng:Rng=Math.random
   const props=finalBoss(p,source);
   const kind=String(props.tipo);
   const levels=props.niveles ? String(props.niveles).split(',').map(Number) : Array<number>(Number(props.criaturas??1)).fill(Number(props.nivel));
-  const ids=kind==='lider' ? leader.team.map(([id])=>id) : lineup(key,levels.length);
+  const ids=kind==='borron' ? [wildAt(r,key)] : kind==='lider' ? leader.team.map(([id])=>id) : lineup(key,levels.length);
   const foes=levels.map((level,i)=>{
     const data=species(ids[i]);
     const f=createFighter(data,level,rollIVs(rng));

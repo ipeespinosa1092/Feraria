@@ -28,6 +28,9 @@ Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [hecho 22-12-2026] En el mapa 1 solo Creddie aparece en sombra. Las criaturas salvajes comunes combaten al tocarlas. Ante el rival y el soldado, pulsa acción para hablar y confirma el diálogo para luchar.
 - [hecho 22-12-2026] Al caer la criatura activa, eliges entre las que siguen con vida sin gastar otro turno. La barra azul muestra el progreso de experiencia de la activa. Cada victoria sobre una criatura anuncia el reparto y las subidas de nivel.
 
+- [hecho 22-12-2026] En el mapa se corre manteniendo Z al moverse. C permite interactuar y confirmar. X abre la pausa o vuelve atrás en los menús. En combate X permite elegir un cambio de criatura cuando es posible.
+- [en prueba 22-12-2026] Cada puesto salvaje del mapa 1 se sortea por separado al empezar la vuelta entre las ocho especies de etapa 1, con los pesos de los sobres individuales sin incluir a Creddie. Se conserva el resultado durante la vuelta. Los encuentros especiales mantienen sus equipos.
+
 ### Ajustes de prueba del mapa 1 · 20-12-2026
 - [decidido para probar] Las criaturas salvajes comunes tienen la mitad de vida. Poción recupera media vida y Revivir devuelve la mitad. La primera entrada al Pastizal del Alfa recupera al equipo una vez sin asegurar cartas.
 - [en prueba] Cada enemigo derrotado aporta 1 punto a la criatura activa y 0,5 al resto. Los niveles 6 a 15 se alcanzan con 1 · 2 · 3 · 3,5 · 4 · 5 · 9 · 12 · 14 · 16 puntos, respectivamente. El Alfa tiene un 55 % más de vida y un 15 % más en el resto. Creddie tiene un 52 % más de vida, un 6 % más de ataque y un 15 % más de defensa y velocidad. Los equipos y ataques son provisionales. El Alfa y Creddie pueden usar su curación una vez cada uno.

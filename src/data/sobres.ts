@@ -24,6 +24,19 @@ export function chance(rarity:string): string {
 }
 export const maxCopies = 5;
 
+export function drawWild(rng = Math.random): string {
+  const mythic = pool.find(c => c.rarity === 'mitica');
+  if (mythic && rng() < mythicChance) return mythic.id;
+  return weightedCard(pool.filter(c => weights[c.rarity]),rng).id;
+}
+
+function weightedCard(available: Card[], rng: () => number) {
+  let pick = rng() * available.reduce((sum,c) => sum + weights[c.rarity], 0);
+  const index = available.findIndex(c => (pick -= weights[c.rarity]) < 0);
+  if (index < 0) throw Error('Faltan cartas distintas en el sobre');
+  return available.splice(index, 1)[0];
+}
+
 export function drawPack(size: 1 | 2, rng = Math.random, withFreed = false): Copy[] {
   const available = pool.filter(c => weights[c.rarity]);
   const result: Card[] = [];
@@ -31,10 +44,7 @@ export function drawPack(size: 1 | 2, rng = Math.random, withFreed = false): Cop
   if (mythic && rng() < mythicChance) result.push(mythic);
   if (withFreed && result.length < size && rng() < freed.chance) result.push(byId.get(freed.id)!);
   while (result.length < size) {
-    let pick = rng() * available.reduce((sum,c) => sum + weights[c.rarity], 0);
-    const index = available.findIndex(c => (pick -= weights[c.rarity]) < 0);
-    if (index < 0) throw new Error('Faltan cartas distintas en el sobre');
-    result.push(available.splice(index, 1)[0]);
+    result.push(weightedCard(available,rng));
   }
   if (size === 2 && rng() < 0.5) result.reverse();
   return result.map(c => ({ id: c.id, iv: rollIVs(rng), shiny: rng() < 1 / 200 }));

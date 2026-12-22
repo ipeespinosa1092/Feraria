@@ -1,3 +1,4 @@
+import cards from '../src/data/cartas.json' with {type:'json'};
 import { shadows } from './data/sombras.mjs';
 // Atlas compartido para las quince zonas que siguen al Sendero.
 import { readPNG, writePNG, Img } from './lib/png.mjs';
@@ -8,13 +9,13 @@ const source = name => readPNG('recursos/originales/sendero/'+name+'.png');
 const campo=source('campo'), granja=source('granja');
 const T=96, cols=16, rows=14;
 const atlas=new Img(cols*T,rows*T);
-function place(src,[x,y,w,h],[a,b,c,d],margin=3){
+function place(src,[x,y,w,h],[a,b,c,d],margin=3,target=atlas){
   const k=Math.min((c*T-2*margin)/w,(d*T-2*margin)/h);
   const dw=Math.floor(w*k), dh=Math.floor(h*k);
   const left=a*T+Math.floor((c*T-dw)/2), top=(b+d)*T-dh-margin;
   for(let j=0;j<dh;j++) for(let i=0;i<dw;i++){
     const color=src.get(x+Math.floor(i/k),y+Math.floor(j/k));
-    if(color[3]>28) atlas.set(left+i,top+j,color);
+    if(color[3]>28) target.set(left+i,top+j,color);
   }
 }
 function prop(name,rect,src=campo) { place(src,rect,PIECES[name].rect); }
@@ -52,7 +53,9 @@ place(sendero,[13*T,14*T,2*T,T],PIECES.tramo.rect,1);
 place(sendero,[13*T,14*T,56,T],PIECES.poste.rect,2);
 // Las criaturas conservan sus colores, salvo Creddie bajo el control de la Estirpe.
 for(let y=0;y<T;y++) for(let x=0;x<T;x++) atlas.set(7*T+x,13*T+y,[240,60,45,150]);
-shadows.forEach((name,i)=>{
+const wild=cards.filter(c=>c.map===1&&c.stage===1);
+const strip=new Img(wild.length*T,T);
+function creature(name,i,target) {
   const src=readPNG('public/assets/criaturas/'+name+'.png');
   const opaque=(x,y)=>x>=0&&y>=0&&x<src.w&&y<src.h&&src.get(x,y)[3]>60;
   let left=src.w,top=src.h,right=0,bottom=0;
@@ -65,8 +68,12 @@ shadows.forEach((name,i)=>{
     const v=edge?230:light>155?70:light>95?33:0;
     src.set(x,y,[v,v*1.04,v*1.11,255]);
   }
-  place(src,[left,top,right-left+1,bottom-top+1],[8+i,13,1,1],name==='creddie'||name==='hopkit'?3:11);
-});
+  const fixed=target===atlas;
+  place(src,[left,top,right-left+1,bottom-top+1],fixed?[8+i,13,1,1]:[i,0,1,1],fixed && ['creddie','hopkit'].includes(name)?3:11,target);
+}
+shadows.forEach((name,i)=>creature(name,i,atlas));
+wild.forEach(({id},i)=>creature(id,i,strip));
+writePNG(dir+'salvajes.png',strip);
 writePNG(dir+'trigales.png',atlas);
 writeFileSync(dir+'trigales.tsj',JSON.stringify({name:'trigales',type:'tileset',version:'1.10',tiledversion:'1.11.0',
   image:'trigales.png',imagewidth:atlas.w,imageheight:atlas.h,tilewidth:T,tileheight:T,

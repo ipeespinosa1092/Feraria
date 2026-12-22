@@ -46,7 +46,7 @@ export function wrapper(size: number) {
 }
 
 export function openAlbum(onClose: () => void, real?: Collection, creddieFree = false) {
-  if (document.querySelector('.collection')) return;
+  if (document.querySelector('.collection:not(.adventure)')) return;
   const dialog = document.createElement('dialog');
   dialog.className = 'collection';
   document.body.append(dialog);
@@ -189,7 +189,9 @@ export function openAlbum(onClose: () => void, real?: Collection, creddieFree = 
   };
   dialog.onkeydown = e => {
     e.stopPropagation();
-    if (e.key === 'Escape') { e.preventDefault(); back(); }
+    if(e.repeat && (e.code==='KeyC'||e.code==='KeyX')) return;
+    if(e.code==='KeyC') { (document.activeElement as HTMLElement)?.click(); return; }
+    if (e.code==='KeyX' || e.key === 'Escape') { e.preventDefault(); back(); }
     if (screen === 'book' && ['ArrowLeft','ArrowRight'].includes(e.key)) {
       page = Math.max(0, Math.min(pages-1, page + (e.key === 'ArrowLeft' ? -1 : 1)));
       book();

@@ -557,7 +557,7 @@ const ZONES = {
     z.objects.push({name:'cartel', type:'cartel', x:4*T, y:3*T, width:T, height:T, properties:{
       tipo: 'cartel',
       texto:
-        'Muévete con la cruceta (en el PC, flechas o WASD). Usa el botón de acción (Espacio o Enter) para leer carteles, abrir cofres y hablar. Sigue el camino hacia el este.',
+        'Usa la cruceta, las flechas o WASD. Mantén Z para correr. Pulsa C para hablar, leer o abrir cofres y X para el menú. Sigue al este.',
     }});
   },
 

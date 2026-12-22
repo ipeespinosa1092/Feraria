@@ -1,7 +1,8 @@
 import { challenges, leader } from '../data/trigales';
 import { profile, save } from '../world/guardado';
-import { finalBoss, restAtAlpha, beginFight, camp, openPack, type Run } from '../world/partida';
-import { resolveCopies, packPanel, teamPanel } from '../ui/aventura';
+import { pool } from '../data/sobres';
+import { prepareWild, wildAt, finalBoss, restAtAlpha, beginFight, camp, openPack, type Run } from '../world/partida';
+import { resolveCopies, packPanel, pausePanel, teamPanel } from '../ui/aventura';
 import Phaser from 'phaser';
 import { PLAYER_MARKER, ZONE_MAPS, ZONE_WORLD, type ZoneMapId } from '../data/worldConfig';
 import { DIR_VECTORS, DirectionInput, type Dir } from '../world/DirectionInput';
@@ -78,6 +79,7 @@ export class ZoneScene extends Phaser.Scene {
   private stepFoot = false;
   private restingMs = 0;
   private locked = false;
+  private running = false;
   private modal = false;
   private get run(): Run { return profile().run!; }
   private zoom = 1;
@@ -101,10 +103,12 @@ export class ZoneScene extends Phaser.Scene {
     this.startZone = data.zoneId ?? null;
     this.dirInput = new DirectionInput();
     this.warnedDoor=null;
+    prepareWild(this.run);
     this.visited = new Set(this.run.visited);
     this.modal=false;
     this.moving = false;
     this.progress = 0;
+    this.running = false;
     this.locked = false;
     this.facing = 'down';
     this.map = null;
@@ -117,6 +121,7 @@ export class ZoneScene extends Phaser.Scene {
   // -------------------------------------------------------------------------
   preload(): void {
     const base = this.cfg.base;
+    if(!this.textures.exists('salvajes')) this.load.spritesheet('salvajes',base+'tilesets/salvajes.png',{frameWidth:96,frameHeight:96});
     const mapKey = `zmapa-${this.mapId}`;
     const queuedImages = new Set<string>();
     if(this.cache.json.exists(mapKey) && this.textures.exists(PLAYER_KEY)) return;
@@ -274,6 +279,13 @@ export class ZoneScene extends Phaser.Scene {
           .sprite(Math.round(cx), Math.round(by), this.tilesetKey(ts.name), props.tipo === 'lider' ? leader.frame : gid - ts.firstgid)
           .setOrigin(0.5, 1)
           .setDisplaySize(w, h);
+        if (props.tipo==='borron') {
+          const id=wildAt(this.run,zoneId+'/'+o.name);
+          const frame=pool.findIndex(c=>c.id===id);
+          if(frame<0) throw Error('Falta el dibujo de '+id);
+          this.textures.get('salvajes').setFilter(Phaser.Textures.FilterMode.NEAREST);
+          sprite.setTexture('salvajes',frame).setDisplaySize(w,h);
+        }
         sprite.setDepth(DEPTH.actors + by / 1000);
         this.zoneStuff.push(sprite);
         const tile = { x: Math.floor(cx / T), y: Math.floor((by - 1) / T) };
@@ -404,15 +416,18 @@ export class ZoneScene extends Phaser.Scene {
       const dir = KEYS[e.code];
       if (dir && !e.repeat) this.dirInput.press(e.code, dir);
       if (e.repeat) return;
-      if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') this.hud?.actionPressed();
+      if(e.code==='KeyZ') this.running=true;
+      if(e.code==='KeyX') this.pauseMenu();
+      if (e.code === 'KeyC' || e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') this.hud?.actionPressed();
       if(e.code==='KeyE') this.team();
       if (e.code === 'Escape') this.backToMenu();
       if (e.code === 'KeyG' && this.dev) this.toggleGrid();
     });
     kb.on('keyup', (e: KeyboardEvent) => {
+      if(e.code==='KeyZ') this.running=false;
       if (KEYS[e.code]) this.dirInput.release(e.code);
     });
-    const onBlur = () => this.dirInput.clear();
+    const onBlur = () => {this.running=false;this.dirInput.clear();};
     window.addEventListener('blur', onBlur);
     this.events.once('shutdown', () => window.removeEventListener('blur', onBlur));
   }
@@ -425,7 +440,7 @@ export class ZoneScene extends Phaser.Scene {
       return;
     }
     let dt = Math.min(delta, 60);
-    const stepMs = ZONE_WORLD.stepMs;
+    const stepMs = this.running || this.hud?.running ? ZONE_WORLD.runStepMs : ZONE_WORLD.stepMs;
     while (dt > 0) {
       if (!this.moving) {
         const dir = this.dirInput.take();
@@ -601,14 +616,28 @@ export class ZoneScene extends Phaser.Scene {
     }
   }
 
+  pauseMenu() {
+    if(this.modal||this.locked||this.hud.isBusy()) return;
+    this.dirInput.clear();
+    this.running=false;
+    this.modal=true;
+    pausePanel(this.hud, (maps)=>{
+      this.modal=false;
+      this.dirInput.clear();
+      if(maps) this.backToMenu();
+    });
+  }
+
   team() {
     if(this.modal||this.locked||this.hud.isBusy()) return;
     this.dirInput.clear();
+    this.running=false;
     this.modal=true;
     teamPanel(this.hud,()=>{this.modal=false;this.dirInput.clear();});
   }
 
   private offer() {
+    this.running=false;
     this.modal=true;
     packPanel(this.hud,()=>{
       this.refreshZone();
@@ -639,7 +668,7 @@ export class ZoneScene extends Phaser.Scene {
       r.items[item]++;
       r.done.push(key);
       this.refreshZone();
-      this.hud.showMessage((item==='revivir'?'Revivir':'Poción')+' guardado en Equipo y mochila.');
+      this.hud.showMessage('En tu mochila tienes un objeto nuevo. '+(item==='revivir'?'Revivir':'Poción')+' ×'+r.items[item]);
     } else if(['borron','rival','orden','alfa','jefe','lider'].includes(String(props.tipo))) {
       const fight = () => {
         beginFight(profile(),key,props);

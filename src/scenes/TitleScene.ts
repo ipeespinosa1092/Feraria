@@ -30,6 +30,13 @@ export class TitleScene extends Phaser.Scene {
     if (rehearsal) {
       const p=profile();
       startRun(p,'pyrewt',['falkryo','axozap'].map(id=>({id,iv:rollIVs(),shiny:false})));
+      if(demo==='paseo'){
+        const r=p.run!;
+        r.items={pocion:2,revivir:1};
+        r.team[0].fighter.hp-=10;
+        this.scene.start('Zone',{mapId:'mapa1',zoneId:query.get('zona')});
+        return;
+      }
       beginFight(p,'Z4/rival',{tipo:'rival', niveles:'8,9'});
       const run=p.run!;
       const lead=run.team[0];

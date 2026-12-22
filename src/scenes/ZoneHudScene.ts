@@ -26,7 +26,9 @@ export class ZoneHudScene extends Phaser.Scene {
   private actionHit!: Phaser.Geom.Circle;
   private actionR = 40;
 
-  private teamBtn!: Button;
+  private runBtn!: Button;
+  private runner?: Phaser.Input.Pointer;
+  get running() { return !!this.runner?.isDown; }
   private menuBtn!: Button;
   private zoneLabel!: Phaser.GameObjects.Text;
   private zoneLabelBg!: Phaser.GameObjects.Graphics;
@@ -69,8 +71,12 @@ export class ZoneHudScene extends Phaser.Scene {
     this.dpad.setEnabled(this.touch);
     this.createActionButton();
 
-    this.teamBtn = new Button(this,'Equipo',()=>this.zone.team(),'secondary');
-    this.menuBtn = new Button(this, '← Mapas', () => this.zone.backToMenu(), 'secondary');
+    this.runner=undefined;
+    this.runBtn = new Button(this,'Z · Correr',()=>{},'secondary').setVisible(this.touch);
+    this.runBtn.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{this.runner=pointer;});
+    const release=(pointer:Phaser.Input.Pointer)=>{if(this.runner===pointer) this.runner=undefined;};
+    this.runBtn.on('pointerout',release).on('pointerup',release);
+    this.menuBtn = new Button(this, 'X · Menú', () => this.zone.pauseMenu(), 'secondary');
 
     this.zoneLabelBg = this.add.graphics();
     this.zoneLabel = this.add
@@ -94,12 +100,12 @@ export class ZoneHudScene extends Phaser.Scene {
   }
 
   // -------------------------------------------------------------------------
-  // Botón de acción (solo en pantallas táctiles; en PC, Espacio o Enter)
+  // Botón de acción (solo en pantallas táctiles; en PC, C)
   // -------------------------------------------------------------------------
   private createActionButton(): void {
     this.actionGfx = this.add.graphics();
     this.actionLabel = this.add
-      .text(0, 0, 'A', { fontFamily: FONT_FAMILY, fontStyle: '700', color: '#ffffff' })
+      .text(0, 0, 'C', { fontFamily: FONT_FAMILY, fontStyle: '700', color: '#ffffff' })
       .setOrigin(0.5)
       .setResolution(TEXT_RESOLUTION);
     this.actionBtn = this.add.container(0, 0, [this.actionGfx, this.actionLabel]);
@@ -169,7 +175,7 @@ export class ZoneHudScene extends Phaser.Scene {
   showMessage(text: string, onContinue?: () => void): void {
     this.onContinue = onContinue;
     this.msgText.setText(text);
-    this.msgHint.setText((this.touch ? 'Toca' : 'Espacio') + (onContinue ? ' para combatir' : ' para seguir'));
+    this.msgHint.setText((this.touch ? 'Toca' : 'C') + (onContinue ? ' para combatir' : ' para seguir'));
     this.msgBox = this.msgContainer;
     this.msgBox.setVisible(true).setAlpha(0);
     this.tweens.add({ targets: this.msgBox, alpha: 1, duration: 140 });
@@ -346,12 +352,12 @@ export class ZoneHudScene extends Phaser.Scene {
     this.drawActionButton();
     let ax = width - margin - this.actionR * 1.3;
     if (width - rect.right >= size * 0.9) ax = Math.min(width - this.actionR * 1.3 - 6, rect.right + (width - rect.right) / 2);
-    this.actionBtn.setPosition(ax, height - margin - size / 2);
+    this.actionBtn.setPosition(ax, height - margin - this.actionR);
 
-    // Botón de volver arriba a la izquierda
+    // Botón de menú arriba a la izquierda
     const btnH = Math.round(Phaser.Math.Clamp(short * 0.08, 34, 46));
     const btnW = Math.round(btnH * 2.9);
-    this.teamBtn.resize(btnW,btnH).setPosition(margin+btnW/2,margin+btnH*1.65);
+    this.runBtn.resize(btnW,Math.max(40,btnH)).setPosition(ax-this.actionR*1.45-btnW/2, height-margin-Math.max(40,btnH)/2);
     this.menuBtn.resize(btnW, btnH).setPosition(margin + btnW / 2, margin + btnH / 2);
 
     // Mostrar el nombre en el extremo opuesto a la entrada norte.

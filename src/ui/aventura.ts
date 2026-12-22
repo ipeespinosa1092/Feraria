@@ -42,15 +42,21 @@ function panel(scene:Phaser.Scene,view:()=>View,click:Click,escape?:string) {
   d.oncancel=e=>e.preventDefault();
   d.onkeydown=e=>{
     e.stopPropagation();
+    if(e.repeat && (e.code==='KeyC'||e.code==='KeyX')) return;
+    if(e.code==='KeyC') { d.querySelector<HTMLButtonElement>('button:focus')?.click(); return; }
     if (e.repeat && (e.key==='Enter' || e.key===' ')) e.preventDefault();
     if (e.key.startsWith('Arrow')) {
       const choices = [...d.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
       const index = choices.indexOf(document.activeElement as HTMLButtonElement);
       const step = e.key==='ArrowRight' || e.key==='ArrowDown' ? 1 : -1;
-      choices[(index+step+choices.length)%choices.length]?.focus();
+      const grid=d.querySelectorAll('.shortcuts button');
+      if(grid.length===4 && index>=0){
+        const next=e.key==='ArrowDown' ? [2,3,4,4,0] : e.key==='ArrowUp' ? [4,4,0,1,2] : [1,0,3,2,4];
+        choices[next[index]]?.focus();
+      } else choices[(index+step+choices.length)%choices.length]?.focus();
       e.preventDefault();
     }
-    if(e.key==='Escape' && escape) { e.preventDefault(); click(escape,close,refresh); }
+    if((e.key==='Escape'||e.code==='KeyX') && escape) { e.preventDefault(); click(escape,close,refresh); }
   };
   d.onclick=e=>{
     const b=(e.target as Element).closest('button');
@@ -194,6 +200,47 @@ export function learnPanel(scene: Phaser.Scene, name: string, moves: MoveData[],
       }
     });
   });
+}
+
+export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void) {
+  const r=profile().run!;
+  const entries=[
+    ['team','Equipo','M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0 M4 12h5m6 0h5 M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],
+    ['album','Álbum','M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14'],
+    ['bag','Mochila','M5 10a7 7 0 0 1 14 0v9q0 2-2 2H7q-2 0-2-2z M8 21v-7h8v7 M10 8h4'],
+    ['options','Opciones','M3 7h6m4 0h8M3 17h10m4 0h4 M9 5h4v4H9z M13 15h4v4h-4z'],
+  ];
+  let page='main';
+  panel(scene,():View=>{
+    const foot=button('back',page==='main'?'Continuar':'Volver');
+    if(page==='main') return {title:'Pausa',foot,hint:'X · Volver',style:'pause',
+      body:'<div class="shortcuts">'+entries.map(([key,label,path])=>button(key,
+        '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'+label)).join('')+'</div>'};
+    if(page==='options') return {title:'Opciones',foot,body:'<div class="summary"><h3>Controles</h3><p>Flechas o WASD para moverte · Mantén Z para correr</p><p>C para actuar · X para abrir el menú o volver</p>'+
+      button('maps','Ir a mapas')+' '+button('restart','Reiniciar vuelta')+' '+button('new','Partida nueva')+'</div>'};
+    if(page==='bag') return {title:'Mochila',foot,style:'pause',body:'<div class="shortcuts">'+
+      button('pocion','Poción ×'+r.items.pocion+'<small>Recupera el 50 % de los PS</small>',!r.items.pocion)+
+      button('revivir','Revivir ×'+r.items.revivir+'<small>Revive con el 50 % de los PS</small>',!r.items.revivir)+'</div>'};
+    return {title:page==='team'?'Equipo':page==='pocion'?'Elige a quién curar':'Elige a quién revivir',
+      body:members(r,page),foot:page==='team'?'Elige a tu líder '+foot:foot,hint:r.pending.length+' sin asegurar'};
+  },(id,close,refresh)=>{
+    if(id==='album') return showCollection(refresh);
+    if(id==='maps'||(id==='back'&&page==='main')) {close();done(id==='maps');return;}
+    if(id==='restart'||id==='new') {
+      close();
+      (id==='new'?newGamePanel:restartPanel)(scene,()=>pausePanel(scene,done));
+      return;
+    }
+    if(id==='back') page=['pocion','revivir'].includes(page)?'bag':'main';
+    else if(/^\d+$/.test(id)) {
+      if(page==='team') switchTo(r,Number(id));
+      else if(page==='pocion'||page==='revivir') {
+        if(useItem(r,page,Number(id))) page='bag';
+      }
+      save();
+    } else page=id;
+    refresh();
+  },'back');
 }
 
 export function teamPanel(scene:Phaser.Scene,done:()=>void,swap?:(index:number)=>void) {

@@ -53,9 +53,9 @@ export class HpPanel extends Phaser.GameObjects.Container {
   layout(w: number, h: number): void {
     this.setSize(w, h);
     const fullHeight = h;
-    if (this.hpText.visible) h = Math.round(h * 0.82);
-    const pad = Math.round(h * 0.12);
-    const fs = Math.round(Math.min(h * 0.215, w * 0.085));
+    const own = this.hpText.visible;
+    const pad = Math.round(Math.min(w*0.05,h * 0.12));
+    const fs = Math.round(Math.min(h * (own ? 0.245 : 0.215), w * 0.085));
     this.bg.clear();
     this.bg.fillStyle(COLORS.shadow, 0.14);
     this.bg.fillRoundedRect(-w / 2 + 2, -fullHeight / 2 + 4, w, fullHeight, 16);
@@ -74,13 +74,18 @@ export class HpPanel extends Phaser.GameObjects.Container {
 
     const available = right - this.levelText.width - this.nameText.x - 6;
     this.nameText.setScale(Math.min(1, available / this.nameText.width));
-    const barH = Math.max(6, Math.round(h * 0.115));
-    const row2 = !this.hpText.visible && !this.status ? h * 0.19 : row1 + fs * 0.6 + pad * 0.52 + barH / 2;
-    this.barGeom = { x: left, y: row2 - barH / 2, w: right - left, h: barH };
-    const row3 = h - fullHeight / 2 - pad - fs * 0.35;
-    this.hpText.setFontSize(Math.round(fs * 0.85)).setPosition(right, row3);
-    this.badgeGeom = { x: left, y: row3, fs: Math.round(fs * 0.7) };
-    this.xpLabel.setFontSize(Math.max(8,Math.round(fs*0.58))).setPosition(left, fullHeight * 0.36);
+    const barH = Math.max(5, Math.round(h * 0.112));
+    const row2 = own ? h * 0.035 : h * 0.19;
+    const badgeFs = Math.max(8,Math.round(fs * 0.68));
+    this.badgeGeom = { x: left, y: row2, fs: badgeFs };
+    const start = left + (this.status ? badgeFs * 3.65 + 4 : 0);
+    const hpFs = Math.max(10, Math.round(fs * 0.84));
+    this.hpText.setFontSize(hpFs).setPosition(right,row2);
+    // El ancho reservado evita que la barra cambie de longitud al perder un dígito.
+    this.hpText.setText(this.maxHp+'/'+this.maxHp+' PS');
+    const end = right - (own ? this.hpText.width + pad : 0);
+    this.barGeom = { x: start, y: row2 - barH / 2, w: end - start, h: barH };
+    this.xpLabel.setFontSize(Math.max(8,Math.round(fs*0.59))).setPosition(left, h * 0.31);
     this.drawXp();
     this.redrawBar();
     this.redrawBadge();
@@ -178,6 +183,6 @@ export class HpPanel extends Phaser.GameObjects.Container {
       this.bar.fillStyle(color, 1);
       this.bar.fillRoundedRect(x, y, fw, h, h / 2);
     }
-    this.hpText.setText(`${Math.ceil(this.shownHp)} / ${this.maxHp} PS`);
+    this.hpText.setText(`${Math.ceil(this.shownHp)}/${this.maxHp} PS`);
   }
 }
