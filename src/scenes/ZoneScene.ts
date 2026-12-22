@@ -50,7 +50,9 @@ const KEYS: Record<string, Dir> = {
 };
 
 // Profundidad de dibujo (lo de abajo primero).
-const DEPTH = { suelo: 0, deco: 1, deco2: 2, barrier: 5, actors: 10, encima: 100, dev: 200 };
+/** Los dibujos hechos por código usan un píxel del doble que los del viajero en su archivo. */
+const ART_SCALE = PLAYER_MARKER.scale * 2;
+const DEPTH = { suelo: 0, deco: 1, deco2: 2, actors: 10, encima: 100, dev: 200 };
 
 /** Pantalla de un mapa por zonas: una zona por pantalla, puertas entre zonas. */
 export class ZoneScene extends Phaser.Scene {
@@ -122,7 +124,10 @@ export class ZoneScene extends Phaser.Scene {
   // -------------------------------------------------------------------------
   preload(): void {
     const base = this.cfg.base;
-    if(!this.textures.exists('salvajes')) this.load.spritesheet('salvajes',base+'tilesets/salvajes.png',{frameWidth:96,frameHeight:96});
+    if(!this.textures.exists('criaturas')) {
+      this.load.spritesheet('criaturas',base+'tilesets/criaturas.png',{frameWidth:108,frameHeight:108});
+      for(const key of ['barrera_ancha','barrera_alta']) this.load.image(key,base+'tilesets/'+key+'.png');
+    }
     const mapKey = `zmapa-${this.mapId}`;
     const queuedImages = new Set<string>();
     if(this.cache.json.exists(mapKey) && this.textures.exists(PLAYER_KEY)) return;
@@ -286,12 +291,15 @@ export class ZoneScene extends Phaser.Scene {
           .sprite(Math.round(cx), Math.round(by), this.tilesetKey(ts.name), props.tipo === 'lider' ? leader.frame : gid - ts.firstgid)
           .setOrigin(0.5, 1)
           .setDisplaySize(w, h);
-        if (props.tipo==='borron') {
-          const id=wildAt(this.run,zoneId+'/'+o.name);
-          const frame=pool.findIndex(c=>c.id===id);
+        if (['borron','jefe','alfa'].includes(String(props.tipo))) {
+          // criaturas.png: las salvajes en el orden de «pool», después Creddie y el Alfa.
+          const id=props.tipo==='borron' ? wildAt(this.run,zoneId+'/'+o.name) : props.tipo;
+          const frame=id==='jefe' ? pool.length : id==='alfa' ? pool.length+1 : pool.findIndex(c=>c.id===id);
           if(frame<0) throw Error('Falta el dibujo de '+id);
-          this.textures.get('salvajes').setFilter(Phaser.Textures.FilterMode.NEAREST);
-          sprite.setTexture('salvajes',frame).setDisplaySize(w,h);
+          this.textures.get('criaturas').setFilter(Phaser.Textures.FilterMode.NEAREST);
+          sprite.setTexture('criaturas',frame).setScale(ART_SCALE);
+          const wide=props.tipo==='alfa'?50:34;
+          this.zoneStuff.push(this.add.ellipse(cx,by-1,wide,wide/4.3,0x321f20,0.32).setDepth(DEPTH.actors+by/1000-0.0001));
         }
         sprite.setDepth(DEPTH.actors + by / 1000);
         this.zoneStuff.push(sprite);
@@ -353,30 +361,17 @@ export class ZoneScene extends Phaser.Scene {
   private drawBarrier(side: Side): void {
     const T = ZONE_WORLD.tileSize;
     const cells = doorCells(side, this.W, this.H);
-    const g = this.add.graphics().setDepth(DEPTH.barrier);
     const horizontal = side === 'norte' || side === 'sur';
     const minX = Math.min(...cells.map((c) => c.x)) * T;
     const minY = Math.min(...cells.map((c) => c.y)) * T;
     const w = horizontal ? cells.length * T : T;
     const h = horizontal ? T : cells.length * T;
-    // Cadena de hierro anclada a ambos lados de la salida.
-    const length=horizontal?w:h;
-    const n=Math.round(length/7);
-    for(let i=0;i<=n;i++) {
-      const along=i*length/n;
-      const across=T*.42+Math.sin(Math.PI*i/n)*5;
-      const x=Math.round(minX+(horizontal?along:across));
-      const y=Math.round(minY+(horizontal?across:along));
-      const narrow=i%2?4:8;
-      const cw=horizontal?12:narrow, ch=horizontal?narrow:12;
-      g.lineStyle(4,0x080c11).strokeRoundedRect(x-cw/2,y-ch/2,cw,ch,2);
-      g.lineStyle(1.5,0xbecfdb).strokeRoundedRect(x-cw/2,y-ch/2-1,cw,ch,2);
-      if(i===0||i===n) {
-        g.fillStyle(0x121921).fillRect(x-5,y-6,10,12);
-        g.fillStyle(0xe6f0ff).fillRect(x-2,y-2,4,4);
-      }
-    }
-    this.zoneStuff.push(g);
+    // Dos postes con cadena y candado (tools/lib/barrera.mjs). El pie queda dentro de la salida.
+    const key = horizontal ? 'barrera_ancha' : 'barrera_alta';
+    this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    const bottom = minY + h;
+    this.zoneStuff.push(this.add.image(minX + w / 2, bottom + 2, key).setOrigin(0.5, 1).setScale(ART_SCALE)
+      .setDepth(DEPTH.actors + bottom / 1000));
   }
 
   // -------------------------------------------------------------------------

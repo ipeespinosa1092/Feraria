@@ -14,6 +14,12 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (criaturas y cierres con el estilo del mapa)
+
+- Las ocho criaturas salvajes, el Alfa y Creddie estrenan dibujo en el mapa, sacado por código de sus ilustraciones: contorno negro, colores vivos, píxel del tamaño del protagonista y sombra en el suelo. Los dibujos de combate no cambian.
+- Los caminos cerrados tienen ahora dos postes de madera con cadena de hierro y candado.
+- Archivos: tools/lib/criaturas-mapa.mjs, tools/lib/barrera.mjs, tools/preparar-trigales.mjs y src/scenes/ZoneScene.ts.
+
 ## 2026-12-23 — Claude (copia de seguridad de la partida)
 
 - Nueva pantalla «Copia de seguridad» en Mapas y en Pausa → Opciones. Guarda la partida en un archivo, con la vuelta a medias incluida, y la carga en otro aparato. Antes de cargar compara las dos partidas y pide confirmación, y después permite recuperar la anterior.
