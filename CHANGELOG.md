@@ -14,6 +14,10 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-22 — Codex (combate a pantalla completa)
+- El escenario llega al borde inferior. La vida aparece en las esquinas y los ataques se eligen en una columna con la explicación debajo. La narración deja libre el panel de quien recibe el efecto.
+- Añadí tres demostraciones locales de Pyrewt con dos, tres o cuatro ataques. No modifican la aventura.
+
 ## 2026-12-20 — Codex (Los trigales jugable)
 - Conecté los combates, relevos, niveles, objetos, sobres, hogueras y álbum de la aventura. Se puede continuar en el navegador, volver al Sendero con las cartas aseguradas o borrar toda la aventura para elegir otro inicial.
 - Sustituí la tinta por siluetas de las criaturas y cadenas. El soldado de la Estirpe y Creddie tienen encuentros separados. Las sombras se disipan al vencer.

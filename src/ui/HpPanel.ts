@@ -27,11 +27,11 @@ export class HpPanel extends Phaser.GameObjects.Container {
     this.maxHp = maxHp;
     this.shownHp = hp;
     const text = (style: Phaser.Types.GameObjects.Text.TextStyle) =>
-      scene.add.text(0, 0, '', { fontFamily: FONT_FAMILY, color: COLORS.text, ...style }).setResolution(TEXT_RESOLUTION);
+      scene.add.text(0, 0, '', { fontFamily: FONT_FAMILY, color: '#ffffff', ...style }).setResolution(TEXT_RESOLUTION);
     this.bg = scene.add.graphics();
     this.bar = scene.add.graphics();
     this.nameText = text({ fontStyle: '700' }).setText(name).setOrigin(0, 0.5);
-    this.levelText = text({ fontStyle: '600', color: COLORS.textSoft }).setText(`Nv. ${level}`).setOrigin(1, 0.5);
+    this.levelText = text({ fontStyle: '600', color: '#eff3f7' }).setText(`Nv. ${level}`).setOrigin(1, 0.5);
     this.hpText = text({ fontStyle: '600' }).setOrigin(1, 0.5).setVisible(showHp);
     if(dark) {
       this.nameText.setColor('#e6f0ff');
@@ -46,15 +46,15 @@ export class HpPanel extends Phaser.GameObjects.Container {
 
   layout(w: number, h: number): void {
     this.setSize(w, h);
-    const pad = Math.round(h * 0.14);
-    const fs = Math.round(Math.min(h * 0.2, w * 0.08));
+    const pad = Math.round(h * 0.12);
+    const fs = Math.round(Math.min(h * 0.215, w * 0.085));
     this.bg.clear();
     this.bg.fillStyle(COLORS.shadow, 0.14);
     this.bg.fillRoundedRect(-w / 2 + 2, -h / 2 + 4, w, h, 16);
-    this.bg.fillStyle(this.dark?0:0xfffefa, 1);
+    this.bg.fillStyle(this.dark ? 0 : 0x101c25, this.dark ? 0.96 : 0.86);
     this.bg.fillRoundedRect(-w / 2, -h / 2, w, h, 16);
 
-    this.bg.lineStyle(2, this.dark?0xe6f0ff:0xe7d9bb, 1);
+    this.bg.lineStyle(this.dark ? 2 : 1, 0xe6f0ff, this.dark ? 1 : 0.42);
     this.bg.strokeRoundedRect(-w / 2, -h / 2, w, h, 16);
     const left = -w / 2 + pad;
     const right = w / 2 - pad;
@@ -66,8 +66,8 @@ export class HpPanel extends Phaser.GameObjects.Container {
 
     const available = right - this.levelText.width - this.nameText.x - 6;
     this.nameText.setScale(Math.min(1, available / this.nameText.width));
-    const barH = Math.max(8, Math.round(h * 0.11));
-    const row2 = !this.hpText.visible && !this.status ? h * 0.19 : row1 + fs * 0.6 + pad * 0.7 + barH / 2;
+    const barH = Math.max(6, Math.round(h * 0.115));
+    const row2 = !this.hpText.visible && !this.status ? h * 0.19 : row1 + fs * 0.6 + pad * 0.52 + barH / 2;
     this.barGeom = { x: left, y: row2 - barH / 2, w: right - left, h: barH };
     const row3 = h / 2 - pad - fs * 0.45;
     this.hpText.setFontSize(Math.round(fs * 0.85)).setPosition(right, row3);
@@ -129,7 +129,7 @@ export class HpPanel extends Phaser.GameObjects.Container {
     const c = BATTLE_UI.hpColors;
     const color = ratio > BATTLE_UI.hpGreenAbove ? c.green : ratio > BATTLE_UI.hpYellowAbove ? c.yellow : c.red;
     this.bar.clear();
-    this.bar.fillStyle(COLORS.hpTrack, 1);
+    this.bar.fillStyle(0xffffff, 0.23);
     this.bar.fillRoundedRect(x, y, w, h, h / 2);
     if (ratio > 0) {
       const fw = Math.max(h, w * ratio);

@@ -19,6 +19,12 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
+    // Demostración local independiente del guardado de la aventura.
+    const demo = new URLSearchParams(location.search).get('combate');
+    if (import.meta.env.DEV && (demo === 'cuatro' || demo === 'tres' || demo === 'dos')) {
+      this.scene.start('Battle', { preview: demo === 'cuatro' ? 9 : demo === 'tres' ? 7 : 5, playerId: 'pyrewt', enemyId: 'sheafy' });
+      return;
+    }
     this.cameras.main.setBackgroundColor(COLORS.background);
 
     this.title = this.add
