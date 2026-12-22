@@ -1,6 +1,6 @@
 # Registro de cambios de Feraria
 
-Aquí apuntan sus cambios **Claude Code** y **ChatGPT Codex**, desde el 19-12-2026.
+Claude Code mantiene este registro de todo el proyecto, incluidos los mapas. Se conservan las entradas anteriores de Claude Code y Codex.
 Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MASTER.md`.
 
 **Cómo se apunta** (lo más nuevo arriba, en el mismo commit que el cambio):
@@ -13,6 +13,12 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 ```
 
 ---
+
+## 2026-12-22 — Codex (traspaso completo a Claude Code)
+
+- Por petición de Felipe, Claude Code continúa con todo el proyecto, incluidos los mapas. Se actualizaron CLAUDE.md y AGENTS.md y se aclaró cuándo publicar en docs/REGLAS.md.
+- FERARIA_MASTER.md recoge el estado local, las decisiones abiertas, las pruebas y las precauciones para continuar. docs/MAPA1_RESULTADOS.md añade la comparación de equipos de cinco y seis.
+- Solo documentación. Se mantienen los archivos de juego, las reglas jugables y las partidas.
 
 ## 2026-12-22 — Codex (viento en todo el mapa 1)
 

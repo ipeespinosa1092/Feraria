@@ -4,7 +4,9 @@ Las reglas del juego están en docs/REGLAS.md. Léelo al empezar cada sesión. S
 
 Lee este archivo entero al empezar cada sesión.
 
-Desde el 19-12-2026 también trabaja ChatGPT Codex en este proyecto. Lee además `FERARIA_MASTER.md` (traspaso: qué hay hecho y dónde) y la sección «Trabajar dos agentes en el mismo proyecto» de `AGENTS.md`, y apunta cada cambio en `CHANGELOG.md`. **Los mapas los hace Codex**: no toques los archivos de mapas (lista en `AGENTS.md`, «Quién hace qué») salvo que te lo pida.
+Desde el 22-12-2026, por encargo de Felipe, **Claude Code se ocupa de todo Feraria, incluidos los mapas**. Puede modificar los archivos de cualquier área necesaria para el paso acordado, también los generadores, escenarios, recursos, documentos y conexiones entre mapa, combate, datos e interfaz. Queda sustituido el reparto del 19-12-2026. Codex deja de tener un área asignada.
+
+Al empezar, lee también `AGENTS.md` entero, el traspaso actualizado al principio de `FERARIA_MASTER.md`, las últimas entradas de `CHANGELOG.md` y el brief que corresponda. Ejecuta `git status -sb` y `git log --oneline -15`. Conserva los cambios locales. Los pendientes del traspaso sirven para proponer el siguiente paso a Felipe. Espera su OK antes de programar.
 
 ## Quién soy y cómo hablarme
 - Soy Felipe. Soy principiante: no sé programar y no voy a leer el código.
@@ -23,7 +25,7 @@ Juego personal de coleccionar criaturas, con combates por turnos estilo Pokémon
 - Empieza cada paso con un plan corto y espera mi OK antes de programar.
 - Antes de empezar cualquier paso, compara la fecha de `docs/REGLAS.md` con la del brief. Si el brief es más nuevo y habla de reglas que no están en `REGLAS.md`, para y pregúntame.
 - Ningún documento del repositorio copia reglas decididas: todos remiten a `docs/REGLAS.md`.
-- Al terminar un paso: arranca el juego, pruébalo tú, haz commit con un mensaje en español, sube los cambios (push) y comprueba que el enlace público funciona.
+- Al terminar un paso, arranca el juego, pruébalo y guarda los cambios en un commit local con mensaje en español. Solo si Felipe pide publicar y el paso está terminado, haz push y comprueba el enlace público.
 - Haz commits pequeños y frecuentes: cada vez que algo funcione. Son mi botón de deshacer.
 
 ## Tecnología (no cambiar sin preguntarme)

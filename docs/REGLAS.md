@@ -4,7 +4,7 @@ Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 
 **Cómo se usa este archivo**
 - Vive en el repositorio como `docs/REGLAS.md` y en el proyecto como `claude/reglas-del-juego.md`. Es la única lista de reglas: si algo contradice a otro documento, manda esto.
-- Claude Code lo lee al empezar cada sesión. Si cambia una regla mientras construye, actualiza este archivo en el mismo commit y hace push.
+- Claude Code lo lee al empezar cada sesión. Si cambia una regla mientras construye, actualiza este archivo en el mismo commit. Publica solo cuando Felipe lo pida y el paso esté terminado.
 - El chat del proyecto lo lee desde GitHub antes de preparar un brief.
 - `FERARIA_MASTER.md` y cualquier otro documento del repositorio no copian reglas: remiten a este archivo. Si un documento dice otra cosa, manda esto.
 - Estado de cada regla: **[hecho]** ya está en el juego publicado · **[decidido]** acordado, falta programarlo · **[pendiente]** sin cerrar.

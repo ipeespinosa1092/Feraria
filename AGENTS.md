@@ -1,12 +1,14 @@
-# Feraria — instrucciones para Codex
+# Feraria — instrucciones comunes
 
-Lee este archivo entero al empezar cada sesión. Vale para Codex y para cualquier otro agente de programación que trabaje en el proyecto (Claude Code sigue `CLAUDE.md`, que tiene las mismas reglas y remite aquí para el trabajo entre dos agentes).
+Lee este archivo entero al empezar cada sesión, junto con `CLAUDE.md`.
+
+Desde el 22-12-2026, por encargo de Felipe, **Claude Code se ocupa de todo Feraria, incluidos los mapas**. Puede modificar los archivos de cualquier área necesaria para el paso acordado, también los generadores, escenarios, recursos, documentos y conexiones entre mapa, combate, datos e interfaz. Queda sustituido el reparto del 19-12-2026. Codex deja de tener un área asignada.
 
 ## Qué leer al empezar
 1. Este archivo.
 2. `docs/REGLAS.md` — las reglas del juego (fuente única). Si cambia una regla, actualízalo en el mismo commit.
 3. `FERARIA_MASTER.md` — el documento de traspaso: qué hay hecho y dónde está cada cosa (las reglas decididas están solo en `docs/REGLAS.md`). `docs/ALBUM_CRIATURAS.md` es el plan del álbum, solo de referencia.
-4. Las últimas entradas de `CHANGELOG.md` y `git log --oneline -15`, para saber qué hizo el otro agente.
+4. Las últimas entradas de `CHANGELOG.md` y `git log --oneline -15`, para saber qué ha cambiado.
 5. El brief del paso actual en `docs/`.
 
 ## Quién soy y cómo hablarme
@@ -26,7 +28,7 @@ Juego personal de coleccionar criaturas, con combates por turnos estilo Pokémon
 - Empieza cada paso con un plan corto y espera mi OK antes de programar.
 - Antes de empezar cualquier paso, compara la fecha de `docs/REGLAS.md` con la del brief. Si el brief es más nuevo y habla de reglas que no están en `REGLAS.md`, para y pregúntame.
 - Ningún documento del repositorio copia reglas decididas: todos remiten a `docs/REGLAS.md`.
-- Al terminar un paso: arranca el juego, pruébalo tú, haz commit con un mensaje en español, sube los cambios (push) y comprueba que el enlace público funciona.
+- Al terminar un paso, arranca el juego, pruébalo y guarda los cambios en un commit local con mensaje en español. Solo si Felipe pide publicar y el paso está terminado, haz push y comprueba el enlace público.
 - Haz commits pequeños y frecuentes: cada vez que algo funcione. Son mi botón de deshacer.
 
 ## Tecnología (no cambiar sin preguntarme)
@@ -51,19 +53,13 @@ Juego personal de coleccionar criaturas, con combates por turnos estilo Pokémon
 - **Revisión visual de cada zona antes de dar nada por terminado.** Mira la vista ampliada con cuadrícula (`node tools/generar-zonas.mjs --vista` → `recursos/vistas/zN_rejilla.png`) y después cada zona dentro del juego (captura de pantalla). Comprueba: ningún árbol sin copa, ningún objeto partido o cortado en recto, todo el trigo con espigas, nada encima de otra cosa que no debería, ninguna puerta tapada y ningún relleno de color.
 - Ojo: `node tools/generar-zonas.mjs --forzar` rehace todas las zonas y borra lo retocado a mano en Tiled.
 
-## Trabajar dos agentes en el mismo proyecto (Claude Code y Codex)
+## Historial y coordinación
 - Hay una sola rama de trabajo: `main`. Antes de empezar, comprueba con `git status` que no hay cambios a medias de otro agente. Si los hay, no los toques ni los deshagas: avisa a Felipe.
-- Un agente a la vez sobre los mismos archivos. Si Felipe os tiene trabajando a la vez, cada uno en archivos distintos.
+- Claude Code lleva todas las áreas. Si Felipe encarga una tarea puntual a otra persona o agente, coordinad los archivos para no pisaros.
 - Haz `git pull` antes de empezar (si Felipe ha subido algo desde otro sitio) y no reescribas el historial (nada de `git push --force`, `git reset --hard` ni `rebase` de commits ya subidos).
 - Cada cambio que hagas se apunta en `CHANGELOG.md` (arriba del todo, en el mismo commit), con la fecha, quién lo hizo (Claude o Codex) y qué cambia, en lenguaje llano.
 - Si cambias algo que describe `FERARIA_MASTER.md` (una pantalla nueva, un archivo nuevo, una regla que pasa de «decidido» a «hecho»), actualízalo en el mismo commit.
 - Mensajes de commit en español, cortos y que digan qué cambia para el jugador.
-
-### Quién hace qué (decidido por Felipe el 19-12-2026)
-- **Codex se encarga de los mapas.** Es suyo todo lo de los mapas: `tools/generar-zonas.mjs`, `tools/generate-map.mjs`, `tools/data/piezas.mjs`, `tools/catalogo-piezas.mjs`, `tools/preparar-recursos.mjs`, `tools/preparar-extras.mjs`, `tools/lib/autotile.mjs`, `tools/lib/piezas.mjs`, `public/assets/mapa1/`, `public/assets/mapas/`, `recursos/piezas/`, `recursos/vistas/`, los tilesets de `recursos/originales/`, `src/world/`, `src/scenes/ZoneScene.ts`, `src/scenes/ZoneHudScene.ts`, `src/scenes/WorldScene.ts`, `src/scenes/WorldHudScene.ts` y los briefs de mapas (`docs/MAPA1_*.md`).
-- **Claude Code se encarga del resto** (combate, criaturas, ataques, datos, Enciclopedia, interfaz, cartas…) y no toca los archivos de mapas salvo que Felipe se lo pida.
-- Lo compartido (`src/data/worldConfig.ts`, `src/main.ts`, `src/ui/`, `docs/REGLAS.md`, `FERARIA_MASTER.md`, `CHANGELOG.md`, `package.json`): se puede tocar, pero cambios pequeños, apuntados en `CHANGELOG.md` y sin romper lo del otro.
-- Cuando un mapa necesite algo del otro lado (por ejemplo, empezar un combate al tocar un borrón), quien lo necesita lo pide a Felipe; no reescribe lo del otro por su cuenta.
 
 ## Comprobar antes de cada commit
 - `npm.cmd run build` tiene que terminar sin errores (comprueba la tabla de ataques, TypeScript y compila).

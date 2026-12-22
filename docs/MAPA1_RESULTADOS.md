@@ -1,5 +1,32 @@
 # Los trigales · resultados de la aventura local
 
+## Comparación del 22 de diciembre de 2026
+
+Prueba de 7.200 salidas con `tools/vueltas.ts`. Cada celda cuenta vueltas ganadas sobre 600 iniciadas con ese equipo y ese jefe. El grupo de cinco es una comparación simulada. Son equipos preparados, no partidas nuevas con solo el inicial. Los acompañantes se eligen entre especies distintas no míticas y comparten los valores individuales del inicial para la comparación.
+
+| Ruta | Creddie con cinco | Creddie con seis | Entrenador con cinco | Entrenador con seis |
+|---|---:|---:|---:|---:|
+| Mínima | 521 (86,8 %) | 588 (98,0 %) | 347 (57,8 %) | 482 (80,3 %) |
+| Casi completa | 501 (83,5 %) | 574 (95,7 %) | 449 (74,8 %) | 549 (91,5 %) |
+| Completa | 448 (74,7 %) | 520 (86,7 %) | 412 (68,7 %) | 516 (86,0 %) |
+
+En la ruta casi completa con seis, 577 equipos llegaron a Creddie y 574 ganaron ese combate. El integrante más avanzado llegó en promedio al nivel 12,7. En esa misma ruta frente al entrenador llegaron 574 y ganaron 549. En la completa, 523 llegaron a Creddie y 520 ganaron. La mayoría de las derrotas ocurrió antes del jefe. Conviene estudiar las revanchas y los encuentros opcionales por separado. Estas cifras no justifican por sí solas subir la dificultad de la primera partida. No se modificaron los rivales tras la comparación.
+
+Para repetir en una ventana nueva de PowerShell desde la carpeta del juego, ejecutar lo siguiente y cerrar esa ventana al terminar para descartar las variables de prueba.
+
+```powershell
+$env:TRIALS = '600'
+foreach ($jefe in @('', '1')) {
+  $env:LIDER = $jefe
+  foreach ($cantidad in @('5', '6')) {
+    $env:SQUAD = $cantidad
+    node tools/run-sim.mjs vueltas
+  }
+}
+```
+
+## Referencia anterior a la ampliación del equipo
+
 20 de diciembre de 2026. Repetir con **node tools/run-sim.mjs vueltas**. Las reglas están en [REGLAS.md](REGLAS.md).
 
 ## 36.000 intentos simulados

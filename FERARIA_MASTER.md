@@ -1,13 +1,44 @@
 # FERARIA — Documento maestro de traspaso
 
-Escrito el 19-12-2026 por Claude Code (puesto al día con `docs/REGLAS.md` del 19-12-2026) para que cualquier agente (Claude, Codex u otro) pueda continuar el desarrollo.
-Fuentes: el código y los datos del repositorio (último commit `5014a66`), `docs/REGLAS.md`, los briefs de `docs/`,
-`CLAUDE.md`, `AGENTS.md`, el historial de Git y las notas de trabajo guardadas de sesiones anteriores.
+Traspaso de Codex a Claude Code por encargo de Felipe, 22-12-2026. **Claude Code es responsable de todo Feraria, incluidos los mapas.**
+Estado comprobado sobre el código local de `main` hasta `ae59aef`. La referencia técnica original es del 19-12-2026.
+Para cambios posteriores, consultar `CHANGELOG.md` y el historial local.
 
 > **Este documento describe lo que está HECHO y dónde está cada cosa. No copia reglas decididas:** las reglas del juego (hechas, decididas y pendientes) tienen una única fuente, **`docs/REGLAS.md`**. Si este documento y REGLAS.md no coinciden, manda REGLAS.md.
 > El plan del álbum (líneas evolutivas, número de cartas) está en `docs/ALBUM_CRIATURAS.md` (solo referencia).
 > Si algo no está ni aquí ni en `docs/REGLAS.md`, **no está decidido: pregunta a Felipe**.
-> Este documento es una foto del 19-12-2026; el código manda sobre ambos en lo que ya está hecho.
+> El código local indica qué funciona hoy. Los briefs antiguos y las notas históricas no sustituyen a las reglas actuales.
+
+## Para retomar el proyecto el 22-12-2026
+
+**Primera sesión de Claude Code.** Lee `CLAUDE.md`, `AGENTS.md`, `docs/REGLAS.md`, este documento y las últimas entradas de `CHANGELOG.md`. Revisa `git status -sb` y `git log --oneline -15`. Prueba la aventura, explica a Felipe lo encontrado en lenguaje sencillo y propón un paso corto. Espera su OK. La lista de pendientes orienta la conversación, no autoriza cambios de diseño.
+
+**Copia de trabajo.** Abre la carpeta local `C:\Users\ipees\Desktop\FERARIA\juego`. Antes de guardar este traspaso había seis commits locales por delante de la referencia local de GitHub, desde `166b3e4` hasta `ae59aef`. El traspaso añade uno de documentación. No reemplaces la carpeta con una descarga de GitHub. Queda fuera del historial `recursos/vistas/equipo.html`, maqueta previa de tarjetas. Consérvala aparte del juego. Subir a main publica en Pages, solo si Felipe lo pide.
+
+### Qué puede probar Felipe ahora
+
+- **Aventura local.** Desde el menú se puede elegir inicial, preparar equipo, explorar Los Trigales, recoger objetos, descansar, abrir sobres, combatir y terminar la vuelta. Continuar, reiniciar la vuelta y borrar la aventura para volver a la elección inicial son acciones distintas. No uses la partida personal para ensayar el borrado.
+- **Exploración.** Flechas o WASD, Z para correr, C para actuar y X para pausa, con controles táctiles. El viajero lleva mochila y mechón blanco, respira en reposo. Hay 16 zonas, 18 conexiones y cierres por encuentros. El trigo animado ya está en el juego normal en Z1, Z2, Z3a, Z4, Z5c, Z5d, Z6 y Z7. En Z1 se mueven las puntas originales a ambos lados de la valla. Las demás usan grupos recortados de esa ilustración. Se respeta la preferencia del dispositivo de reducir el movimiento.
+- **Encuentros.** Las ocho especies salvajes se sortean y quedan registradas. El contacto con una criatura inicia el combate. Con el rival y el soldado hay diálogo previo mediante acción. Se retiraron las manchas de tinta del diseño. Solo Creddie aparece sombreado. Los nombres internos antiguos se conservan por compatibilidad. El soldado de la Estirpe y el jefe son combates distintos. La liberación de Creddie, su incorporación posterior a los sobres y el cambio al entrenador de Fera ya funcionan.
+- **Combate.** Mano y manga desde la izquierda, lanzamiento de la carta y aparición según el elemento. La versión con el viajero entero quedó descartada. Animaciones de reposo y ataque para quince criaturas en ambos lados. Fondo animado de Trigal, ataques en cuadrícula 2×2 con detalles del seleccionado, narración superpuesta, vida rival sin cifra y experiencia propia. Relevo manual tras derrota sin repetir la entrada del contrario. Avisos de experiencia, subida de nivel y elección de qué ataque olvidar o rechazar.
+- **Colección.** Equipo de hasta seis con retratos cuadrados y líder primero, un 25 % mayor. Pausa con equipo, álbum, mochila y opciones. El álbum usa dos páginas de nueve huecos, con giro de hoja, cartas vistas en gris y huecos sin descubrir. Los bordes indican rareza. La apertura de sobres y las copias con valores individuales se integran en la aventura. El laboratorio de sobres del menú es independiente.
+- **Recursos.** El extracto local del Criadero contiene 63 registros en `src/data/cartas.json`. Hay ilustraciones y sprites importados. Los registros del catálogo no equivalen a especies jugables. Antes de importar otra exportación, revisa identificadores, etapas y correspondencia con los dibujos. No hace falta pedir de nuevo los archivos que ya están aquí.
+
+### Trabajo abierto por orden sugerido
+
+1. **Validar dificultad antes de retocar valores.** Comparar la primera vuelta con las repeticiones, el nivel alcanzado al luchar contra casi todo y el coste del Alfa. La ampliación del equipo facilitó mucho el final. Ver la comparación reproducible en [MAPA1_RESULTADOS](docs/MAPA1_RESULTADOS.md). No se aumentó la dificultad después de esa prueba. Revisar también diferencias entre iniciales y jugar con cambios tácticos.
+2. **Revisar el catálogo y lo provisional con Felipe.** Falta la épica en el conjunto actual del mapa 1. Confirmar pesos, medidor de mítica y protección de mala racha, venta de copias y economía. Revisar equipos, ataques por tipo, curva de experiencia, refuerzos, objetos y descanso antes del Alfa en `src/data/trigales.ts`, `src/data/encuentros.json`, `src/data/sobres.ts` y `src/world/partida.ts`. El entrenador usa el dibujo del rival y tiene nombre y equipo provisionales.
+3. **Progresión pendiente.** Contrastar la selección inicial actual con el plan de liberaciones y la propuesta de Ferin en `docs/FERIN.md`. Reordenar familias del álbum según la planificación actual cuando se acuerde. Quedan evoluciones jugables, rangos, habilidades con efecto, tipos secundarios, usos limitados, golpe de emergencia, discos, eventos y tienda. Consultar el estado de cada decisión en REGLAS antes de construirla.
+4. **Persistencia y acabado.** Falta exportar e importar la aventura. Probar restauración tras cierres, partidas anteriores y cambios de versión, y revisar movimiento y rendimiento en los móviles y tabletas reales de Felipe. Quedan sonido y música. Los mapas posteriores y el arte pendiente de la Estirpe requieren su propio paso.
+
+### Pruebas que permiten continuar sin perder la partida
+
+En PowerShell usa `npm.cmd run dev` y la dirección que muestre Vite. El último servidor local usó `http://127.0.0.1:5180/`. Cambiar el navegador, el dominio o el puerto cambia el almacenamiento visible. Si parece faltar la partida, comprueba primero ese dato.
+
+- En desarrollo, añade `?combate=paseo&zona=Z1` para el Sendero o `?combate=paseo&zona=Z2&seis=1` para el equipo completo. También existen `?combate=relevo`, `?combate=experiencia` y `?combate=cuatro&equipo=pyrewt`. Para ralentizar la entrada añade `&lento=1`. El modo `?dev=1` usa otro guardado persistente.
+- Última revisión del juego en `ae59aef`. Compilación, simulación y pruebas de vuelta correctas. Se revisaron las 16 zonas en el navegador y se comprobaron 91 entradas y 120 accesos a objetos. Las vistas estáticas de Tiled no muestran el viento que añade `src/world/Wheat.ts`. Verificar también dentro del juego.
+- Ejecutar `npm.cmd run build`, `node tools/run-sim.mjs`, `node tools/run-sim.mjs comprobar-vuelta` y `node tools/run-sim.mjs prueba-mapa`. Para mapas, seguir la revisión de AGENTS. No usar `--forzar` sobre zonas retocadas en Tiled.
+
 
 ---
 
@@ -41,7 +72,7 @@ Fuentes: el código y los datos del repositorio (último commit `5014a66`), `doc
 - Felipe es principiante: **no programa ni lee código**. Todo se le explica en español llano.
 - Objetivo de la partida: está en `docs/REGLAS.md` (12 mapas, equipo, sobres, iniciales corrompidos, álbum de ~309 cartas según `docs/ALBUM_CRIATURAS.md`).
 
-**Dónde está hoy el juego (paso actual):** pasos 1-3 hechos, Mapa 1 v2 partes A y B hechas, sistema de ataques/Enciclopedia/IV hecho. El brief del **paso 4** (`docs/PASO_04.md`, mapa con monstruos) está escrito pero **no empezado**. El brief `docs/MAPA1_V2.md` tiene la parte C pendiente del OK de Felipe.
+**Estado actual.** Mapa 1 v2 jugable en local de principio a fin, con integraciones de la parte C. Ver el traspaso inicial para el alcance y las pruebas.
 
 ---
 
@@ -75,7 +106,7 @@ FERARIA\                         ← carpeta madre (material original; NO se toc
 ├── 07_Capturas_y_pruebas, 99_Archivo   ← no tocar
 └── juego\                       ← EL PROYECTO (repositorio Git)
     ├── CLAUDE.md                instrucciones para Claude Code
-    ├── AGENTS.md                instrucciones para Codex y cualquier agente
+    ├── AGENTS.md                instrucciones comunes, también para Claude Code
     ├── FERARIA_MASTER.md        este documento
     ├── CHANGELOG.md             registro de cambios desde el 19-12-2026
     ├── index.html               página que carga el juego (fuente Poppins, aviso «Gira el móvil»)
@@ -98,7 +129,7 @@ FERARIA\                         ← carpeta madre (material original; NO se toc
     └── dist\                    (resultado de compilar; no va en Git ni en el ZIP)
 ```
 
-Las carpetas hermanas están casi vacías salvo `02_Criaturas` (≈12 MB: Axozap, Bouldrino, Creddie, Cuprynx, Falkryo, Glidelon, Magmanis, Narvicle, Tigrit, Umbrake). **No se modifica ni borra nada fuera de `juego`**; si hace falta una imagen se copia o convierte dentro de `juego\public\assets`.
+Según el inventario del 19-12-2026, las carpetas hermanas estaban casi vacías salvo `02_Criaturas` (≈12 MB: Axozap, Bouldrino, Creddie, Cuprynx, Falkryo, Glidelon, Magmanis, Narvicle, Tigrit, Umbrake). **No se modifica ni borra nada fuera de `juego`**; si hace falta una imagen se copia o convierte dentro de `juego\public\assets`.
 
 ---
 
@@ -148,7 +179,7 @@ Lógica pura del combate (sin pantallas): crear luchador, calcular daño, orden 
 | `TitleScene` | Título «Feraria» y botón Empezar (Enter/Espacio también). |
 | `MapMenuScene` | Menú: Mapa 1, Mapa de prueba, Combate de prueba, Enciclopedia (teclas 1-4) y Sobres y álbum (5). |
 | `SelectScene` | Selección de prueba: tu criatura, la rival (botón «Aleatoria», que también sortea el fondo) y el fondo de combate. |
-| `BattleScene` | Combate de prueba 1 contra 1 con contador de turnos, paneles de vida y botones con potencia y precisión. |
+| `BattleScene` | Combate de prueba y de aventura, presentación de carta, turnos, experiencia, relevos y decisiones de aprendizaje. |
 | `ResultScene` | «¡Has ganado!» / «Has perdido» y volver. |
 | `DexScene`, `MovesScene`, `AbilitiesScene` | Enciclopedia: pestañas Criaturas, Ataques y Habilidades. |
 | `FormScene`, `PickerScene` | Pantallas de editar y de elegir de la Enciclopedia. |
@@ -199,7 +230,7 @@ Flujo: **Título → Menú de mapas →** {Mapa 1 · Mapa de prueba · Combate d
 2. **Mapa de prueba** (paso 3): mapa de 30×28 casillas de 16 px con arte provisional; movimiento por casillas en 4 direcciones; cruceta táctil (solo en pantallas táctiles) y flechas/WASD; obstáculos; casilla de salida con cartel «Fin del mapa de prueba».
 3. **Mapa 1 «Los trigales»**. Aventura local jugable de 16 zonas. La selección de mapa permite continuar, reiniciar vuelta o empezar de cero. El modo de desarrollo con ?dev=1 tiene su propia partida.
 4. **Enciclopedia editable**: ver y editar criaturas (estadísticas, habilidades por rango, tipos de disco, ataques por nivel), ataques (nombre, tipo, potencia, precisión, descripción, efectos) y habilidades. Lo editado se guarda en ese aparato y se usa al momento, también en combate; las filas cambiadas llevan marca naranja. Botón **Cambios → «Copiar cambios para Claude»** genera un texto (prefijo `FERARIA-CAMBIOS`) que el agente pega en `datos/cambios.json` para que valga para todos. La Enciclopedia avisa si una criatura no suma 225.
-5. **Animaciones de combate**: entrada deslizándose, respiración, embestida, temblor y parpadeo al recibir, KO hundiéndose; una animación por cada uno de los 72 ataques y para los efectos; 17 fondos (los animados, animados).
+5. **Animaciones de combate**: lanzamiento de carta en la apertura y entrada individual en los relevos, respiración, embestida, temblor y parpadeo al recibir, KO hundiéndose; una animación por cada uno de los 72 ataques y para los efectos; 17 fondos (los animados, animados).
 
 ---
 
@@ -245,14 +276,14 @@ Solo uno a la vez.
 12 tipos: Ignis, Aqua, Natura, Terra, Ventus, Glacies, Fulgur, Machina, Fortis, Umbra, Lux, Fera. `src/data/types.ts` tiene la tabla aprobada el 08-12-2026 (desde el 19-12-2026, igual que `docs/REGLAS.md` sección 3). Hoy cada criatura tiene un solo tipo y `Battle.ts` solo mira el tipo principal. **La tabla y lo decidido sobre el tipo secundario: `docs/REGLAS.md` sección 3.**
 
 ### 6.6 Lo que aún no está en el combate
-Cambiar de criatura, PP, golpe de emergencia, experiencia, tipo secundario y efecto de las habilidades: decididos, sin programar. Ver `docs/REGLAS.md` secciones 3 y 5.
+Ya funcionan los relevos tras derrota y la experiencia. Siguen pendientes los usos limitados de ataques, el golpe de emergencia, el tipo secundario y los efectos de las habilidades. Ver `docs/REGLAS.md`.
 
 ### 6.7 Equilibrio (simulador, 19-12-2026, con la tabla de tipos aprobada)
 `node tools/run-sim.mjs`: combates de 4,4 turnos de media (92 % entre 3 y 6). Victorias de cada criatura contra todas: Bouldrino 60 %, Tigrit 60 %, Falkryo 58 %, Umbrake 54 %, Glidelon 48 %, Magmanis 47 %, Axozap 46 %, Creddie 44 %, Cuprynx 33 %. (Con la tabla anterior: Tigrit 68 %, Bouldrino 60 %, Umbrake 56 %, Glidelon 53 %, Falkryo 50 %, Axozap 46 %, Creddie 44 %, Magmanis 40 %, Cuprynx 33 %. En el commit `111ca01` todas estaban entre 47 % y 55 %.)
 
 ## 7. Criaturas, ataques, habilidades, evoluciones y rarezas
 
-### 7.1 Criaturas jugables [hecho] — estadísticas provisionales, todas suman 225
+### 7.1 Catálogo del combate de prueba — estadísticas provisionales. La aventura añade especies de src/data/trigales.ts
 | Criatura | Tipo | Rol | Vida | Ataque | Defensa | Velocidad |
 |---|---|---|---|---|---|---|
 | Creddie | Fera | Equilibrado | 57 | 56 | 56 | 56 |
@@ -265,7 +296,7 @@ Cambiar de criatura, PP, golpe de emergencia, experiencia, tipo secundario y efe
 | Tigrit | Fortis | Atacante | 50 | 70 | 40 | 65 |
 | Magmanis | Ignis | Defensivo | 65 | 45 | 75 | 40 |
 
-Magmanis está en el código como criatura Ignis, aunque según `docs/REGLAS.md` sección 11 el inicial Ignis es ahora Pyrewt (ver sección 15). El ZIP del Criadero se cruzó con el JSON por identificador y etapa. Los dos registros `nueva-criatura` se guardan como `tidlet-etapa-2.png` y `tidlet-etapa-3.png` siguiendo `indice.csv`. Infernewt tiene ilustración pero falta su sprite en el JSON. Hay sprite e ilustración de **Narvicle, Tapirivet y Lumicub** en `public/assets/` (importados del Criadero), pero **no son jugables** (no están en `creatures.ts`).
+En la aventura Pyrewt ya usa su arte y reutiliza los datos de Magmanis mediante `species` en `src/world/partida.ts`. El ZIP del Criadero se cruzó con el JSON por identificador y etapa. Los dos registros `nueva-criatura` se guardan como `tidlet-etapa-2.png` y `tidlet-etapa-3.png` siguiendo `indice.csv`. Infernewt tiene ilustración pero falta su sprite en el JSON. Hay sprite e ilustración de **Narvicle, Tapirivet y Lumicub** en `public/assets/` (importados del Criadero), pero **no son jugables** (no están en `creatures.ts`).
 
 ### 7.2 Iniciales y corrompidos
 [hecho] Solo existen como criaturas sueltas del combate de prueba. Quiénes son, sus 3 etapas y el cambio Magmanis → Pyrewt: `docs/REGLAS.md` sección 11 y `docs/ALBUM_CRIATURAS.md`.
@@ -277,16 +308,16 @@ Magmanis está en el código como criatura Ignis, aunque según `docs/REGLAS.md`
 30 habilidades (`datos/habilidades.csv`). Cada especie tiene una en los rangos C, B, A y S, en D ninguna (`datos/habilidades_por_criatura.csv`; también se ven en la Enciclopedia). Su efecto en combate no está programado; lo decidido, en `docs/REGLAS.md` sección 5.
 
 ### 7.5 Valores individuales (IV) [hecho]
-Del 1 al 10 en cada estadística, +3 % por punto (`src/data/individuals.ts`). Hoy se sortean de nuevo en cada combate de prueba (no hay cartas que los guarden). Regla: `docs/REGLAS.md` sección 5.
+Las copias de la aventura conservan sus valores individuales. Las pruebas aisladas pueden sortear otros. Ver `src/data/individuals.ts` y `src/data/sobres.ts`.
 
 ### 7.6 Evoluciones
-Nada programado: no hay etapas 2-3 en el código. Reglas en `docs/REGLAS.md` secciones 5, 9 y 11; líneas evolutivas en `docs/ALBUM_CRIATURAS.md`.
+Hay arte y registros de etapas superiores en el catálogo. Falta integrar la evolución jugable en la aventura. Ver `docs/REGLAS.md` y `docs/ALBUM_CRIATURAS.md`.
 
 ### 7.7 Rareza y shiny
-Nada programado. Reglas en `docs/REGLAS.md` secciones 5 y 6; plan del álbum (~309 cartas) en `docs/ALBUM_CRIATURAS.md`.
+La rareza se usa en los sorteos y bordes. Las copias incluyen el campo shiny. Consultar `src/data/sobres.ts` y `docs/REGLAS.md` para comprobar el alcance.
 
 ## 8. Cartas, colección y progresión
-Nada programado: no hay cartas, álbum, copias, rango, niveles guardados ni mítica. Reglas en `docs/REGLAS.md` secciones 5 a 9; plan del álbum en `docs/ALBUM_CRIATURAS.md`.
+El álbum, las cartas individuales, las copias y los sobres funcionan en la aventura. Para el alcance pendiente consulta el traspaso inicial y `docs/REGLAS.md`.
 - El «Criadero» es un artefacto aparte de Felipe donde se diseñan las criaturas y el álbum (también calcula los sobres de cada mapa). Exporta JSON (`..\06_Copias_album`) que `tools/importar-album.mjs` importa. Referencia visual de las cartas: `..\01_Referencias\cartas_definitivas`.
 
 ---
@@ -295,37 +326,37 @@ Nada programado: no hay cartas, álbum, copias, rango, niveles guardados ni mít
 ## 9. Mapas y estructura de partida (el "roguelike")
 
 ### 9.1 Estructura de partida
-Nada del bucle de partida está programado (equipo, derrota y reinicio, hogueras, sobres, minijefe, caminos). Reglas en `docs/REGLAS.md` secciones 1, 2, 7 y 13.
+El recorrido jugable se gestiona en `src/world/partida.ts`. Incluye equipo, encuentros, recompensas, hogueras, derrota y reinicio.
 
-### 9.2 Mapa 1 «Los trigales» — parte B hecha
+### 9.2 Mapa 1 «Los Trigales» — aventura local
 
-Las 16 zonas, sus posiciones y las 18 conexiones están en public/assets/mapa1/mapa1.json. El generador comprueba las rutas con cada cierre por separado y los giros entre puertas. Hay un aviso al entrar desde el Corral al Pastizal del alfa. Las barreras se ven pero se pueden cruzar durante las pruebas. El minimapa muestra las zonas conocidas y el menú Dev permite saltar a cualquiera.
+Las 16 zonas, sus posiciones y las 18 conexiones están en public/assets/mapa1/mapa1.json. El generador comprueba las rutas con cada cierre por separado y los giros entre puertas. Hay un aviso al entrar desde el Corral al Pastizal del alfa. Los cierres dependen de los encuentros obligatorios. El minimapa muestra las zonas conocidas y el menú Dev permite saltar a cualquiera.
 
 Capas de cada zona: `suelo`, `decoracion`, `decoracion2`, `encima` (tapa al jugador), `colisiones` (invisible), `objetos` (inicio, puertas, cartel, cofres, borrones, rival, Estirpe, alfa, Creddie, hoguera, con sus números en las propiedades de Tiled).
 
-### 9.3 Mapa 1 v2 [brief escrito, parte B hecha, C pendiente]
+### 9.3 Mapa 1 v2 — integraciones de la parte C en pruebas
 La parte C conecta ZoneScene y ZoneHudScene con BattleScene y MapMenuScene. La aventura está en src/world/partida.ts, el guardado en src/world/guardado.ts y los menús en src/ui/aventura.ts y aventura.css. El álbum de campaña usa src/ui/album.ts. El giro de las hojas y sus sombras se comparten con el álbum de prueba en src/ui/album.ts y src/ui/album.css. Los gráficos de las criaturas del mapa se preparan con tools/preparar-trigales.mjs y tools/data/sombras.mjs a partir de src/data/encuentros.json. Regenerar el atlas al cambiar las especies. src/ui/estirpe.ts prepara la sombra de Creddie en combate. Los identificadores internos antiguos se conservan para las partidas guardadas. Tras la primera victoria (`wins`), `finalBoss` en partida.ts cambia a Creddie por el entrenador de Fera, definido en src/data/trigales.ts.
 
 Datos de prueba en src/data/trigales.ts. Pruebas automáticas en tools/comprobar-vuelta.ts y tools/vueltas.ts, ejecutables con tools/run-sim.mjs. Ver docs/MAPA1_RESULTADOS.md. Pendientes los precios de venta, el medidor, los eventos aleatorios, los rangos y los usos limitados de todos los ataques.
 
-### 9.4 Paso 4 [brief escrito, sin empezar]
-`docs/PASO_04.md`: monstruos «borrones de tinta» (enemigos no capturables, ~60 % Fera en el mapa 1) que se mueven por el **mapa de prueba**, combates al tocarlos, vida que se arrastra, experiencia con tope nivel 15, casilla de «fuente» que cura (provisional). *Nota: este brief habla del mapa de prueba y de «las 7» criaturas; el juego ya tiene el mapa 1 por zonas y 9 criaturas. Aclarar con Felipe antes de empezarlo.*
+### 9.4 Paso 4 — referencia histórica
+El brief `docs/PASO_04.md` describe un prototipo anterior. Los encuentros y la experiencia ya se integraron en Los Trigales. No recuperar los borrones de tinta.
 
 ### 9.5 Reglas obligatorias para construir mapas
-Los mapas los hace **Codex** desde el 19-12-2026.
+Claude Code mantiene también los mapas, el generador y la integración con combate y guardado.
 Están en `CLAUDE.md` / `AGENTS.md` (sección Mapas): piezas solo del catálogo comprobado; nada se sobrescribe sin error; ningún objeto se puede pisar (base sólida + capa `encima`); trigo = Trigo1 + Trigo2 en la casilla de encima; revisión visual de cada zona (vista con cuadrícula y captura en el juego) antes de dar nada por terminado.
 
 ---
 
 ## 10. Economía, recompensas y desbloqueables
-Nada programado (ni tokens, ni tienda, ni sobres, ni venta de copias). Reglas en `docs/REGLAS.md` secciones 7, 8, 10 y 11b.
+Ya se entregan sobres y recompensas. Quedan pendientes la tienda, la economía y el precio de las copias apartadas. Ver `docs/REGLAS.md`.
 
 ---
 
 
 ## 11. Guardado y persistencia
 
-- [hecho] Solo se guardan en el navegador (`localStorage`, clave **`feraria-ediciones`**) los cambios hechos desde la Enciclopedia. Se exportan como texto con «Copiar cambios para Claude» y se hacen fijos en `datos/cambios.json`.
+- [hecho] Se guardan en el navegador (`localStorage`, clave **`feraria-ediciones`**) los cambios hechos desde la Enciclopedia. Se exportan como texto con «Copiar cambios para Claude» y se hacen fijos en `datos/cambios.json`.
 - Guardado local de la aventura en feraria.mapa1.v1 y feraria.mapa1.v1.dev. Exportar e importar la aventura sigue pendiente.
 
 ---
@@ -372,23 +403,22 @@ Nada programado (ni tokens, ni tienda, ni sobres, ni venta de copias). Reglas en
 ## 14. Roadmap y pendientes
 
 Orden de construcción y decisiones abiertas: `docs/REGLAS.md` (sección 13 y las líneas **[pendiente]**). Briefs que hay en `docs/`:
-1. **Paso 4** (`docs/PASO_04.md`) — monstruos en el mapa, combates desde el mapa, experiencia y nivel. Sin empezar; aclarar con Felipe si se hace sobre el mapa de prueba o el mapa 1.
-2. **Mapa 1 v2 parte C** (`docs/MAPA1_V2.md`) — jugable en local, en pruebas.
-3. No hay briefs de los pasos 5 en adelante.
+1. El paso 4 es histórico. Para el siguiente trabajo, revisar los pendientes al principio del documento y acordar el alcance con Felipe.
+2. Mapa 1 v2 parte C está integrado en local y en pruebas. No hay briefs de los pasos 5 en adelante.
 
 ---
 
 
 ## 15. Bugs conocidos, limitaciones y contradicciones
 
-- **Equilibrio desplazado**: con la tabla de tipos aprobada, el simulador da de 33 % (Cuprynx) a 60 % (Bouldrino y Tigrit) de victorias; en `111ca01` estaban entre 47 % y 55 %. A nivel 5 cada criatura solo usa 2 ataques. No se han tocado estadísticas para compensarlo.
-- **Pyrewt [pendiente]**: en `creatures.ts` el inicial Ignis sigue siendo Magmanis; según `docs/REGLAS.md` sección 11 es Pyrewt (le faltan sprite y datos).
+- **Simulación histórica del combate de prueba del 19-12-2026**. con la tabla de tipos aprobada, el simulador da de 33 % (Cuprynx) a 60 % (Bouldrino y Tigrit) de victorias; en `111ca01` estaban entre 47 % y 55 %. A nivel 5 cada criatura solo usa 2 ataques. No se han tocado estadísticas para compensarlo.
+- **Pyrewt** ya es jugable en el mapa 1. Distinguir su adaptación de aventura del catálogo de combate de prueba.
 - **Tipo secundario**: `Battle.ts` solo mira el tipo principal (lo decidido está en `docs/REGLAS.md` sección 3).
 - **Mapa 1**. Interacciones, cierres, guardado y final conectados. Ver las pruebas en docs/MAPA1_RESULTADOS.md.
-- **No hay** equipo, experiencia, niveles en partida, cartas, álbum, sobres, guardado de partida, sonido ni música, ni créditos.
+- Quedan sonido y música. Hay créditos al final de la vuelta.
 - Habilidades: solo descritas; no tienen efecto en combate.
 - Discos: solo datos; no se usan en partida.
-- IV: se sortean en cada combate; no se guardan.
+- Las copias guardan sus valores individuales. No extrapolar el comportamiento del combate de prueba a la aventura.
 - Narvicle, Tapirivet y Lumicub tienen arte pero no datos.
 - Los briefs `docs/PASO_04.md` (mapa de prueba, «las 7» criaturas) y `docs/MAPA1_V2.md` (cofres de captura con elección) son anteriores a reglas nuevas: comparar con `docs/REGLAS.md` y preguntar antes de empezarlos.
 - Contradicciones con las reglas: las que lista `docs/REGLAS.md` al final, en «Contradicciones conocidas».
@@ -423,10 +453,10 @@ npm.cmd run dev          # abre http://localhost:5173 (también accesible desde 
 ## 17. Contexto del proyecto y forma de trabajar
 
 - El **diseño se decide en el chat del proyecto** (claude.ai), no en el agente de código. Allí viven «la Biblia», `estado-del-juego.md` y `claude/reglas-del-juego.md` (copia de `docs/REGLAS.md`). Felipe trae cada brief a `docs/`.
-- Cada paso: plan corto → OK de Felipe → construir solo ese paso → probar → commit en español → push → comprobar el enlace público.
+- Cada paso empieza con un plan corto y el OK de Felipe. Después se construye, prueba y guarda en un commit local en español. Publicar solo a petición de Felipe y comprobar entonces el enlace público.
 - Si falta una regla, **preguntar, nunca inventarla**.
 - Commits pequeños y frecuentes: son el «botón de deshacer» de Felipe.
-- Desde el 19-12-2026 trabajan **dos agentes** (Claude Code y ChatGPT Codex) sobre el mismo repositorio: ver `AGENTS.md` (reglas comunes) y `CHANGELOG.md` (registro común). **Reparto (19-12-2026): Codex hace los mapas** (generador, piezas, zonas, tilesets y pantallas de mapa); Claude Code hace el resto. Lista exacta de archivos en `AGENTS.md`, «Quién hace qué».
+- Claude Code mantiene todas las áreas, incluidos los mapas. Consultar `AGENTS.md`, `CLAUDE.md` y `CHANGELOG.md`.
 - Historial: desde el 04-12-2026; ver `git log` y `CHANGELOG.md`.
 
 ---
