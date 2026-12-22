@@ -1,4 +1,4 @@
-import { prepare, ending, restartPanel, newGamePanel } from '../ui/aventura';
+import { prepare, ending, restartPanel, newGamePanel, backupPanel } from '../ui/aventura';
 import { profile } from '../world/guardado';
 import { openAlbum } from '../ui/album';
 import Phaser from 'phaser';
@@ -16,6 +16,7 @@ export class MapMenuScene extends Phaser.Scene {
   private testMapButton!: Button;
   private battleButton!: Button;
   private albumButton!: Button;
+  private copyButton!: Button;
   private movesButton!: Button;
 
   constructor() {
@@ -45,17 +46,19 @@ export class MapMenuScene extends Phaser.Scene {
       });
     });
     this.mapButton = new Button(this, profile().run ? 'Continuar · Los trigales' : ZONE_MAPS.mapa1.name, () => prepare(this));
+    this.copyButton = new Button(this, 'Copia de seguridad', () => backupPanel(this), 'secondary');
     this.testMapButton = new Button(this, MAPS.mapa1.name, () => this.scene.start('World', { mapId: 'mapa1' }), 'secondary');
     this.battleButton = new Button(this, 'Combate de prueba', () => this.scene.start('Select'), 'secondary');
     this.movesButton = new Button(this, 'Enciclopedia', () => this.scene.start('Dex'), 'secondary');
 
-    // Teclado: 1 o Enter = Mapa 1, 2 = Mapa de prueba, 3 = Combate de prueba, 4 = Enciclopedia.
+    // Teclado: 1 o Enter = Mapa 1, 2 = Mapa de prueba, 3 = Combate de prueba, 4 = Enciclopedia, 5 = Sobres y álbum, 6 = Copia de seguridad.
     const kb = this.input.keyboard;
     kb?.on('keydown-ENTER', () => this.mapButton.press());
     kb?.on('keydown-ONE', () => this.mapButton.press());
     kb?.on('keydown-TWO', () => this.testMapButton.press());
     kb?.on('keydown-THREE', () => this.battleButton.press());
     kb?.on('keydown-FIVE', () => this.albumButton.press());
+    kb?.on('keydown-SIX', () => this.copyButton.press());
     kb?.on('keydown-FOUR', () => this.movesButton.press());
 
     this.layout();
@@ -74,7 +77,7 @@ export class MapMenuScene extends Phaser.Scene {
     this.subtitle.setFontSize(subFs);
 
     // Cinco botones uno debajo de otro; si la pantalla es baja, se hacen más finos para caber.
-    const buttons=[this.mapButton,...(this.restartButton?[this.restartButton]:[]),...(this.freshButton?[this.freshButton]:[]),this.albumButton,this.battleButton,this.movesButton,this.testMapButton];
+    const buttons=[this.mapButton,...(this.restartButton?[this.restartButton]:[]),...(this.freshButton?[this.freshButton]:[]),this.albumButton,this.copyButton,this.battleButton,this.movesButton,this.testMapButton];
     const head = titleFs + subFs * 2.6;
     let btnH = Math.round(Phaser.Math.Clamp(short * 0.12, 40, 72));
     btnH = Math.max(28, Math.min(btnH, Math.floor((height - 20 - head) / (buttons.length*1.3))));

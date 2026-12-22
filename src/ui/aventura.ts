@@ -3,8 +3,9 @@ import { byId, maxCopies, type Copy } from '../data/sobres';
 import { starters, squadLimit } from '../data/trigales';
 import type { MoveData } from '../data/moves';
 import { BATTLE_UI } from '../data/battleConfig';
-import { isFreed, canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, switchTo, type Run } from '../world/partida';
-import { profile, save, resetAdventure } from '../world/guardado';
+import { isFreed, canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, switchTo, type Profile, type Run } from '../world/partida';
+import { profile, save, resetAdventure, loadCopy, previousCopy } from '../world/guardado';
+import { readCopy, writeCopy, type Backup } from '../world/copia';
 import { face, openAlbum, stats, wrapper } from './album';
 import './aventura.css';
 
@@ -84,6 +85,88 @@ export function newGamePanel(scene:Phaser.Scene,cancel=()=>{}) {
     if(scene.scene.key==='MapMenu') scene.scene.restart({prepareRun:true});
     else scene.scene.start('MapMenu',{prepareRun:true});
   },'cancel');
+}
+
+function describe(p:Profile,date?:string) {
+  if(!p.starter) return '<p>Sin partida empezada</p>';
+  const cards=Object.values(p.album.copies).reduce((n,list)=>n+list.length,0);
+  return (date?'<p>'+new Date(date).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'})+'</p>':'')+
+    '<p>Inicial · '+species(p.starter.id).name+'</p><p>Cartas aseguradas · '+cards+'</p><p>Victorias · '+p.wins+'</p>'+
+    '<p>'+(p.run?'Vuelta a medias · equipo de '+p.run.team.length:'Sin vuelta a medias')+'</p>';
+}
+
+/** Archivo de texto: los móviles dejan compartir .txt, pero no .json. */
+function copyFile() {
+  const now=new Date();
+  const pad=(n:number)=>String(n).padStart(2,'0');
+  const name='feraria-'+[now.getFullYear(),pad(now.getMonth()+1),pad(now.getDate())].join('-')+'-'+pad(now.getHours())+pad(now.getMinutes())+'.txt';
+  return new File([writeCopy(profile(),now.toISOString())],name,{type:'text/plain'});
+}
+
+export function backupPanel(scene:Phaser.Scene,cancel=()=>{}) {
+  let note='';
+  let chosen:Backup|undefined;
+  const started=!!profile().starter;
+  const share=started && matchMedia('(pointer:coarse)').matches && !!navigator.canShare?.({files:[copyFile()]});
+  panel(scene,()=>{
+    if(chosen) return {title:'¿Cargar esta copia?',style:'backup',
+      body:'<div class="versions"><div><h3>Partida actual</h3>'+describe(profile())+'</div><div class="incoming"><h3>La copia</h3>'+describe(chosen.profile,chosen.date)+'</div></div>'+
+        '<p>La copia sustituye tu partida actual.'+(started?' Podrás volver a ella con «Recuperar la anterior».':'')+'</p>'+(note?'<p class="note" role="status">'+note+'</p>':''),
+      foot:button('back','Cancelar')+button('load','Cargar copia')};
+    const old=previousCopy();
+    return {title:'Copia de seguridad',style:'backup',
+      body:'<p>Guarda tu partida en un archivo para no perderla o para seguir en otro aparato.</p><div class="actions">'+
+        (share?button('share','Compartir copia'):'')+button('download',share?'Descargar copia':'Guardar copia',!started)+button('pick','Cargar una copia')+
+        (old?button('previous','Recuperar la anterior'):'')+'</div>'+
+        '<p class="note" role="status">'+(note||(started?'':'Todavía no hay partida que guardar.'))+'</p>',
+      foot:button('back','Volver')};
+  },(id,close,refresh)=>{
+    const say=(text:string)=>{note=text;refresh();};
+    if(id==='back') {
+      if(!chosen) {close();cancel();return;}
+      chosen=undefined;
+      return say('');
+    }
+    if(id==='share') {
+      navigator.share({files:[copyFile()]}).then(()=>say('Copia compartida.'),()=>say('No se ha compartido. También puedes descargarla.'));
+      return;
+    }
+    if(id==='download') {
+      const file=copyFile();
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(file);
+      link.download=file.name;
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+      return say('Copia creada: '+file.name+'. Búscala en Descargas.');
+    }
+    if(id==='pick') {
+      const input=document.createElement('input');
+      input.type='file';
+      input.accept='.txt,text/plain';
+      input.onchange=async ()=>{
+        const file=input.files?.[0];
+        if(!file) return;
+        const copy=file.size>2e6?'Este archivo no es una copia de Feraria.':await file.text().then(readCopy,()=>'No se pudo leer el archivo.');
+        if(typeof copy==='string') return say(copy+' Tu partida sigue igual.');
+        chosen=copy;
+        say('');
+      };
+      input.click();
+      return;
+    }
+    if(id==='previous') {
+      chosen=previousCopy();
+      return say('');
+    }
+    if(id==='load' && chosen) {
+      if(!loadCopy(chosen.profile)) return say('No se pudo guardar el cambio. Tu partida sigue igual.');
+      close();
+      if(scene.scene.key==='ZoneHud') scene.scene.stop('Zone');
+      if(scene.scene.key==='MapMenu') scene.scene.restart();
+      else scene.scene.start('MapMenu');
+    }
+  },'back');
 }
 
 export function restartPanel(scene:Phaser.Scene,cancel=()=>{}) {
@@ -248,7 +331,7 @@ export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void) {
       body:'<div class="shortcuts">'+entries.map(([key,label,path])=>button(key,
         '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'+label)).join('')+'</div>'};
     if(page==='options') return {title:'Opciones',foot,body:'<div class="summary"><h3>Controles</h3><p>Flechas o WASD para moverte · Mantén Z para correr</p><p>C para actuar · X para abrir el menú o volver</p>'+
-      button('maps','Ir a mapas')+' '+button('restart','Reiniciar vuelta')+' '+button('new','Partida nueva')+'</div>'};
+      button('maps','Ir a mapas')+' '+button('restart','Reiniciar vuelta')+' '+button('new','Partida nueva')+' '+button('copy','Copia de seguridad')+'</div>'};
     if(page==='bag') return {title:'Mochila',foot,style:'pause',body:'<div class="shortcuts">'+
       button('pocion','Poción ×'+r.items.pocion+'<small>Recupera el 50 % de los PS</small>',!r.items.pocion)+
       button('revivir','Revivir ×'+r.items.revivir+'<small>Revive con el 50 % de los PS</small>',!r.items.revivir)+'</div>'};
@@ -257,9 +340,9 @@ export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void) {
   },(id,close,refresh)=>{
     if(id==='album') return showCollection(refresh);
     if(id==='maps'||(id==='back'&&page==='main')) {close();done(id==='maps');return;}
-    if(id==='restart'||id==='new') {
+    if(id==='restart'||id==='new'||id==='copy') {
       close();
-      (id==='new'?newGamePanel:restartPanel)(scene,()=>pausePanel(scene,done));
+      (id==='new'?newGamePanel:id==='copy'?backupPanel:restartPanel)(scene,()=>pausePanel(scene,done));
       return;
     }
     if(id==='back') page=['pocion','revivir'].includes(page)?'bag':'main';

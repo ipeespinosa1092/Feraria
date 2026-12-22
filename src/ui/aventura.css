@@ -75,3 +75,13 @@
  .squad .portrait-slot:first-child{width:min(33.75cqw,47.5cqh)}
  .squad .portrait-slot:only-child{width:min(56cqw,78cqh)}
 }
+
+.adventure section.backup{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vmin;text-align:center;line-height:1.5;overflow:auto}
+.adventure .backup p{margin:0;max-width:60em}
+.adventure .backup .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6vmin}
+.adventure .backup .actions button:disabled{opacity:.5}
+.adventure .backup .note{min-height:1.5em;font-weight:600}
+.adventure .versions{display:flex;gap:2vmin}
+.adventure .versions>div{background:#fff;border:2px solid #dedacc;border-radius:1.2em;padding:2vmin 3vmin;min-width:26vw}
+.adventure .versions .incoming{border-color:#d39725;background:#fff8df}
+.adventure .versions h3{margin:0 0 .4em}

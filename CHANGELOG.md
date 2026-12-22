@@ -14,6 +14,13 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (copia de seguridad de la partida)
+
+- Nueva pantalla «Copia de seguridad» en Mapas y en Pausa → Opciones. Guarda la partida en un archivo, con la vuelta a medias incluida, y la carga en otro aparato. Antes de cargar compara las dos partidas y pide confirmación, y después permite recuperar la anterior.
+- El archivo es .txt porque los móviles no dejan compartir .json. Si está dañado o no es de Feraria, avisa y no toca la partida.
+- Archivos: src/world/copia.ts, src/world/guardado.ts, src/ui/aventura.ts y tools/comprobar-copia.ts.
+- Pendiente: probar el menú de compartir en un móvil y una tablet reales.
+
 ## 2026-12-22 — Claude (medición de la primera victoria)
 
 - Nuevo simulador que juega partidas desde cero, conserva entre intentos las cartas aseguradas y cuenta cuántos hacen falta para liberar a Creddie. Lo normal es lograrlo al segundo o tercer intento. Resultados en docs/MAPA1_RESULTADOS.md.

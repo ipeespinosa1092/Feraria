@@ -29,7 +29,7 @@ Para cambios posteriores, consultar `CHANGELOG.md` y el historial local.
 1. **Validar dificultad antes de retocar valores.** Comparar la primera vuelta con las repeticiones, el nivel alcanzado al luchar contra casi todo y el coste del Alfa. La ampliación del equipo facilitó mucho el final. Ver la comparación reproducible en [MAPA1_RESULTADOS](docs/MAPA1_RESULTADOS.md). No se aumentó la dificultad después de esa prueba. Revisar también diferencias entre iniciales y jugar con cambios tácticos.
 2. **Revisar el catálogo y lo provisional con Felipe.** Falta la épica en el conjunto actual del mapa 1. Confirmar pesos, medidor de mítica y protección de mala racha, venta de copias y economía. Revisar equipos, ataques por tipo, curva de experiencia, refuerzos, objetos y descanso antes del Alfa en `src/data/trigales.ts`, `src/data/encuentros.json`, `src/data/sobres.ts` y `src/world/partida.ts`. El entrenador usa el dibujo del rival y tiene nombre y equipo provisionales.
 3. **Progresión pendiente.** Contrastar la selección inicial actual con el plan de liberaciones y la propuesta de Ferin en `docs/FERIN.md`. Reordenar familias del álbum según la planificación actual cuando se acuerde. Quedan evoluciones jugables, rangos, habilidades con efecto, tipos secundarios, usos limitados, golpe de emergencia, discos, eventos y tienda. Consultar el estado de cada decisión en REGLAS antes de construirla.
-4. **Persistencia y acabado.** Falta exportar e importar la aventura. Probar restauración tras cierres, partidas anteriores y cambios de versión, y revisar movimiento y rendimiento en los móviles y tabletas reales de Felipe. Quedan sonido y música. Los mapas posteriores y el arte pendiente de la Estirpe requieren su propio paso.
+4. **Persistencia y acabado.** Exportar e importar la aventura ya funciona (sección 11); falta probar el menú de compartir en los móviles y tabletas reales. Probar restauración tras cierres, partidas anteriores y cambios de versión, y revisar movimiento y rendimiento en los móviles y tabletas reales de Felipe. Quedan sonido y música. Los mapas posteriores y el arte pendiente de la Estirpe requieren su propio paso.
 
 ### Pruebas que permiten continuar sin perder la partida
 
@@ -197,6 +197,7 @@ La prueba de sobres y álbum se abre desde MapMenuScene con `src/ui/album.ts` y 
 | `run-sim.mjs` | Ejecuta un `.ts` de tools a través de Vite (sin instalar nada). Sin argumento → `simulate.ts`. |
 | `prueba-mapa.ts` | Comprobaciones de accesos, sobres y equilibrio. Informe en `docs/MAPA1_PRUEBAS.md`. |
 | `primera-victoria.ts` / `jugador.ts` | Partidas desde cero: intentos hasta liberar a Creddie y revanchas. Admite probar ajustes de rivales sin tocar el juego. |
+| `comprobar-copia.ts` | Comprueba que las copias de seguridad conservan la partida y que se rechazan los archivos dañados. |
 | `simulate.ts` | Simulador de equilibrio: miles de combates, turnos medios y % de victorias. |
 | `comprobar-ataques.ts` | Valida `ataques.csv` (se ejecuta solo antes de cada build). |
 | `generate-map.mjs` | Arte provisional y mapa de prueba del paso 3. |
@@ -358,7 +359,7 @@ Ya se entregan sobres y recompensas. Quedan pendientes la tienda, la economía y
 ## 11. Guardado y persistencia
 
 - [hecho] Se guardan en el navegador (`localStorage`, clave **`feraria-ediciones`**) los cambios hechos desde la Enciclopedia. Se exportan como texto con «Copiar cambios para Claude» y se hacen fijos en `datos/cambios.json`.
-- Guardado local de la aventura en feraria.mapa1.v1 y feraria.mapa1.v1.dev. Exportar e importar la aventura sigue pendiente.
+- Guardado local de la aventura en feraria.mapa1.v1 y feraria.mapa1.v1.dev. La pantalla «Copia de seguridad» (`backupPanel` en src/ui/aventura.ts, desde Mapas y desde Pausa → Opciones) crea un .txt y lo carga. src/world/copia.ts escribe y comprueba la copia, con número de versión: si cambia la forma del guardado, subir `copyVersion` y convertir las antiguas. Al cargar, la partida anterior se aparta en la misma clave terminada en `.anterior`.
 
 ---
 

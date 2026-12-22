@@ -1,6 +1,6 @@
 # Feraria · Reglas del juego (fuente única)
 
-Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17 y 18-12 y la tabla de tipos completa). Unifica el código publicado en GitHub, las decisiones del chat del proyecto y las respuestas de Felipe a las preguntas de jugador.
+Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17 y 18-12 y la tabla de tipos completa). Unifica el código publicado en GitHub, las decisiones del chat del proyecto y las respuestas de Felipe a las preguntas de jugador.
 
 **Cómo se usa este archivo**
 - Vive en el repositorio como `docs/REGLAS.md` y en el proyecto como `claude/reglas-del-juego.md`. Es la única lista de reglas: si algo contradice a otro documento, manda esto.
@@ -172,6 +172,9 @@ Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 
 ## 12. Jugar con tu hermano
 - [decidido 16-12-2026] Entran las tres cosas: intercambio de cartas, combates entre los dos y comparar álbumes. [pendiente] Cómo (mismo móvil, código para copiar o conexión), y en qué versión.
+
+## 12b. Copia de seguridad
+- [hecho 23-12-2026] La aventura se puede guardar en un archivo y cargar en otro aparato. La copia incluye el álbum, el inicial, las victorias y también la vuelta a medias, tal como esté. Cargar una copia sustituye la partida entera, no junta álbumes, y la que había se puede recuperar.
 
 ## 13. Organización del trabajo (16-12-2026)
 - Se congela el diseño de los mapas 2-12 hasta haber jugado el mapa 1 entero. Las criaturas de cualquier mapa se siguen creando, en el orden que apetezca.

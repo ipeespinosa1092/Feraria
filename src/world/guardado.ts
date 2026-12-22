@@ -1,4 +1,5 @@
 import { emptyProfile, type Profile } from './partida';
+import { readCopy, writeCopy, type Backup } from './copia';
 
 // La partida normal y las pruebas con salto de zona nunca comparten recompensas.
 const key = 'feraria.mapa1.v1' + (new URLSearchParams(location.search).get('dev')==='1' ? '.dev' : '');
@@ -26,6 +27,44 @@ export function save() {
   if(rehearsal || !memory || failed) return;
   try { localStorage.setItem(key,JSON.stringify(memory)); }
   catch { warn(); }
+}
+
+// Al cargar una copia, la partida que había se aparta aquí para poder deshacerlo.
+const previousKey = key + '.anterior';
+let memoryPrevious: string | null = null;
+
+export function previousCopy(): Backup | undefined {
+  try {
+    const raw = rehearsal ? memoryPrevious : localStorage.getItem(previousKey);
+    const copy = raw ? readCopy(raw) : undefined;
+    return typeof copy === 'object' ? copy : undefined;
+  } catch { return undefined; }
+}
+
+/** Sustituye la partida entera. Si algo no se puede guardar, todo queda como estaba. */
+export function loadCopy(next: Profile): boolean {
+  const current = profile();
+  const old = current.starter ? writeCopy(current) : null;
+  if (rehearsal) {
+    if (old) memoryPrevious = old;
+    memory = next;
+    return true;
+  }
+  let before: string | null = null;
+  try {
+    before = localStorage.getItem(previousKey);
+    if (old) localStorage.setItem(previousKey, old);
+    localStorage.setItem(key, JSON.stringify(next));
+  } catch {
+    try {
+      if (before === null) localStorage.removeItem(previousKey);
+      else localStorage.setItem(previousKey, before);
+    } catch { /* sin almacenamiento no hay nada que devolver */ }
+    return false;
+  }
+  failed = false;
+  memory = next;
+  return true;
 }
 
 // Descartar solo la aventura actual, nunca otras claves del navegador.
