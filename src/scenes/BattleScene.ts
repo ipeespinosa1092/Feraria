@@ -15,7 +15,7 @@ import { addBattleback, preloadBattleback } from '../ui/battlebackImages';
 import { spriteKey } from '../ui/creatureSprites';
 import { HpPanel } from '../ui/HpPanel';
 import { Trigal } from '../ui/Trigal';
-import { PYREWT, Pyrewt } from '../ui/Pyrewt';
+import { animatedSpecies, CreatureMotion, motionKey } from '../ui/CreatureMotion';
 import { Impactos } from '../ui/Impactos';
 import { MoveButton } from '../ui/MoveButton';
 import { COLORS, FONT_FAMILY, SPRITE_SIZE, TEXT_RESOLUTION } from '../ui/theme';
@@ -23,6 +23,7 @@ import { COLORS, FONT_FAMILY, SPRITE_SIZE, TEXT_RESOLUTION } from '../ui/theme';
 export interface BattleData {
   campaign?: boolean;
   preview?: 5 | 7 | 9;
+  previewColor?: boolean;
   playerId: string;
   enemyId: string;
   backId?: string; // fondo de combate (si no se dice, el primero de la lista)
@@ -34,7 +35,7 @@ const DEPTH_UI = 10; // …y debajo de paneles, mensajes y botones
 
 /** Pantalla de combate uno contra uno. */
 export class BattleScene extends Phaser.Scene {
-  private pyrewt?: Pyrewt;
+  private motion: Partial<Record<Side, CreatureMotion>> = {};
   private battle!: Battle;
   private change?: Button;
   private ids!: BattleData;
@@ -74,7 +75,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   init(data: BattleData): void {
-    this.pyrewt = undefined;
+    this.motion = {};
     this.ids = data;
     this.turn = 1;
     this.selected = 0;
@@ -101,9 +102,9 @@ export class BattleScene extends Phaser.Scene {
     const ids=new Set(SIDES.map(side=>this.battle.fighter(side).data.id));
     for(const id of ids) {
       if(!this.textures.exists(spriteKey(id))) this.load.image(spriteKey(id),'assets/criaturas/'+id+'.png');
-    }
-    if (this.battle.player.data.id === 'pyrewt' && !this.textures.exists(PYREWT)) {
-      this.load.spritesheet(PYREWT, 'assets/animaciones/pyrewt.png', { frameWidth: SPRITE_SIZE, frameHeight: SPRITE_SIZE });
+      if (animatedSpecies.has(id) && !this.textures.exists(motionKey(id))) {
+        this.load.spritesheet(motionKey(id), 'assets/animaciones/'+id+'.png', { frameWidth: SPRITE_SIZE, frameHeight: SPRITE_SIZE });
+      }
     }
     preloadBattleAnims(this);
     preloadBattleback(this, this.back);
@@ -111,7 +112,7 @@ export class BattleScene extends Phaser.Scene {
 
   update(time: number): void {
     this.trigal?.update(time);
-    if (!this.fainted.has('player')) this.pyrewt?.update();
+    for (const side of SIDES) if (!this.fainted.has(side)) this.motion[side]?.update();
   }
 
   create(): void {
@@ -134,22 +135,25 @@ export class BattleScene extends Phaser.Scene {
       player: this.add.image(0, 0, spriteKey(this.battle.player.data.id)).setOrigin(0.5, 1).setFlipX(true),
       enemy: this.add.image(0, 0, spriteKey(this.battle.enemy.data.id)).setOrigin(0.5, 1),
     };
-    if (this.ids.preview) this.sprites.enemy.setTexture(shadowFrame(this, spriteKey(this.battle.enemy.data.id)));
+
     this.panels = {
       player: this.makePanel('player'),
       enemy: this.makePanel('enemy'),
     };
 
     for(const side of SIDES) {
+      const id = this.battle.fighter(side).data.id;
+      const animated = this.textures.exists(motionKey(id));
+      const key = animated ? motionKey(id) : spriteKey(id);
+      const dark = side === 'enemy' && ((this.ids.preview && !this.ids.previewColor) ||
+        (this.ids.campaign && ['borron','jefe','alfa'].includes(profile().run!.fight!.kind)));
+      this.sprites[side].setTexture(dark ? shadowFrame(this, key) : key, animated ? 0 : undefined);
       this.sprites[side].texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
       const status=this.battle.fighter(side).status;
       if(status) this.panels[side].setStatus(status);
     }
     if(this.ids.campaign) {
       const r=profile().run!;
-      if(['borron','jefe','alfa'].includes(r.fight!.kind)) {
-        this.sprites.enemy.setTexture(shadowFrame(this,spriteKey(this.battle.enemy.data.id)));
-      }
       if(r.team.some((m,i)=>i!==r.active && m.fighter.hp>0)) {
         this.change=new Button(this,'Cambiar',()=>this.switchPanel());
         this.change.setDepth(DEPTH_UI);
@@ -202,15 +206,17 @@ export class BattleScene extends Phaser.Scene {
     this.msgArrow.setDepth(DEPTH_UI + 3);
     this.infoBox.setDepth(DEPTH_UI - 1);
     const centers = { player: bodyCenter(this.sprites.player), enemy: bodyCenter(this.sprites.enemy) };
-    if (this.battle.player.data.id === 'pyrewt' && this.textures.exists(PYREWT)) {
-      this.textures.get(PYREWT).setFilter(Phaser.Textures.FilterMode.NEAREST);
-      this.pyrewt = new Pyrewt(this.sprites.player);
+    for (const side of SIDES) {
+      const id = this.battle.fighter(side).data.id;
+      if (this.textures.exists(motionKey(id))) {
+        this.motion[side] = new CreatureMotion(this.sprites[side], id, side === 'enemy' ? 840 : 0);
+      }
     }
     const stage: AnimStage = {
       center: (side) => {
         const sp = this.sprites[side];
-        if (side === 'player' && this.pyrewt?.firing) {
-          return { x: sp.x + sp.displayWidth * 0.22, y: sp.y - sp.displayHeight * 0.24 };
+        if (this.motion[side]?.firing) {
+          return { x: sp.x + sp.displayWidth * (sp.flipX ? 0.22 : -0.22), y: sp.y - sp.displayHeight * 0.24 };
         }
         return {
           x: sp.x + centers[side].x * sp.displayWidth * (sp.flipX ? -1 : 1),
@@ -353,11 +359,12 @@ export class BattleScene extends Phaser.Scene {
     switch (ev.kind) {
       case 'use':
         this.setMessage(`¡${this.displayName(ev.side)} usa ${ev.move.name}!`);
-        const cast = ev.side === 'player' && ev.move.id === 'brasa' ? this.pyrewt : undefined;
+        const cast = this.motion[ev.side];
         if (cast) {
-          cast.setPhase('windup');
-          await this.wait(300);
-          cast.setPhase('release');
+          cast.setPhase('windup', ev.move.id);
+          if (ev.move.id === 'brasa') await this.wait(300);
+          else await this.lunge(ev.side);
+          cast.setPhase('release', ev.move.id);
         } else await this.lunge(ev.side);
         // La animación solo se ve si el ataque acierta.
         if (next?.kind !== 'miss') {

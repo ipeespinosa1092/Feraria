@@ -4,12 +4,14 @@ import type Phaser from 'phaser';
 export function shadowFrame(scene:Phaser.Scene, source:string) {
   const key='estirpe-'+source;
   if(scene.textures.exists(key)) return key;
-  const f=scene.textures.get(source).get();
+  const texture=scene.textures.get(source);
+  const f=texture.get();
+  const image=texture.getSourceImage();
   const c=document.createElement('canvas');
-  c.width=f.cutWidth;
+  c.width=image.width;
   c.height=f.cutHeight;
   const ctx=c.getContext('2d')!;
-  ctx.drawImage(f.source.image as CanvasImageSource,f.cutX,f.cutY,c.width,c.height,0,0,c.width,c.height);
+  ctx.drawImage(image as CanvasImageSource,0,0);
   const pixels=ctx.getImageData(0,0,c.width,c.height);
   const data=pixels.data;
   const stride=c.width*4;
@@ -25,6 +27,11 @@ export function shadowFrame(scene:Phaser.Scene, source:string) {
   }
   ctx.putImageData(pixels,0,0);
   scene.textures.addCanvas(key,c);
-  scene.textures.get(key).setFilter(1);
+  const shadow=scene.textures.get(key);
+  shadow.setFilter(1);
+  // Misma numeración que la tira original para que nunca aparezca un cuadro en color.
+  if(c.width>f.cutWidth) {
+    for(let i=0;i<c.width/f.cutWidth;i++) shadow.add(String(i),0,i*f.cutWidth,0,f.cutWidth,c.height);
+  }
   return key;
 }

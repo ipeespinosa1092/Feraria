@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { animatedSpecies } from '../ui/CreatureMotion';
 import { Button } from '../ui/Button';
 import { preloadCreatureSprites } from '../ui/creatureSprites';
 import { preloadTypeIcons } from '../ui/TypeChip';
@@ -20,9 +21,17 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     // Demostración local independiente del guardado de la aventura.
-    const demo = new URLSearchParams(location.search).get('combate');
+    const query = new URLSearchParams(location.search);
+    const demo = query.get('combate');
     if (import.meta.env.DEV && (demo === 'cuatro' || demo === 'tres' || demo === 'dos')) {
-      this.scene.start('Battle', { preview: demo === 'cuatro' ? 9 : demo === 'tres' ? 7 : 5, playerId: 'pyrewt', enemyId: 'sheafy' });
+      const player = query.get('equipo') ?? '';
+      const rival = query.get('rival') ?? '';
+      this.scene.start('Battle', {
+        preview: demo === 'cuatro' ? 9 : demo === 'tres' ? 7 : 5,
+        playerId: animatedSpecies.has(player) ? player : 'pyrewt',
+        enemyId: animatedSpecies.has(rival) ? rival : 'sheafy',
+        previewColor: query.get('color') === '1',
+      });
       return;
     }
     this.cameras.main.setBackgroundColor(COLORS.background);

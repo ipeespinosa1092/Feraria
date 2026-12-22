@@ -14,6 +14,11 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-22 — Codex (criaturas animadas del Trigal)
+
+- Las quince especies del mapa 1 se mueven en reposo y al atacar en ambos equipos, también en sombra. Cada especie tiene gestos adaptados a su dibujo. Pyrewt conserva su gesto especial con Brasa.
+- Se puede elegir la pareja en la prueba local sin tocar la partida. Vista conjunta en recursos/vistas/criaturas-trigales.gif.
+
 ## 2026-12-22 — Codex (prueba de Pyrewt)
 
 - Tu Pyrewt parpadea, mueve la cola, se agacha y lanza Brasa por la boca. Se incluyen dos vistas ampliadas en recursos/vistas. El resto de criaturas conserva las animaciones anteriores.
