@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 
 // Misma resolución que el dibujo original del Sendero.
 const S=96, W=92, H=84, variants=9, steps=11;
-const key='linde-espigas-sendero';
+const key='mapa1-espigas-sendero';
 
 function prepare(scene:Phaser.Scene, sendero:string) {
   if(scene.textures.exists(key)) return;
@@ -49,16 +49,86 @@ function prepare(scene:Phaser.Scene, sendero:string) {
   atlas.refresh().setFilter(Phaser.Textures.FilterMode.NEAREST);
 }
 
-export function wheatSample(scene:Phaser.Scene,map:Phaser.Tilemaps.Tilemap,sendero:string,scale:number,
-  layers:(Phaser.Tilemaps.TilemapLayer|Phaser.Tilemaps.TilemapGPULayer)[], actorDepth:number) {
-  prepare(scene,sendero);
-  const first=map.tilesets.find(t=>t.name==='suelo_z2')!.firstgid+map.width*map.height;
+type Layer=Phaser.Tilemaps.TilemapLayer|Phaser.Tilemaps.TilemapGPULayer;
+
+// El Sendero ya tiene trigo pintado en el suelo. Cubrimos solo las puntas
+// originales y las volvemos a dibujar por delante de las botas del jugador.
+function senderoWind(scene:Phaser.Scene,sendero:string,scale:number,baseDepth:number,top:Layer) {
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return [];
+  top.forEachTile(tile=>{if(tile.y===8 && tile.x>=9) tile.visible=false;});
+  // A la izquierda de la parcela las espigas están detrás de la valla.
+  return [
+    ...windStrip(scene,sendero,scale,0,9,9*S,S,baseDepth-.1),
+    ...windStrip(scene,sendero,scale,9,8,6*S,128,top.depth),
+  ];
+}
+
+function windStrip(scene:Phaser.Scene,sendero:string,scale:number,col:number,row:number,
+  width:number,height:number,depth:number) {
+  const name='mapa1-viento-sendero-'+col, frames=32;
+  const columns=Math.floor(2048/width);
+  if(!scene.textures.exists(name)){
+    const sheet=scene.textures.createCanvas(name,width*columns,height*(1+Math.ceil(frames/columns)))!;
+    const ctx=sheet.context;
+    ctx.drawImage(scene.textures.get(sendero).getSourceImage() as HTMLImageElement,
+      (col+1)*S,row*S,width,height,0,0,width,height);
+    const original=ctx.getImageData(0,0,width,height);
+    const grass=ctx.createImageData(width,height);
+    const tips=ctx.createImageData(width,height);
+    for(let y=0;y<height;y++) for(let x=0;x<width;x++){
+      const i=4*(y*width+x);
+      if(original.data[i]<=185 || original.data[i]<=original.data[i+1]) continue;
+      const j=4*((y%10)*width+x);
+      grass.data.set(original.data.subarray(j,j+4),i);
+      tips.data.set(original.data.subarray(i,i+4),i);
+    }
+    ctx.putImageData(grass,0,0);
+    sheet.add('grass',0,0,0,width,height);
+    const dst=ctx.createImageData(width,height);
+    for(let f=0;f<frames;f++){
+      const ax=(f%columns)*width, ay=(1+Math.floor(f/columns))*height;
+      for(let x=0;x<width;x++){
+        const wave=5*Math.sin(2*Math.PI*f/frames-(col*S+x)*.016)*Math.min(1,x/20,(width-1-x)/20);
+        for(let y=0;y<height;y++){
+          const dx=Math.round(wave*Math.min(1,(height-1-y)/61)**2);
+          const i=4*(y*width+x), j=i-4*dx;
+          dst.data[i]=tips.data[j]; dst.data[i+1]=tips.data[j+1];
+          dst.data[i+2]=tips.data[j+2]; dst.data[i+3]=tips.data[j+3];
+        }
+      }
+      ctx.putImageData(dst,ax,ay);
+      sheet.add(f,0,ax,ay,width,height);
+    }
+    sheet.refresh().setFilter(Phaser.Textures.FilterMode.NEAREST);
+  }
+  const strip=(frame:string|number,depth:number)=>scene.add.image(col*S*scale,row*S*scale,name,frame)
+    .setOrigin(0).setDepth(depth).setScale(scale);
+  const base=strip('grass',.1);
+  const spikes=strip(0,depth);
+  let frame=0;
+  const timer=scene.time.addEvent({loop:true,delay:120,callback:()=>{
+    frame=(frame+1)%frames;
+    spikes.setFrame(frame);
+  }});
+  spikes.once('destroy',()=>timer.remove());
+  return [base,spikes];
+}
+
+export function animateWheat(scene:Phaser.Scene,map:Phaser.Tilemaps.Tilemap,sendero:string,scale:number,zoneId:string,
+  layers:Layer[], actorDepth:number) {
+  if(zoneId==='Z1') return senderoWind(scene,sendero,scale,layers[0].depth,layers[2]);
+  const terrain=map.tilesets.find(t=>t.name==='suelo_'+zoneId.toLowerCase());
+  if(!terrain) return [];
+  // paisaje.mjs reserva primero una casilla de suelo por posición, después solo trigo.
+  const first=terrain.firstgid+map.width*map.height;
   const cells=new Set<number>();
   for (const layer of layers) layer.forEachTile(tile=>{
     if(tile.index<first) return;
     if(layer===layers[0]) cells.add(tile.y*map.width+tile.x);
     tile.visible=false;
   });
+  if(!cells.size) return [];
+  prepare(scene,sendero);
   const w=map.width*S,h=map.height*S;
   const inside=(x:number,y:number)=>cells.has(Math.floor(Phaser.Math.Clamp(y,0,h-1)/S)*map.width+
     Math.floor(Phaser.Math.Clamp(x,0,w-1)/S));
@@ -73,10 +143,11 @@ export function wheatSample(scene:Phaser.Scene,map:Phaser.Tilemaps.Tilemap,sende
     if(rand()<(edge ? .09 : .04)) continue;
     const variant=Math.floor(rand()*variants);
     const size=.87+rand()*.16-(edge ? .06 : 0);
-    if(a<0 || a>w || b>h+62) continue;
+    if(a<0 || a>w || b>h+59) continue;
     if(b<h-5 && a>30 && a<w-30) shadows.fillStyle(0x56391b,.26).fillEllipse(a,b-6,64*size,19);
     const plant=scene.add.image(a*scale,b*scale,key,variant*steps+5)
       .setOrigin(.4,.91).setScale(scale*size).setDepth(actorDepth+b*scale/1000);
+    if(zoneId==='Z6'||zoneId==='Z7') plant.setTint(0xc3c6ce);
     // Recorte local para que el trigo no invada las bandas exteriores de la cámara.
     const left=Math.max(0,Math.ceil(.4*W-a/size));
     const top=Math.max(0,Math.ceil(.91*H-b/size));

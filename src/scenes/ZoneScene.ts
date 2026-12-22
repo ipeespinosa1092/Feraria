@@ -1,4 +1,4 @@
-import { wheatSample } from '../world/WheatSample';
+import { animateWheat } from '../world/Wheat';
 import { challenges, leader } from '../data/trigales';
 import { profile, save } from '../world/guardado';
 import { pool } from '../data/sobres';
@@ -179,7 +179,9 @@ export class ZoneScene extends Phaser.Scene {
 
     const first = this.startZone && this.mapData.zonas.some((z) => z.id === this.startZone) ? this.startZone : this.mapData.inicial;
     const pos=this.run.pos;
-    this.showZone(this.startZone ? first : this.run.zone,null);
+    // Una visita directa entra por una puerta real, igual que el selector de zonas.
+    const door=this.startZone && first!==this.mapData.inicial ? doorsOf(this.mapData,first)[0] : undefined;
+    this.showZone(this.startZone ? first : this.run.zone,door ? {side:door.side,along:0} : null);
     if(pos && !this.startZone) {
       this.tile={x:pos.x,y:pos.y};
       this.from={...this.tile};
@@ -242,8 +244,8 @@ export class ZoneScene extends Phaser.Scene {
     }
     const middle=layer('decoracion2', DEPTH.deco2);
     const top=layer('encima', DEPTH.encima);
-    if(import.meta.env.DEV && zoneId==='Z2' && new URLSearchParams(location.search).has('trigo') && base && middle && top) {
-      this.zoneStuff.push(...wheatSample(this,map,this.tilesetKey('sendero'),ZONE_WORLD.tileSize/96,
+    if(this.mapId==='mapa1' && base && middle && top) {
+      this.zoneStuff.push(...animateWheat(this,map,this.tilesetKey('sendero'),scale,zoneId,
         [base,middle,top],DEPTH.actors));
     }
     const col = layer('colisiones', DEPTH.dev - 1);

@@ -14,6 +14,10 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-22 — Codex (viento en todo el mapa 1)
+
+- El trigo se mueve en las ocho zonas con parcelas, incluido el Sendero original. Se conservan los caminos y los obstáculos. Las visitas directas de prueba entran por una puerta para evitar aparecer dentro del trigo.
+
 ## 2026-12-22 — Codex (trigo del Sendero con viento)
 
 - La muestra de la Linde usa el dibujo de la primera zona. El viento recorre las puntas de izquierda a derecha sin mover las raíces.
