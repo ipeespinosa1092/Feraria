@@ -14,6 +14,14 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (carta con estadísticas y Rating)
+
+- La carta enseña delante Vida, Velocidad, Ataque y Defensa, con los valores de cada copia, y arriba a la izquierda un Rating general en lugar de la Vida. La letra del rango queda más separada del tipo.
+- Los ataques pasan a la parte de atrás. En la ficha del álbum se gira tocando la carta; al abrir un sobre, con el botón «Girar». Se ven los que la criatura sabe de verdad a su nivel.
+- Las especies que todavía no se pueden jugar muestran una raya en lugar de números.
+- Archivos: src/data/rating.ts (nuevo), src/ui/album.ts, src/ui/album.css y src/ui/aventura.ts.
+- Pendiente: el rango aún no sube, así que todas las cartas cuentan como D. Si al subir de nivel eliges olvidar un ataque, la carta no lo refleja, porque esa elección no se guarda en la copia.
+
 ## 2026-12-23 — Claude (criaturas y cierres con el estilo del mapa)
 
 - Las ocho criaturas salvajes, el Alfa y Creddie estrenan dibujo en el mapa, sacado por código de sus ilustraciones: contorno negro, colores vivos, píxel del tamaño del protagonista y sombra en el suelo. Los dibujos de combate no cambian.

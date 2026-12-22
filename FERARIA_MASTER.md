@@ -165,6 +165,7 @@ Si una tabla está mal escrita, el juego **no arranca / no se publica** y dice t
 | `learnsets.ts` | Lee aprendizaje y discos; reglas de aprendizaje (`LEARN_RULES`). |
 | `abilities.ts` | Lee habilidades; rangos D-C-B-A-S. |
 | `individuals.ts` | Valores individuales (IV) 1-10, +3 % por punto. |
+| `rating.ts` | Números y cálculo del Rating de la carta. |
 | `edits.ts` | Sistema de ediciones de la Enciclopedia (capas tablas → cambios.json → localStorage). |
 | `battlebacks.ts` | Los 17 fondos de combate y dónde se apoyan las criaturas. |
 | `moveAnims.ts` | Qué animación usa cada ataque. |
@@ -187,7 +188,7 @@ Lógica pura del combate (sin pantallas): crear luchador, calcular daño, orden 
 | `ZoneScene` + `ZoneHudScene` | Mapa 1 por zonas: movimiento, puertas, objetos que se pueden mirar, cruceta, botón de acción, minimapa y modo desarrollo. |
 
 ### 4.6 `src/ui/` y `src/world/`
-La prueba de sobres y álbum se abre desde MapMenuScene con `src/ui/album.ts` y `album.css`. Usa `src/data/cartas.json` (extracto del Criadero, con los nombres de archivo de las ilustraciones) y `src/data/sobres.ts`. La colección local `feraria.sobres.prueba.v1` se guarda aparte. No está conectada con hogueras, equipo, ventas ni cofres. Los ataques vacíos se completan con el aprendizaje jugable si existe. El resto aparece por definir.
+La prueba de sobres y álbum se abre desde MapMenuScene con `src/ui/album.ts` y `album.css`. Usa `src/data/cartas.json` (extracto del Criadero, con los nombres de archivo de las ilustraciones) y `src/data/sobres.ts`. La colección local `feraria.sobres.prueba.v1` se guarda aparte. No está conectada con hogueras, equipo, ventas ni cofres. `face` dibuja la carta (estadísticas delante, ataques detrás) y `flip` la gira. El resto aparece por definir.
 
 `Button`, `pressable` (efecto de pulsar), `DPad` (cruceta táctil), `HpPanel`, `MoveButton`, `TypeChip` (iconos de tipo), `ScrollList`, `BattleAnims` (reproductor de animaciones), `Trigal` (viento y polen), `Impactos` (golpes y efectos de ataque), `battlebackImages`, `creatureSprites`, `dexParts`, `editForms`, `formParts`, `theme` (colores y medidas). `world/DirectionInput` junta cruceta y teclado; `world/zoneMap` lee el archivo de mapa por zonas.
 

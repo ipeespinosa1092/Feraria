@@ -88,6 +88,11 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [hecho] Estadísticas: Vida, Ataque, Defensa y Velocidad.
 - [hecho] Valores individuales: cada criatura concreta saca al azar del 1 al 10 en cada estadística; cada punto suma un 3 % (del +3 % al +30 %).
 - [decidido 16-12-2026] Se queda como está programado: +3 % a +30 % por estadística (sustituye al «±25 %» del 09-12).
+- [hecho 23-12-2026] La carta. Delante: Rating y nivel arriba a la izquierda, tipo y rango arriba a la derecha, y las estadísticas en 2 × 2 (Vida | Velocidad / Ataque | Defensa) con iconos de colores. Detrás, al girarla: los ataques de su nivel.
+- [hecho 23-12-2026] Rating: nota general de la carta, de 0 a 99. Suma tres cosas; los ataques no cuentan. Números en `src/data/rating.ts`.
+  - Estadísticas según el papel, hasta 60 puntos, con los valores individuales y el shiny incluidos y sin el nivel. Pesos: atacante, Ataque 40 %, Velocidad 30 %, Vida y Defensa 15 %; defensivo, Defensa 40 %, Vida 35 %, Ataque 15 %, Velocidad 10 %; equilibrado, 27,5 % cada una (suma 110 % para no salir peor que los especialistas). El resultado se multiplica por 0,57.
+  - Nivel, hasta 24 puntos, que se alcanzan a nivel 100.
+  - Rango: D 0, C 4, B 8, A 12, S 15. Mientras el rango no suba en el juego, todas cuentan como D.
 - [decidido] Cada carta es individual: las repetidas se guardan (máximo 5 copias por especie) y eliges cuál está activa. Al conseguir la sexta, el juego obliga a vender una. No se puede vender la última copia.
 - [decidido] Al evolucionar ganas una carta nueva (la etapa siguiente) con los mismos valores individuales y conservas la original.
 - [decidido] Shiny: 1 de cada 200. +10 % en combate, aura y paleta cambiada; no cambia el borde.

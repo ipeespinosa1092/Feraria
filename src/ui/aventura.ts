@@ -6,7 +6,7 @@ import { BATTLE_UI } from '../data/battleConfig';
 import { isFreed, canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, switchTo, type Profile, type Run } from '../world/partida';
 import { profile, save, resetAdventure, loadCopy, previousCopy } from '../world/guardado';
 import { readCopy, writeCopy, type Backup } from '../world/copia';
-import { face, openAlbum, stats, wrapper } from './album';
+import { face, flip, openAlbum, stats, wrapper } from './album';
 import './aventura.css';
 
 const button=(id:string,label:string,off=false)=>'<button data-go="'+id+'" '+(off?'disabled':'')+'>'+label+'</button>';
@@ -395,7 +395,7 @@ export function packPanel(scene:Phaser.Scene,done:()=>void) {
     body:opened?pack.offers.map((copy,i)=>'<button data-go="'+i+'" class="choice">'+face(byId.get(copy.id)!,copy)+
       '<small>'+stats(copy)+'</small><b>'+(canJoin(r,copy)?'Añadir al equipo':'Llevar a la hoguera')+'</b></button>').join(''):
       wrapper(pack.size).replace('data-open','data-go'),
-    foot:opened?'Asegura tu carta en una hoguera o al completar el mapa.':'Toca el sobre para abrirlo',
+    foot:opened?'Asegura tu carta en una hoguera o al completar el mapa. '+button('flip','Girar'):'Toca el sobre para abrirlo',
   }),(id,close,refresh)=>{
     if(!opened){
       const foil=document.querySelector<HTMLButtonElement>('.adventure .foil');
@@ -405,6 +405,7 @@ export function packPanel(scene:Phaser.Scene,done:()=>void) {
       setTimeout(()=>{if(foil.isConnected){opened=true;refresh();}},650);
       return;
     }
+    if(id==='flip'){ flip(document.querySelector('.adventure')!); return; }
     chooseCard(r,Number(id));
     save();
     close();

@@ -1,7 +1,9 @@
 import { chance, byId, catalogue, keep, maxCopies, pool, reveal, type Card, type Collection, type Copy } from '../data/sobres';
 import { TYPES, type TypeId } from '../data/types';
 import { maxHpFor } from '../battle/Battle';
-import { ivMultiplier } from '../data/individuals';
+import { ivMultiplier, type IvStat } from '../data/individuals';
+import { ratingFor } from '../data/rating';
+import { wild } from '../data/trigales';
 import { BATTLE } from '../data/battleConfig';
 import { knownMovesAt } from '../data/learnsets';
 import { getMove } from '../data/moves';
@@ -15,22 +17,56 @@ const number = (c: Card) => '#' + String(catalogue.indexOf(c) + 1).padStart(3, '
 const labels: Record<string,string> = { comun:'Común', rara:'Rara', epica:'Épica', mitica:'Mítica', inicial:'Inicial', legendaria:'Legendaria' };
 const escape = (s: string) => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 
+// Iconos de las cuatro estadísticas, en el orden de la carta: Vida | Velocidad / Ataque | Defensa.
+const statTiles = [
+  { key:'hp', label:'Vida', path:'M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13z' },
+  { key:'speed', label:'Velocidad', path:'M14 1.500L4 14h6.500L9 22.500 20 9.500h-7z' },
+  { key:'attack', label:'Ataque', path:'M21 3l-1 5-9.500 9.500-4-4L16 4zM4.500 13l6.500 6.500-1.500 1.500-2.300-2.300L4.500 21.500 2.500 19.500l2.800-2.700L3 14.500z' },
+  { key:'defense', label:'Defensa', path:'M12 2l8.500 3v6.500c0 5-3.500 8.500-8.500 10.500-5-2-8.500-5.500-8.500-10.500V5z' },
+] as const;
+
+/** Datos de combate de una carta. Las especies que aún no se pueden jugar no tienen. */
+const playable = (id: string) => wild.find(p => p.id === id) ?? CREATURES.find(p => p.id === (id === 'pyrewt' ? 'magmanis' : id));
+
+/** La carta: delante, el Rating y las estadísticas; detrás, los ataques que sabe a su nivel. */
 export function face(c: Card, copy?: Copy) {
   const color = '#' + TYPES[c.types[0] as TypeId].color.toString(16).padStart(6,'0');
-  const playable = CREATURES.find(p => p.id === (c.id==='pyrewt'?'magmanis':c.id));
-  const level=copy?.level ?? BATTLE.level;
-  const known = knownMovesAt(c.id, level).map(getMove);
-  const hp = maxHpFor((playable?.stats.hp ?? c.hp) * (copy ? ivMultiplier(copy.iv.hp) : 1) * (copy?.shiny ? 1.1 : 1), level);
-  const moves = c.moves.map((move,i) => {
-    const m = known[i];
-    return !move.name && m ? { name:m.name, info:m.description, power:m.power, type:m.type } : move;
-  }).map(m => `<span class="attack">${icon(m.type)}
+  const level = copy?.level ?? BATTLE.level;
+  const data = playable(c.id);
+  let rating = '—';
+  let shown: Record<IvStat, number> | undefined;
+  if (data) {
+    const value = (key: IvStat) => data.stats[key] * (copy ? ivMultiplier(copy.iv[key]) : 1) * (copy?.shiny ? 1.1 : 1);
+    const real = { hp:value('hp'), attack:value('attack'), defense:value('defense'), speed:value('speed') };
+    rating = String(ratingFor(real, data.role, level));
+    shown = { hp:maxHpFor(real.hp,level), attack:Math.round(real.attack), defense:Math.round(real.defense), speed:Math.round(real.speed) };
+  }
+  const tiles = statTiles.map(s => `<span class="stat stat-${s.key}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${s.path}"/></svg></i>
+    <b>${s.label}</b><strong>${shown?.[s.key] ?? '—'}</strong></span>`).join('');
+  const known = data ? knownMovesAt(c.id, level).map(getMove).map(m => ({ name:m.name, info:m.description, power:m.power, type:m.type as string })) : [];
+  const moves = (known.length ? known : c.moves).map(m => `<span class="attack">${icon(m.type)}
     <span><b>${escape(m.name || 'Por definir')}</b><small>${escape(m.info)}</small></span><strong>${m.power || '—'}</strong></span>`).join('');
+  const identity = `<span class="identity"><b>${rating}<small>Nv. ${level}</small></b>
+    <strong>${escape(c.name)}</strong><span>${c.types.map(icon).join('')}<small>D</small></span></span>`;
+  const foot = `<span class="foot">${number(c)} <b>${copy?.shiny ? '✦ ' : ''}${labels[c.rarity]}</b> Etapa ${c.stage}/${c.stages}</span>`;
   return `<span data-rarity="${c.rarity}" class="card ${copy?.shiny ? 'shine' : ''}" style="--type:${color}">
-    <span class="face"><span class="identity"><b>${hp}<small>Nv. ${level}</small></b>
-    <strong>${escape(c.name)}</strong><span>${c.types.map(icon).join('')}<small>D</small></span></span>
-    <span class="illustration"><img src="${art(c.id)}" alt=""></span>
-    ${moves}<span class="foot">${number(c)} <b>${copy?.shiny ? '✦ ' : ''}${labels[c.rarity]}</b> Etapa ${c.stage}/${c.stages}</span></span></span>`;
+    <span class="face">${identity}<span class="illustration"><img src="${art(c.id)}" alt=""></span><span class="stats">${tiles}</span>${foot}</span>
+    <span class="face back">${identity}<span class="attacks">${moves}</span>${foot}</span></span>`;
+}
+
+const flipper = (card: string) => `<button class="flipper" data-flip aria-label="Girar la carta">${card}</button>`;
+
+/** Gira las cartas que hay dentro de `root`: de las estadísticas a los ataques y al revés. */
+export function flip(root: ParentNode) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const card of root.querySelectorAll<HTMLElement>('.card')) {
+    if (still) { card.classList.toggle('turned'); continue; }
+    if (card.getAnimations().length) continue;
+    card.animate([{transform:'perspective(900px) rotateY(0)'},{transform:'perspective(900px) rotateY(90deg)'}],{duration:150,easing:'ease-in'}).onfinish = () => {
+      card.classList.toggle('turned');
+      card.animate([{transform:'perspective(900px) rotateY(-90deg)'},{transform:'perspective(900px) rotateY(0)'}],{duration:170,easing:'ease-out'});
+    };
+  }
 }
 
 export function stats(c: Copy) {
@@ -89,7 +125,7 @@ export function openAlbum(onClose: () => void, real?: Collection, creddieFree = 
       return `<button class="choice" data-take="${i}">${face(byId.get(copy.id)!,copy)}
         <small>${stats(copy)}</small><b>${owned ? 'Repetida · ' + owned + ' en el álbum' : 'Nueva'} · ${album.offer.length === 2 ? 'Elegir' : 'Guardar'}</b></button>`;
     });
-    render(album.offer.length === 2 ? 'Elige una carta' : 'Tu carta', choices.join(''), 'Álbum de prueba · Se guarda en este navegador');
+    render(album.offer.length === 2 ? 'Elige una carta' : 'Tu carta', choices.join(''), 'Álbum de prueba · Se guarda en este navegador ' + action('flip','Girar'));
   }
   function take(i: number, discard?: number) {
     const copy = album.offer[i];
@@ -107,7 +143,7 @@ export function openAlbum(onClose: () => void, real?: Collection, creddieFree = 
     preview = false;
     page = Math.floor(catalogue.indexOf(byId.get(copy.id)!) / 18);
     screen = 'kept';
-    render(discard === maxCopies ? 'Copia descartada' : 'Guardada en tu álbum', face(byId.get(copy.id)!,copy),
+    render(discard === maxCopies ? 'Copia descartada' : 'Guardada en tu álbum', flipper(face(byId.get(copy.id)!,copy)),
       action('packs','Abrir otro sobre') + action('book','Ver en el álbum'));
   }
   function book() {
@@ -187,10 +223,11 @@ export function openAlbum(onClose: () => void, real?: Collection, creddieFree = 
     const c = byId.get(id)!;
     const copies = album.copies[id] ?? [];
     const copy = copies[index];
-    render(escape(c.name), face(c,copy).replace('class="illustration"',real && !creddieFree && id==='creddie' && !copy?'class="illustration shaded"':'class="illustration"') + `<div><b>${c.types.join(' · ')} · ${labels[c.rarity]}</b>
+    render(escape(c.name), flipper(face(c,copy).replace('class="illustration"',real && !creddieFree && id==='creddie' && !copy?'class="illustration shaded"':'class="illustration"')) + `<div><b>${c.types.join(' · ')} · ${labels[c.rarity]}</b>
       <p>${copy ? 'Copia ' + (index+1) + ' de ' + copies.length : preview ? 'Vista previa' : 'Vista · Sin conseguir'}</p>
       ${copy ? '<small>Valores individuales</small><p>' + stats(copy) + '</p>' : ''}
       ${copies.length > 1 ? copies.map((_,i)=>action('copy-'+i,String(i+1),i===index)).join(' ') : ''}
+      <p><small>Toca la carta para girarla</small></p>
       ${index ? action('active','Usar esta copia') : ''}
       </div>`,action('book','Volver al álbum'));
     dialog.dataset.id = id;
@@ -207,7 +244,9 @@ export function openAlbum(onClose: () => void, real?: Collection, creddieFree = 
     if (!button || opening || (suppressClick && e.detail)) return;
     if (turning && button.dataset.go !== 'close') return;
     const {go,open,take:pick,card} = button.dataset;
-    if (open) {
+    if (button.dataset.flip !== undefined) flip(button);
+    else if (go === 'flip') flip(dialog);
+    else if (open) {
       opening = true;
       reveal(album,Number(open) === 2 ? 2 : 1);
       save();
