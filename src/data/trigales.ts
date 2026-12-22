@@ -14,6 +14,14 @@ export function xpFraction(xp: number) {
 export const challenges: Record<string, string> = {
   rival: 'Rival · ¡También vas al molino! Antes de seguir, veamos cuánto ha mejorado tu equipo.',
   orden: 'Soldado de la Estirpe · No darás un paso más. Creddie nos pertenece.',
+  lider: 'Entrenador de Fera · Tú liberaste a Creddie. Ahora demuéstrame qué sabe hacer tu equipo.',
+};
+
+/** Jefe final cuando Creddie ya está libre. Nombre y equipo provisionales. */
+export const leader = {
+  team: [['chickling', 13], ['rakkit', 13], ['hopkit', 14]] as [string, number][],
+  boost: { hp: 1.3, stats: 1.15 }, // refuerzo para que cueste al menos como Creddie
+  frame: 208, // dibujo del rival en el tileset «trigales»
 };
 
 export const bossBoost = { hp: 1.52, alphaHp: 1.55, stats: 1.15, bossAttack: 1.06 };

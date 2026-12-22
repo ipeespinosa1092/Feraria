@@ -14,6 +14,12 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-22 — Claude (Creddie liberado y entrenador de Fera)
+- Vencer a Creddie lo libera, pero ya no regala su carta. Desde entonces puede salir en los sobres del mapa 1 (2 % por sobre). Las partidas que ya lo tenían lo conservan.
+- Con Creddie libre, el jefe final es un entrenador de Fera con tres criaturas. Para repetir hay que completar otra vuelta. Usa de momento el dibujo del rival. Los archivos del mapa no cambian: el cambio de jefe se hace al cargar la zona.
+- Entrenador reforzado tras simular 1.500 vueltas por ruta: con dos cartas de apoyo se le gana entre el 77 % y el 89 % en las rutas largas, un poco más difícil que Creddie. Repetir con LIDER=1 y node tools/run-sim.mjs vueltas.
+- Datos en src/data/trigales.ts (leader) y src/data/sobres.ts (freed).
+
 ## 2026-12-22 — Claude (ficha de Ferin)
 - Nueva ficha docs/FERIN.md con el concepto propuesto de la criatura principal y los prompts para probar sus dibujos. El juego no cambia.
 

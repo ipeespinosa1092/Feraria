@@ -3,7 +3,7 @@ import { simulateTurn as finishTurn } from './simular-turno';
 import assert from 'node:assert/strict';
 import '../src/data/edits';
 import { starters } from '../src/data/trigales';
-import { pool } from '../src/data/sobres';
+import { pool, drawPack, freed } from '../src/data/sobres';
 import { isDamaging } from '../src/data/moves';
 import { createFighter } from "../src/battle/Battle";
 import { growth, finishTurn as settle, abandonRun, emptyProfile, startRun, recruit, camp, chooseCard, beginFight,
@@ -111,3 +111,44 @@ for (const accept of [true,false]) {
   assert.deepEqual(growth(saved,0)[0].learned,[]);
 }
 console.log('OK · Relevo manual, experiencia compartida, aprender y rechazar ataques.');
+
+// Liberar a Creddie: sin carta de regalo, carta en los sobres y entrenador en las vueltas siguientes.
+const story=emptyProfile();
+const boss={tipo:'jefe',nivel:14};
+function beatFinal() {
+  beginFight(story,'Z7/creddie',boss,rng);
+  const kind=story.run!.fight!.kind;
+  const names=story.run!.fight!.foes.map(f=>f.data.id+' '+f.level);
+  while(story.run) {
+    const b=battleFor(story.run,rng);
+    b.enemy.hp=0;
+    finishTurn(story,b,[]);
+  }
+  assert.equal(story.ending,'win');
+  return {kind,names};
+}
+startRun(story,'pyrewt',[],rng);
+openPack(story,'antes',1,()=>.01);
+assert.notEqual(story.run!.pack!.offers[0].id,'creddie');
+chooseCard(story.run!,0);
+assert.deepEqual(beatFinal(),{kind:'jefe',names:['creddie 14']});
+assert.equal(story.album.copies.creddie,undefined);
+startRun(story,'pyrewt',[],rng);
+openPack(story,'despues',1,()=>.01);
+assert.equal(story.run!.pack!.offers[0].id,'creddie');
+chooseCard(story.run!,0);
+assert.deepEqual(beatFinal(),{kind:'lider',names:['chickling 13','rakkit 13','hopkit 14']});
+assert.equal(story.album.copies.creddie.length,1);
+assert.equal(story.wins,2);
+for(const size of [1,2] as const) {
+  let hits=0;
+  const total=100000;
+  for(let i=0;i<total;i++) {
+    const pack=drawPack(size,Math.random,true);
+    assert.equal(new Set(pack.map(c=>c.id)).size,size);
+    if(pack.some(c=>c.id===freed.id)) hits++;
+    assert(size===2 || i>2000 || !drawPack(1).some(c=>c.id===freed.id));
+  }
+  assert(Math.abs(hits/total-freed.chance)<.003,'Frecuencia '+hits/total);
+}
+console.log('OK · Creddie liberado sin carta, su carta en los sobres y entrenador de Fera.');

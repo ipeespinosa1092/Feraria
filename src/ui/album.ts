@@ -45,7 +45,7 @@ export function wrapper(size: number) {
     <b>${pair ? 'Elección' : 'Individual'}</b><span>${pair ? 'Elige 1 de 2' : '1 carta'}</span></button>`;
 }
 
-export function openAlbum(onClose: () => void, real?: Collection) {
+export function openAlbum(onClose: () => void, real?: Collection, creddieFree = false) {
   if (document.querySelector('.collection')) return;
   const dialog = document.createElement('dialog');
   dialog.className = 'collection';
@@ -133,7 +133,7 @@ export function openAlbum(onClose: () => void, real?: Collection) {
     const c = byId.get(id)!;
     const copies = album.copies[id] ?? [];
     const copy = copies[index];
-    render(escape(c.name), face(c,copy).replace('class="illustration"',real && id==='creddie' && !copy?'class="illustration shaded"':'class="illustration"') + `<div><b>${c.types.join(' · ')} · ${labels[c.rarity]}</b>
+    render(escape(c.name), face(c,copy).replace('class="illustration"',real && !creddieFree && id==='creddie' && !copy?'class="illustration shaded"':'class="illustration"') + `<div><b>${c.types.join(' · ')} · ${labels[c.rarity]}</b>
       <p>${copy ? 'Copia ' + (index+1) + ' de ' + copies.length : preview ? 'Vista previa' : 'Vista · Sin conseguir'}</p>
       ${copy ? '<small>Valores individuales</small><p>' + stats(copy) + '</p>' : ''}
       ${copies.length > 1 ? copies.map((_,i)=>action('copy-'+i,String(i+1),i===index)).join(' ') : ''}

@@ -1,6 +1,6 @@
-import { challenges } from '../data/trigales';
+import { challenges, leader } from '../data/trigales';
 import { profile, save } from '../world/guardado';
-import { restAtAlpha, beginFight, camp, openPack, type Run } from '../world/partida';
+import { finalBoss, restAtAlpha, beginFight, camp, openPack, type Run } from '../world/partida';
 import { resolveCopies, packPanel, teamPanel } from '../ui/aventura';
 import Phaser from 'phaser';
 import { PLAYER_MARKER, ZONE_MAPS, ZONE_WORLD, type ZoneMapId } from '../data/worldConfig';
@@ -248,7 +248,7 @@ export class ZoneScene extends Phaser.Scene {
     for (const source of map.getObjectLayer('objetos')?.objects ?? []) {
       const o = { ...source, x: (source.x ?? 0) * scale, y: (source.y ?? 0) * scale,
         width: (source.width ?? map.tileWidth) * scale, height: (source.height ?? map.tileHeight) * scale };
-      const props = tiledProps(o);
+      const props = finalBoss(profile(), tiledProps(o));
       if (o.name === 'inicio') {
         start = { x: Math.floor((o.x ?? 0) / T), y: Math.floor((o.y ?? 0) / T) };
         continue;
@@ -271,7 +271,7 @@ export class ZoneScene extends Phaser.Scene {
         const cx = (o.x ?? 0) + w / 2;
         const by = o.y ?? 0;
         const sprite = this.add
-          .sprite(Math.round(cx), Math.round(by), this.tilesetKey(ts.name), gid - ts.firstgid)
+          .sprite(Math.round(cx), Math.round(by), this.tilesetKey(ts.name), props.tipo === 'lider' ? leader.frame : gid - ts.firstgid)
           .setOrigin(0.5, 1)
           .setDisplaySize(w, h);
         sprite.setDepth(DEPTH.actors + by / 1000);
@@ -280,7 +280,7 @@ export class ZoneScene extends Phaser.Scene {
         this.solids.add(`${tile.x},${tile.y}`);
         this.things.push({ name: o.name, tile, props, sprite });
         // Pequeña respiración en los que están vivos
-        if (['borron', 'alfa', 'jefe', 'rival', 'orden'].includes(String(props.tipo))) {
+        if (['borron', 'alfa', 'jefe', 'lider', 'rival', 'orden'].includes(String(props.tipo))) {
           const baseScaleY = sprite.scaleY;
           this.tweens.add({
             targets: sprite,
@@ -640,7 +640,7 @@ export class ZoneScene extends Phaser.Scene {
       r.done.push(key);
       this.refreshZone();
       this.hud.showMessage((item==='revivir'?'Revivir':'Poción')+' guardado en Equipo y mochila.');
-    } else if(['borron','rival','orden','alfa','jefe'].includes(String(props.tipo))) {
+    } else if(['borron','rival','orden','alfa','jefe','lider'].includes(String(props.tipo))) {
       const fight = () => {
         beginFight(profile(),key,props);
         save();

@@ -160,7 +160,8 @@ Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido 22-12-2026] Un inicial solo se puede usar cuando ya lo has liberado y has conseguido su carta. Vale para los 12. [pendiente] En qué etapa lucha cada sombreado.
 - [idea de Felipe 22-12-2026, en diseño] No se elige inicial al empezar: la primera criatura es la misma para todos, de tipo Fera, y será la figura más importante de Feraria. Evoluciona a una forma distinta según el tipo que elija cada jugador, con un objeto que se consigue al terminar el mapa 2. Cuando se cierre, sustituye a los «6 iniciales de salida». Ficha en `docs/FERIN.md`. Nombre provisional: Ferin; rasgo común: un mechón blanco. Felipe prefiere dos evoluciones: la primera con el objeto del mapa 2 y la segunda con otro objeto hacia el nivel 40 (mapa 7). [pendiente] Aspecto final (en prueba con dibujos), número de formas y si se pueden conseguir varias.
 - [hecho, falta cambiarlo] El juego aún deja elegir entre 6 iniciales al empezar.
-- [hecho, falta cambiarlo] El juego aún da la carta de Creddie al vencerlo y no tiene entrenador que lo sustituya.
+- [hecho 22-12-2026, en el mapa 1] Creddie se libera sin dar su carta, que después sale con un 2 % por sobre (también en el de elección). Quien ya hubiera completado el mapa lo tiene liberado y conserva su carta.
+- [hecho 22-12-2026, en prueba] Entrenador de Fera del mapa 1 (nombre provisional): Chickling 13, Rakkit 13 y Hopkit 14, con un 30 % más de vida y un 15 % más en el resto.
 
 ## 11b. Eventos aleatorios
 - [decidido 16-12-2026] En el mapa 1 jugable entran tres eventos por vuelta: mercader (objetos o un sobre por tokens), criatura rara (un enemigo especial que suelta un sobre de rareza mejor) y cofre especial (en una zona distinta cada vuelta). [pendiente] Probabilidad de cada uno (propuesta anterior: 1 evento garantizado por vuelta + 15 % de un segundo).

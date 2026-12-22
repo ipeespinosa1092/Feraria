@@ -2,7 +2,7 @@ import { simulateTurn as finishTurn } from './simular-turno';
 // node tools/run-sim.mjs vueltas
 import { readFileSync } from 'node:fs';
 import '../src/data/edits';
-import { starters, settings, encounters, alphaMoves } from '../src/data/trigales';
+import { starters, settings, encounters, alphaMoves, leader } from '../src/data/trigales';
 import { tiledProps, doorsOf, type ZoneMapData } from '../src/world/zoneMap';
 import { emptyProfile, startRun, camp, chooseCard, beginFight,  openPack, battleFor,
   useItem, restAtAlpha, type Profile, type Run, type Props } from '../src/world/partida';
@@ -49,6 +49,7 @@ function support(r:Run) {
 
 if(process.env.ALPHA) encounters['Z5b/alfa']=[process.env.ALPHA];
 if(process.env.MOVES) alphaMoves.splice(0,alphaMoves.length,...process.env.MOVES.split(','));
+if(process.env.BOOST) [leader.boost.hp,leader.boost.stats]=process.env.BOOST.split(',').map(Number);
 const n=Number(process.env.TRIALS??6000);
 for(const [name,path] of Object.entries(routes)) {
   if(process.env.ROUTE && name!==process.env.ROUTE) continue;
@@ -62,6 +63,7 @@ for(const [name,path] of Object.entries(routes)) {
     const byStarter=starters.map(()=>0);
     for(let i=0;i<n;i++) {
       const p=emptyProfile();
+      if(process.env.LIDER) p.wins=1; // Creddie ya libre: el final es el entrenador
       const extras:Copy[]=[];
       const starter=starters[i%starters.length];
       startRun(p,starter,[],rng);
@@ -108,15 +110,15 @@ for(const [name,path] of Object.entries(routes)) {
             const {b,events}=attack(r);
             finishTurn(p,b,events);
           }
-          if(!p.run){if(starter==='cuprynx' && !p.wins) fallen[key]=(fallen[key]??0)+1; break;}
+          if(!p.run){if(starter==='cuprynx' && p.ending!=='win') fallen[key]=(fallen[key]??0)+1; break;}
         }
         if(p.ending==='loss') break;
         row.wins++;
 
       }
-      if(p.wins && !p.album.copies[starter].some(c=>c.level===15)) throw Error('Nivel final incorrecto');
-      if(p.wins && (p.ending!=='win'||!p.album.copies.creddie?.length||p.run)) throw Error('Final incompleto');
-      if(p.wins) byStarter[i%starters.length]++;
+      if(p.ending==='win' && !p.album.copies[starter].some(c=>c.level===15)) throw Error('Nivel final incorrecto');
+      if(p.ending==='win' && (p.run || !process.env.LIDER && p.album.copies.creddie)) throw Error('Final incompleto');
+      if(p.ending==='win') byStarter[i%starters.length]++;
     }
     if(process.env.DETAIL) console.log(fallen);
     console.log(name,veteran?'con dos cartas':'solo inicial',n,byStarter);

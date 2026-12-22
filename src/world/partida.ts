@@ -4,7 +4,7 @@ import { rollIVs } from '../data/individuals';
 import { maxCopies, drawPack, type Collection, type Copy } from '../data/sobres';
 import { movesBetween } from '../data/learnsets';
 import { getMove } from '../data/moves';
-import { alphaMoves, settings, lineup, bossBoost, levelAt, squadLimit, wild } from '../data/trigales';
+import { alphaMoves, settings, lineup, bossBoost, levelAt, squadLimit, wild, leader } from '../data/trigales';
 import type { Dir } from './DirectionInput';
 
 export type Member = { copy:Copy; xp:number; fighter:Fighter };
@@ -23,6 +23,15 @@ export type Profile = {
 export const emptyProfile = ():Profile => ({
   album:{seen:[],copies:{},offer:[]},wins:0,sales:[],secured:0,lost:0,
 });
+
+/** Completar el mapa por primera vez es vencer a Creddie, así que también vale para partidas anteriores. */
+export const isFreed = (p:Profile) => p.wins>0;
+
+/** El jefe final pasa a ser el entrenador de Fera cuando Creddie ya está libre. */
+export function finalBoss(p:Profile,props:Props):Props {
+  if(props.tipo!=='jefe' || !isFreed(p)) return props;
+  return {...props,tipo:'lider',niveles:leader.team.map(([,level])=>level).join(',')};
+}
 
 export function species(id:string): CreatureData {
   if(id==='pyrewt') return {...getCreature('magmanis'),id,name:'Pyrewt'};
@@ -64,7 +73,7 @@ export function abandonRun(p:Profile) {
 export function openPack(p:Profile,key:string,size:1|2,rng:Rng=Math.random) {
   const r=p.run!;
   if(r.done.includes(key)||r.pack) return;
-  const offers=drawPack(size,rng);
+  const offers=drawPack(size,rng,isFreed(p));
   for(const c of offers) see(p,c.id);
   r.pack={key,size,offers};
 }
@@ -199,8 +208,7 @@ export function finishTurn(p:Profile,b:Battle,events:BattleEvent[], choices:Turn
   r.fight=undefined;
   const lead=r.team[r.active].fighter;
   r.notice='¡Victoria!  '+lead.data.name+' · Nv. '+lead.level+' · '+lead.hp+'/'+lead.maxHp+' PS';
-  if(fight.kind==='jefe') {
-    r.pending.push({id:'creddie',iv:b.enemy.ivs,shiny:false});
+  if(fight.kind==='jefe' || fight.kind==='lider') {
     secure(p);
     for(const {copy} of r.team) {
       const owned=p.album.copies[copy.id]?.find(c=>c.shiny===copy.shiny && JSON.stringify(c.iv)===JSON.stringify(copy.iv));
@@ -216,12 +224,13 @@ export function finishTurn(p:Profile,b:Battle,events:BattleEvent[], choices:Turn
 
 export type Props = Record<string,string|number|boolean>;
 
-export function beginFight(p:Profile,key:string,props:Props,rng:Rng=Math.random) {
+export function beginFight(p:Profile,key:string,source:Props,rng:Rng=Math.random) {
   const r=p.run!;
   if(r.fight || r.done.includes(key)) return;
+  const props=finalBoss(p,source);
   const kind=String(props.tipo);
   const levels=props.niveles ? String(props.niveles).split(',').map(Number) : Array<number>(Number(props.criaturas??1)).fill(Number(props.nivel));
-  const ids=lineup(key,levels.length);
+  const ids=kind==='lider' ? leader.team.map(([id])=>id) : lineup(key,levels.length);
   const foes=levels.map((level,i)=>{
     const data=species(ids[i]);
     const f=createFighter(data,level,rollIVs(rng));
@@ -231,6 +240,10 @@ export function beginFight(p:Profile,key:string,props:Props,rng:Rng=Math.random)
       const k=bossBoost.stats;
       f.data={...data,stats:{hp:s.hp,attack:s.attack*(kind==='jefe'?bossBoost.bossAttack:k),defense:s.defense*k,speed:s.speed*k}};
       f.maxHp=Math.round(f.maxHp*(kind==='alfa'?bossBoost.alphaHp:bossBoost.hp));
+    } else if(kind==='lider') {
+      const k=leader.boost.stats;
+      f.data={...data,stats:{hp:s.hp,attack:s.attack*k,defense:s.defense*k,speed:s.speed*k}};
+      f.maxHp=Math.round(f.maxHp*leader.boost.hp);
     } else if(kind==='borron') {
       f.maxHp=Math.max(1,Math.round(f.maxHp*settings.inkHp));
     }

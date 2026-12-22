@@ -41,3 +41,4 @@
 .learn small{font-weight:400;font-size:.93em}
 .collection.adventure:has(.learn) header strong{visibility:hidden}
 .collection.adventure:has(.learn) footer button[data-go=skip]{background:#e8e8e6;color:#293545}
+.adventure .freed img{display:block;width:min(38vw,55vh);height:auto;border-radius:1.2em;box-shadow:0 1vh 3vh #58422238}

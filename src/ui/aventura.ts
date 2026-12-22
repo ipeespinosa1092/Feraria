@@ -3,7 +3,7 @@ import { byId, maxCopies, type Copy } from '../data/sobres';
 import { starters, squadLimit } from '../data/trigales';
 import type { MoveData } from '../data/moves';
 import { BATTLE_UI } from '../data/battleConfig';
-import { canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, switchTo, type Run } from '../world/partida';
+import { isFreed, canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, switchTo, type Run } from '../world/partida';
 import { profile, save, resetAdventure } from '../world/guardado';
 import { face, openAlbum, stats, wrapper } from './album';
 import './aventura.css';
@@ -61,7 +61,7 @@ function panel(scene:Phaser.Scene,view:()=>View,click:Click,escape?:string) {
 }
 
 function showCollection(refresh:()=>void) {
-  openAlbum(()=>{save();refresh();},profile().album);
+  openAlbum(()=>{save();refresh();},profile().album,isFreed(profile()));
 }
 
 export function newGamePanel(scene:Phaser.Scene,cancel=()=>{}) {
@@ -279,11 +279,12 @@ export function ending(scene:Phaser.Scene) {
   if(resolveCopies(scene,()=>ending(scene))) return;
   const p=profile();
   const won=p.ending==='win';
+  const first=p.wins===1;
   panel(scene,()=>({
     title:won?'¡Los trigales, completado!':'Tu equipo se ha debilitado',
-    body:(won?face(byId.get('creddie')!,p.album.copies.creddie[0]):'')+
-      '<div class="summary"><h3>'+(won?'Has liberado a Creddie':'De vuelta al Sendero')+'</h3><p>'+
-      (won?'Creddie ya está en tu álbum y puede acompañarte en la próxima vuelta.':'Cartas sin asegurar perdidas · '+p.lost)+
+    body:(won && first?'<div class="freed">'+picture('creddie')+'</div>':'')+
+      '<div class="summary"><h3>'+(won?(first?'Has liberado a Creddie':'Has vencido al entrenador de Fera'):'De vuelta al Sendero')+'</h3><p>'+
+      (won?(first?'Ya no está bajo la sombra de la Estirpe. Desde ahora su carta puede salir en los sobres de Los trigales, y un entrenador de Fera te espera al final del mapa.':'Puedes volver a retarle si completas otra vez el mapa.'):'Cartas sin asegurar perdidas · '+p.lost)+
       '</p><p>Cartas aseguradas esta vuelta · '+p.secured+'</p></div>',
     foot:button('menu','Mapas')+button('credits','Créditos')+button('album','Mi álbum')+button('again','Nueva vuelta'),
   }),(id,close,refresh)=>{
