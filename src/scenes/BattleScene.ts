@@ -35,6 +35,7 @@ const DEPTH_UI = 10; // …y debajo de paneles, mensajes y botones
 
 /** Pantalla de combate uno contra uno. */
 export class BattleScene extends Phaser.Scene {
+  private centers = { player: { x: 0, y: 0 }, enemy: { x: 0, y: 0 } };
   private motion: Partial<Record<Side, CreatureMotion>> = {};
   private battle!: Battle;
   private change?: Button;
@@ -100,6 +101,12 @@ export class BattleScene extends Phaser.Scene {
 
   preload(): void {
     const ids=new Set(SIDES.map(side=>this.battle.fighter(side).data.id));
+    // Los relevos entran en la escena actual, sin otra pantalla de carga.
+    if (this.ids.campaign) {
+      const run = profile().run!;
+      for (const member of run.team) ids.add(member.fighter.data.id);
+      for (const foe of run.fight!.foes) ids.add(foe.data.id);
+    }
     for(const id of ids) {
       if(!this.textures.exists(spriteKey(id))) this.load.image(spriteKey(id),'assets/criaturas/'+id+'.png');
       if (animatedSpecies.has(id) && !this.textures.exists(motionKey(id))) {
@@ -136,33 +143,10 @@ export class BattleScene extends Phaser.Scene {
       enemy: this.add.image(0, 0, spriteKey(this.battle.enemy.data.id)).setOrigin(0.5, 1),
     };
 
-    this.panels = {
-      player: this.makePanel('player'),
-      enemy: this.makePanel('enemy'),
-    };
-
-    for(const side of SIDES) {
-      const id = this.battle.fighter(side).data.id;
-      const animated = this.textures.exists(motionKey(id));
-      const key = animated ? motionKey(id) : spriteKey(id);
-      const dark = side === 'enemy' && ((this.ids.preview && !this.ids.previewColor) ||
-        (this.ids.campaign && ['borron','jefe','alfa'].includes(profile().run!.fight!.kind)));
-      this.sprites[side].setTexture(dark ? shadowFrame(this, key) : key, animated ? 0 : undefined);
-      this.sprites[side].texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
-      const status=this.battle.fighter(side).status;
-      if(status) this.panels[side].setStatus(status);
-    }
-    if(this.ids.campaign) {
-      const r=profile().run!;
-      if(r.team.some((m,i)=>i!==r.active && m.fighter.hp>0)) {
-        this.change=new Button(this,'Cambiar',()=>this.switchPanel());
-        this.change.setDepth(DEPTH_UI);
-        this.input.keyboard?.on('keydown-C',()=>this.switchPanel());
-      }
-    }
-    this.battle.player.moves.forEach((move, i) => {
-      this.moveButtons.push(new MoveButton(this, move, () => this.tapMove(i)));
-    });
+    this.panels = { player: this.makePanel('player'), enemy: this.makePanel('enemy') };
+    for (const side of SIDES) this.prepareSprite(side);
+    this.refreshMoves();
+    if (this.ids.campaign) this.input.keyboard?.on('keydown-C', () => this.switchPanel());
 
     this.msgBox = this.add.graphics();
     this.msgText = this.add
@@ -187,11 +171,16 @@ export class BattleScene extends Phaser.Scene {
     const confirm = () => (this.choosing ? this.chooseMove(this.selected) : this.advance());
     kb?.on('keydown-ENTER', confirm);
     kb?.on('keydown-SPACE', confirm);
-    const rowStep = () => this.moveButtons.length === 4 ? 2 : 1;
-    kb?.on('keydown-UP', () => this.choosing && this.select(this.selected - rowStep()));
-    kb?.on('keydown-DOWN', () => this.choosing && this.select(this.selected + rowStep()));
-    kb?.on('keydown-LEFT', () => this.choosing && this.select(this.selected - 1));
-    kb?.on('keydown-RIGHT', () => this.choosing && this.select(this.selected + 1));
+    // En una cuadrícula 2×2 las dos flechas del eje alternan entre los dos extremos.
+    // Si falta la casilla de destino, la selección se queda donde está.
+    const navigate = (step: number) => {
+      const next = this.selected ^ step;
+      if (this.choosing && this.moveButtons[next]) this.select(next);
+    };
+    kb?.on('keydown-UP', () => navigate(2));
+    kb?.on('keydown-DOWN', () => navigate(2));
+    kb?.on('keydown-LEFT', () => navigate(1));
+    kb?.on('keydown-RIGHT', () => navigate(1));
     // Teclas 1 a 4: usar ese ataque directamente.
     ['ONE', 'TWO', 'THREE', 'FOUR'].forEach((k, i) => {
       kb?.on(`keydown-${k}`, () => this.moveButtons[i] && this.chooseMove(i));
@@ -205,13 +194,6 @@ export class BattleScene extends Phaser.Scene {
     this.msgText.setDepth(DEPTH_UI + 3);
     this.msgArrow.setDepth(DEPTH_UI + 3);
     this.infoBox.setDepth(DEPTH_UI - 1);
-    const centers = { player: bodyCenter(this.sprites.player), enemy: bodyCenter(this.sprites.enemy) };
-    for (const side of SIDES) {
-      const id = this.battle.fighter(side).data.id;
-      if (this.textures.exists(motionKey(id))) {
-        this.motion[side] = new CreatureMotion(this.sprites[side], id, side === 'enemy' ? 840 : 0);
-      }
-    }
     const stage: AnimStage = {
       center: (side) => {
         const sp = this.sprites[side];
@@ -219,8 +201,8 @@ export class BattleScene extends Phaser.Scene {
           return { x: sp.x + sp.displayWidth * (sp.flipX ? 0.22 : -0.22), y: sp.y - sp.displayHeight * 0.24 };
         }
         return {
-          x: sp.x + centers[side].x * sp.displayWidth * (sp.flipX ? -1 : 1),
-          y: sp.y - centers[side].y * sp.displayHeight,
+          x: sp.x + this.centers[side].x * sp.displayWidth * (sp.flipX ? -1 : 1),
+          y: sp.y - this.centers[side].y * sp.displayHeight,
         };
       },
       size: (side) => this.spritePx[side],
@@ -230,10 +212,39 @@ export class BattleScene extends Phaser.Scene {
 
     this.setButtonsEnabled(false);
     this.layout();
-    this.scale.on('resize', this.layout, this);
-    this.events.once('shutdown', () => this.scale.off('resize', this.layout, this));
+    const resize = () => this.layout();
+    this.scale.on('resize', resize);
+    this.events.once('shutdown', () => this.scale.off('resize', resize));
 
     void this.intro();
+  }
+
+  private prepareSprite(side: Side): void {
+    const id = this.battle.fighter(side).data.id;
+    const animated = this.textures.exists(motionKey(id));
+    const key = animated ? motionKey(id) : spriteKey(id);
+    const dark = side === 'enemy' && ((this.ids.preview && !this.ids.previewColor) ||
+      (this.ids.campaign && ['borron','jefe','alfa'].includes(profile().run!.fight!.kind)));
+    const sprite = this.sprites[side];
+    sprite.setTexture(dark ? shadowFrame(this, key) : key, animated ? 0 : undefined).setAlpha(1).clearTint();
+    sprite.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    this.centers[side] = bodyCenter(sprite);
+    this.motion[side] = animated ? new CreatureMotion(sprite, id, side === 'enemy' ? 840 : 0) : undefined;
+  }
+
+  private refreshMoves(): void {
+    this.moveButtons.forEach(button => button.destroy());
+    this.moveButtons = this.battle.player.moves.map((move, i) =>
+      new MoveButton(this, move, () => this.tapMove(i)).setDepth(DEPTH_UI));
+    if (this.ids.campaign) {
+      const run = profile().run!;
+      const canChange = run.team.some((m,i) => i !== run.active && m.fighter.hp > 0);
+      if (canChange && !this.change) this.change = new Button(this,'Cambiar',()=>this.switchPanel()).setDepth(DEPTH_UI);
+      if (!canChange) {
+        this.change?.destroy();
+        this.change = undefined;
+      }
+    }
   }
 
   private get faction() {
@@ -242,7 +253,9 @@ export class BattleScene extends Phaser.Scene {
 
   private makePanel(side: Side): HpPanel {
     const f = this.battle.fighter(side);
-    return new HpPanel(this, this.displayName(side), f.data.type, f.level, f.hp, f.maxHp, side === 'player', side==='enemy' && this.faction);
+    const panel = new HpPanel(this, this.displayName(side), f.data.type, f.level, f.hp, f.maxHp, side === 'player', side==='enemy' && this.faction);
+    if (f.status) panel.setStatus(f.status);
+    return panel.setDepth(DEPTH_UI);
   }
 
   /** Nombre en los mensajes. Si las dos son la misma criatura, a la rival se le añade "rival". */
@@ -254,13 +267,15 @@ export class BattleScene extends Phaser.Scene {
 
   // ---------- Flujo del combate ----------
 
-  private async intro(): Promise<void> {
+  private async intro(incoming: Side[] = SIDES): Promise<void> {
     this.setMessage('');
     const { width } = this.scale;
-    this.sprites.player.x = -this.spritePx.player;
-    this.sprites.enemy.x = width + this.spritePx.enemy;
+    for (const side of incoming) {
+      this.sprites[side].x = side === 'player' ? -this.spritePx.player : width + this.spritePx.enemy;
+      this.shadows[side].setAlpha(1);
+    }
     await Promise.all(
-      SIDES.map((side) =>
+      incoming.map((side) =>
         this.tweenPromise({
           targets: this.sprites[side],
           x: this.home[side].x,
@@ -269,7 +284,7 @@ export class BattleScene extends Phaser.Scene {
         }),
       ),
     );
-    SIDES.forEach((s) => this.startBreathing(s));
+    incoming.forEach((s) => this.startBreathing(s));
     if(this.ids.campaign && profile().run!.fight!.switching) {
       profile().run!.fight!.switching=false;
       await this.resolveTurn(this.battle.afterSwitch());
@@ -317,8 +332,37 @@ export class BattleScene extends Phaser.Scene {
       if(!switchTo(r,i)) return;
       r.fight!.switching=true;
       save();
-      this.scene.restart(this.ids);
+      void this.relay(['player']);
     });
+  }
+
+  /** Conserva el terreno, los efectos y la animación del combatiente que sigue en pie. */
+  private async relay(incoming: Side[]): Promise<void> {
+    this.choosing = false;
+    this.setButtonsEnabled(false);
+    this.setMessage('');
+    const run = profile().run!;
+    this.battle = battleFor(run);
+    this.turn = run.fight!.turn;
+    for (const side of incoming) {
+      this.fainted.delete(side);
+      this.breathe[side]?.stop();
+      delete this.breathe[side];
+      this.prepareSprite(side);
+    }
+    // Al vencer a un rival, el jugador puede haber subido de nivel o aprendido un ataque.
+    for (const side of SIDES) {
+      if (side === 'player' || incoming.includes(side)) {
+        this.panels[side].destroy();
+        this.panels[side] = this.makePanel(side);
+      }
+      this.panels[side].setVisible(true);
+    }
+    this.selected = 0;
+    this.refreshMoves();
+    this.setButtonsEnabled(false);
+    this.layout(incoming);
+    await this.intro(incoming);
   }
 
   private async resolveTurn(events: BattleEvent[]): Promise<void> {
@@ -328,7 +372,7 @@ export class BattleScene extends Phaser.Scene {
       const p=profile();
       const result=finishTurn(p,this.battle,events);
       save();
-      if(result==='relay') { this.scene.restart(this.ids); return; }
+      if(result==='relay') { await this.relay([...this.fainted]); return; }
       if(result==='map') { this.scene.start('Zone',{mapId:'mapa1'}); return; }
       if(result==='loss'||result==='win') { this.scene.start('MapMenu'); return; }
     }
@@ -619,7 +663,7 @@ export class BattleScene extends Phaser.Scene {
 
   // ---------- Colocación según el tamaño de pantalla ----------
   //
-  private layout(): void {
+  private layout(placing: Side[] = SIDES): void {
     const { width: w, height } = this.scale;
     const h = height;
     const margin = Math.round(Phaser.Math.Clamp(h * 0.024, 6, 21));
@@ -678,9 +722,9 @@ export class BattleScene extends Phaser.Scene {
     const menuW = cols * btnW + (cols - 1) * space;
     const left = w - margin - menuW;
     const cx = left + menuW / 2;
+    MoveButton.layoutGroup(this.moveButtons, btnW, btnH);
     this.moveButtons.forEach((b, i) => {
       const row = rows - 1 - Math.floor(i / cols);
-      b.layout(btnW, btnH);
       b.setPosition(left + btnW / 2 + i % cols * (btnW + space), bottom - btnH / 2 - row * (btnH + space));
     });
     this.effectBox.clear().fillStyle(0x101c25, 0.92)
@@ -693,7 +737,7 @@ export class BattleScene extends Phaser.Scene {
     this.ui = { panelW, effectH, margin, fs: Math.round(Phaser.Math.Clamp(h * 0.044, 14, 28)) };
     this.layoutMessage();
 
-    for (const side of SIDES) {
+    for (const side of placing) {
       const sp = this.sprites[side];
       sp.setScale(this.baseScale(side));
       if (!this.fainted.has(side)) sp.setPosition(this.home[side].x, this.home[side].y);

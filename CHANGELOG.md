@@ -14,6 +14,11 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-22 — Codex (relevos y selección de ataques)
+
+- Al cambiar de criatura o quedar una fuera de combate, solo entra su sustituta. El otro combatiente permanece en el terreno.
+- Los ataques comparten tamaño de letra. Las flechas respetan filas y columnas aunque falte el cuarto ataque.
+
 ## 2026-12-22 — Codex (criaturas animadas del Trigal)
 
 - Las quince especies del mapa 1 se mueven en reposo y al atacar en ambos equipos, también en sombra. Cada especie tiene gestos adaptados a su dibujo. Pyrewt conserva su gesto especial con Brasa.

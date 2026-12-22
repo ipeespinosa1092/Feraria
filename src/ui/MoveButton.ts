@@ -48,7 +48,13 @@ export class MoveButton extends Phaser.GameObjects.Container {
     this.redraw();
   }
 
-  layout(w: number, h: number): void {
+  /** Si un nombre es largo, se parte por palabras antes de reducir todo el grupo. */
+  static layoutGroup(buttons: MoveButton[], w: number, h: number): void {
+    const fit = Math.min(1, ...buttons.map(button => button.layout(w, h)));
+    for (const button of buttons) button.nameText.setScale(fit);
+  }
+
+  private layout(w: number, h: number): number {
     this.setSize(w, h);
     this.hitZone.setSize(w, h);
     const pad = Math.round(Phaser.Math.Clamp(Math.min(w * 0.045, h * 0.16), 5, 10));
@@ -59,8 +65,23 @@ export class MoveButton extends Phaser.GameObjects.Container {
     const available = w / 2 - pad - x;
     const fs = Math.round(Phaser.Math.Clamp(h * 0.39, 13, 21));
     this.nameText.setOrigin(0, 0.5).setFontSize(fs).setPosition(x, 0);
-    this.nameText.setScale(Math.min(1, available / this.nameText.width));
+    this.nameText.setText(this.move.name);
+    if (this.nameText.width > available * 1.12 && this.move.name.includes(' ')) {
+      const words = this.move.name.split(' ');
+      let best = this.move.name;
+      let width = this.nameText.width;
+      for (let k = 1; k < words.length; k++) {
+        const candidate = words.slice(0,k).join(' ') + '\n' + words.slice(k).join(' ');
+        this.nameText.setText(candidate);
+        if (this.nameText.width < width) {
+          width = this.nameText.width;
+          best = candidate;
+        }
+      }
+      this.nameText.setText(best);
+    }
     this.redraw();
+    return Math.min(available / this.nameText.width, (h - 4) / this.nameText.height);
   }
 
   private redraw(): void {
