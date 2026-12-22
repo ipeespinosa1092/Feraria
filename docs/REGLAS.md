@@ -1,6 +1,6 @@
 # Feraria · Reglas del juego (fuente única)
 
-Actualizado: 20-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17 y 18-12 y la tabla de tipos completa). Unifica el código publicado en GitHub, las decisiones del chat del proyecto y las respuestas de Felipe a las preguntas de jugador.
+Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17 y 18-12 y la tabla de tipos completa). Unifica el código publicado en GitHub, las decisiones del chat del proyecto y las respuestas de Felipe a las preguntas de jugador.
 
 **Cómo se usa este archivo**
 - Vive en el repositorio como `docs/REGLAS.md` y en el proyecto como `claude/reglas-del-juego.md`. Es la única lista de reglas: si algo contradice a otro documento, manda esto.
@@ -12,7 +12,9 @@ Actualizado: 20-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 ---
 
 ## 1. Estructura de una partida
-- [decidido] 12 mapas. Cada mapa tiene un tipo dominante (~60 % de sus criaturas). Calendario: 1 Fera · 2 Aqua · 3 Fortis · 4 Ignis · 5 Glacies · 6 Natura · 7 Machina · 8 Terra · 9 Lux · 10 Fulgur · 11 Umbra · 12 Ventus.
+- [decidido] 12 mapas. Cada mapa tiene un tipo dominante (~60 % de sus criaturas). Calendario [decidido 22-12-2026, sustituye al anterior]: 1 Fera · 2 Natura · 3 Ventus · 4 Ignis · 5 Fulgur · 6 Fortis · 7 Aqua · 8 Terra · 9 Machina · 10 Umbra · 11 Glacies · 12 Lux. Criterio: el tipo de un mapa no pierde contra el del siguiente; casi todos los saltos son neutros.
+- [decidido 22-12-2026] Jefe final de cada mapa: el inicial del tipo de ese mapa, sombreado. Al vencerlo se le quita la oscuridad y queda liberado. Lista y carta en la sección 11.
+- [decidido 22-12-2026] Una vez liberado, el jefe final de ese mapa pasa a ser un entrenador especializado en el tipo del mapa, como un líder de gimnasio. Se le puede combatir todas las veces que se quiera. [pendiente] Nombres, equipos, niveles, premio, y si la revancha es inmediata o hay que volver a recorrer el mapa.
 - [decidido] Una vuelta a un mapa dura 10-15 minutos (mapa 1).
 - [decidido] Cada mapa está hecho de zonas pequeñas (una pantalla cada una), unas obligatorias (cerradas con cadenas hasta cumplirlas) y otras opcionales. [hecho] Mapa 1: 16 zonas en laberinto (brief `docs/MAPA1_V2.md`).
 - [decidido] Al empezar un mapa eliges el equipo, máximo 5, entre el inicial y las cartas aseguradas en el álbum. En el mapa 1 todas empiezan a nivel 5.
@@ -20,7 +22,7 @@ Actualizado: 20-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido] Hoguera: cada hoguera se usa una vez por vuelta; cura, revive (también los estados alterados) y asegura las cartas conseguidas hasta ese momento.
 - [decidido 16-12-2026] El número de hogueras no es fijo: cada mapa tiene las que pida su dificultad (el mapa 1 v2 tiene 2).
 - [decidido] Minijefe opcional: avisa de la recompensa y solo lucha si interactúas.
-- [decidido 19-12-2026] Rivales del mapa 1: el rival lleva 2 criaturas, el soldado de la Estirpe 3 (niveles 11, 11 y 12) y el jefe (Creddie, nivel 14) lucha solo. Lo mismo vale para la criatura dominante o jefe final de cada mapa: lucha sola pero tiene que costar, que haya que jugar bien. Lo compensa un refuerzo por estar corrompido. [en prueba] Los refuerzos provisionales sin rangos se detallan debajo.
+- [decidido 19-12-2026] Rivales del mapa 1: el rival lleva 2 criaturas, el soldado de la Estirpe 3 (niveles 11, 11 y 12) y el jefe (Creddie, nivel 14) lucha solo. Lo mismo vale para la criatura dominante o el inicial sombreado de cada mapa: lucha sola pero tiene que costar, que haya que jugar bien. Lo compensa un refuerzo por estar corrompido. [en prueba] Los refuerzos provisionales sin rangos se detallan debajo.
 - [decidido] Desde el mapa 2 eliges camino: cambia parte de las criaturas y el maestro, no el tipo dominante.
 
 ### Ajustes de prueba del mapa 1 · 20-12-2026
@@ -121,11 +123,16 @@ Actualizado: 20-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido] Idea de ritmo: cuando consigues la mítica del mapa 1 ya vas varios mapas por delante, o llevas días jugando el mapa 1.
 
 ## 9. Niveles
-- [decidido] Nivel máximo 100. Rangos aproximados: mapa 1 hasta ~15, mapa 2 hasta 20 (17-12-2026, antes ~22), mapa 3 hasta ~30, unos +8 por mapa.
-- [decidido 17-12-2026] Los iniciales evolucionan a nivel 20 (al final del mapa 2, a adolescente) y a nivel 40 (a adulto). Sustituye a «el inicial evoluciona a nivel 30».
+- [decidido 22-12-2026] El mapa 12 termina alrededor del nivel 70 y las últimas evoluciones llegan a partir del mapa 7, más o menos. El nivel máximo sigue siendo 100: del 70 al 100 se sube en la fase final (sección 9b).
+- [propuesta de Claude 22-12-2026, para probar] Nivel máximo por mapa: 1 → 15 · 2 → 20 · 3 → 24 · 4 → 28 · 5 → 32 · 6 → 36 · 7 → 42 · 8 → 48 · 9 → 54 · 10 → 60 · 11 → 65 · 12 → 70. Sustituye a «mapa 3 hasta ~30, unos +8 por mapa».
+- [pendiente, propuesta de Claude] Ninguna tercera etapa antes del nivel 40. Las familias de dos etapas pueden terminar antes (Hopkit → Harrowhare sigue a nivel 14).
+- [decidido 17-12-2026] Los iniciales evolucionan a nivel 20 (al final del mapa 2, a adolescente) y a nivel 40 (a adulto; con los niveles nuevos, en el mapa 7). Sustituye a «el inicial evoluciona a nivel 30».
 - [decidido] Dentro de una vuelta los niveles suben, pero solo se guardan al superar el mapa.
 - [decidido] Toda carta nueva (cofre o sobre) llega a nivel 5. Si te pasas un mapa con ella en el equipo, sube al nivel máximo de ese mapa.
 - [decidido] También se puede subir de nivel con caramelos ([pendiente] precio).
+
+## 9b. Fase final
+- [decidido 22-12-2026] Después del mapa 12 habrá una fase final de combates muy duros donde llevar las cartas al máximo. [pendiente] Todo lo demás; idea de Felipe: una liga de entrenadores.
 
 ## 10. Economía
 - [decidido] Tokens por todo lo que haces; se gastan en la tienda. Se conservan al perder.
@@ -145,7 +152,10 @@ Actualizado: 20-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido] 6 iniciales de salida: Glidelon (Natura), Pyrewt (Ignis), Axozap (Aqua), Bouldrino (Terra), Falkryo (Ventus), Cuprynx (Fulgur).
 - [decidido 18-12-2026] Pyrewt sustituye a Magmanis como inicial Ignis: Pyrewt → Blazewt (nivel 20) → Infernewt (Ignis/Terra, nivel 40). Rol defensivo; sus estadísticas, ataques y habilidades vienen de la línea Magmanis. Magmanis deja de ser inicial y pasa a épica salvaje del mapa 4: Magmanis → Embermanis (nivel 22) → Volcanis (Ignis/Terra, nivel 40). El mapa 1 se queda sin criaturas Ignis. Detalle en claude/album-criaturas.md.
 - [decidido 17-12-2026] Los 12 iniciales (de salida y corrompidos) tienen 3 etapas: cría → adolescente → adulto. Puntos de estadísticas: 225 / ~258 / 290. Detalle y nombres en claude/album-criaturas.md. [pendiente, propuesta de Claude] El segundo tipo llega en la etapa 3 (el adolescente solo lo insinúa).
-- [decidido] 6 iniciales sombreados por la Estirpe, uno cada 2 mapas: Creddie (mapa 1), Tigrit (3), Narvicle (5), Tapirivet (7), Lumicub (9), Umbrake (11). Al vencerlos los liberas, los consigues y quedan desbloqueados como iniciales.
+- [decidido 22-12-2026, sustituye a «6 sombreados, uno cada 2 mapas»] Los 12 iniciales aparecen sombreados, uno al final de cada mapa: 1 Creddie · 2 Glidelon · 3 Falkryo · 4 Pyrewt · 5 Cuprynx · 6 Tigrit · 7 Axozap · 8 Bouldrino · 9 Tapirivet · 10 Umbrake · 11 Narvicle · 12 Lumicub.
+- [decidido 22-12-2026, sustituye a «al vencerlos los consigues»] Vencer al sombreado lo libera, pero no da su carta. Desde entonces su carta puede salir en los sobres de ese mapa. [propuesta de Claude, para probar] 2 % por sobre individual: con 2-3 sobres por vuelta, unas 20 vueltas de media.
+- [pendiente] Cuándo queda Creddie, Tigrit, Tapirivet, Umbrake, Narvicle o Lumicub disponible como inicial de salida: al liberarlo o al conseguir su carta. [pendiente] En qué etapa lucha cada sombreado.
+- [hecho, falta cambiarlo] El juego aún da la carta de Creddie al vencerlo y no tiene entrenador que lo sustituya.
 
 ## 11b. Eventos aleatorios
 - [decidido 16-12-2026] En el mapa 1 jugable entran tres eventos por vuelta: mercader (objetos o un sobre por tokens), criatura rara (un enemigo especial que suelta un sobre de rareza mejor) y cofre especial (en una zona distinta cada vuelta). [pendiente] Probabilidad de cada uno (propuesta anterior: 1 evento garantizado por vuelta + 15 % de un segundo).
@@ -159,10 +169,12 @@ Actualizado: 20-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 
 ## 14. Historia y villanos
 - [decidido 16-12-2026] Base: antigua civilización que reinó dominando a los Guardianes de cada tipo; los corrompidos son sombras; Seis Virreyes como lugartenientes. Detalle y nombres propuestos en `claude/historia.md`.
-- [decidido 20-12-2026] El equipo enemigo es la Estirpe. Quiere recuperar el dominio de los Guardianes mediante sus sombras. Los seis Virreyes controlan a los seis iniciales sombreados. En el mapa 1 se combate por separado contra un soldado y contra Creddie. Vencer a Creddie lo libera y lo desbloquea.
+- [decidido 20-12-2026] El equipo enemigo es la Estirpe. Quiere recuperar el dominio de los Guardianes mediante sus sombras. Los seis Virreyes controlan a los iniciales sombreados ([pendiente] cómo se reparten ahora que son 12). En el mapa 1 se combate por separado contra un soldado y contra Creddie. Vencer a Creddie lo libera (su carta, en la sección 11).
 - [decidido] Fuera manchas y gotas de tinta. Sombras negras, contornos y humo blanco frío, hierro. El morado queda para Umbra. Las versiones sombreadas se obtienen por código. Sin marcas de ojos del Criadero se omite su brillo. Nombres propios, emblema y regla de máscaras pendientes. Referencia de historia de Felipe en el archivo externo «estirpe-brief.md».
 
 ## Contradicciones conocidas
+- El reparto de criaturas y míticas por mapa del Criadero y de `docs/ALBUM_CRIATURAS.md` sigue el calendario anterior al 22-12-2026. Falta mover cada familia al mapa nuevo de su tipo.
+- `docs/MAPA1_V2.md` y `docs/PASO_04.md` son anteriores al 22-12-2026: donde digan que Creddie se consigue al vencerlo, manda la sección 11.
 - `claude/brief-mapa-1-v2.md` aún describe cofres de captura con pick de 2 y de 3: queda sustituido por los sobres (sección 7).
 - Nombre: Cuprynx es el bueno (antes Cuprinx). Si la hoja del álbum aún dice Cuprinx, está desfasada.
 - `estado-del-juego.md` (proyecto) aún dice 2 ataques por criatura y pociones en combate: queda sustituido por este archivo en todo lo que toca a reglas.

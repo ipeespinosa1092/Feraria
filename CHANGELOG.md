@@ -14,6 +14,12 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-22 — Claude (reglas de mapas, jefes y niveles)
+
+- Solo cambian las reglas; el juego sigue igual. Nuevo orden de tipos de los 12 mapas, un inicial sombreado como jefe final de cada uno y, tras liberarlo, un entrenador especializado al que se puede repetir.
+- La carta del inicial liberado sale en los sobres de su mapa en vez de regalarse. El mapa 12 termina sobre el nivel 70 y las terceras etapas llegan desde el mapa 7.
+- Pendiente: programarlo en el mapa 1 y recolocar las criaturas en el plan del álbum. Detalle en `docs/REGLAS.md`, secciones 1, 9, 9b y 11.
+
 ## 2026-12-22 — Codex (relevos y selección de ataques)
 
 - Al cambiar de criatura o quedar una fuera de combate, solo entra su sustituta. El otro combatiente permanece en el terreno.
