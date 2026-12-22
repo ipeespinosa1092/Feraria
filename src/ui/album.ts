@@ -122,12 +122,66 @@ export function openAlbum(onClose: () => void, real?: Collection, creddieFree = 
         return `<button aria-label="${escape(c.name)}" class="${!preview && !copies.length ? 'gray' : ''}" data-card="${c.id}">${face(c,copies[0])}
           ${copies.length > 1 ? '<i>×' + copies.length + '</i>' : ''}</button>`;
       }).join('');
-      return '<div class="leaf">' + slots + '</div>';
+      return '<div class="leaf '+(side?'right':'left')+'">' + slots + '</div>';
     }).join('');
     render(preview ? 'Vista previa · 63 cartas' : 'Mi álbum · ' + Object.keys(album.copies).length + '/' + catalogue.length,
       leaves, action('prev','‹ Anterior',page === 0) + ' Págs. ' + (2*page+1) + ' – ' + (2*page+2) +
       action('next','Siguiente ›',page === pages-1) + (real ? '' : action('toggle',preview ? 'Mi álbum' : 'Ver todas')));
   }
+  let turning = false;
+  function turn(direction: 1 | -1) {
+    const next = page + direction;
+    if (screen !== 'book' || turning || next < 0 || next >= pages) return;
+    const old = dialog.querySelectorAll<HTMLElement>('.leaf');
+    page = next;
+    book();
+    const forward = direction > 0;
+    dialog.querySelector<HTMLButtonElement>(forward ? '[data-go="next"]:enabled' : '[data-go="prev"]:enabled')?.focus({preventScroll:true});
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Al avanzar gira la derecha y su reverso pasa a ser la izquierda nueva.
+    const spread = dialog.querySelector<HTMLElement>('.book')!;
+    const side = forward ? 1 : 0;
+    const front = old[side];
+    const back = spread.children[1-side] as HTMLElement;
+    const fixed = old[1-side];
+    const sheet = document.createElement('div');
+    sheet.className = 'sheet ' + (forward ? 'forward' : 'backward');
+    turning = true;
+    spread.inert = true;
+    back.replaceWith(fixed);
+    sheet.append(front, back);
+    spread.append(sheet);
+    const flip = sheet.animate([
+      {transform:'rotateY(0deg)'},
+      {transform:'rotateY('+(-180*direction)+'deg)'},
+    ], {duration:560, easing:'cubic-bezier(.36,.08,.28,1)', fill:'forwards'});
+    flip.onfinish = flip.oncancel = () => {
+      fixed.replaceWith(back);
+      sheet.remove();
+      spread.inert = false;
+      turning = false;
+    };
+  }
+
+  let drag: {id:number; x:number; y:number} | undefined;
+  let suppressClick = false;
+  dialog.onpointerdown = e => {
+    suppressClick = false;
+    if (!e.isPrimary) { drag=undefined; return; }
+    if (turning || e.button !== 0 || !(e.target as Element).closest('.book')) return;
+    drag = {id:e.pointerId,x:e.clientX,y:e.clientY};
+  };
+  dialog.onpointercancel = () => { drag = undefined; };
+  dialog.onpointerup = e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
+    drag = undefined;
+    if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy)*1.4) return;
+    suppressClick = true;
+    turn(dx < 0 ? 1 : -1);
+  };
+
   function detail(id: string, index = 0) {
     screen = 'detail';
     const c = byId.get(id)!;
@@ -150,7 +204,8 @@ export function openAlbum(onClose: () => void, real?: Collection, creddieFree = 
   }
   dialog.onclick = e => {
     const button = (e.target as Element).closest('button');
-    if (!button || opening) return;
+    if (!button || opening || (suppressClick && e.detail)) return;
+    if (turning && button.dataset.go !== 'close') return;
     const {go,open,take:pick,card} = button.dataset;
     if (open) {
       opening = true;
@@ -164,7 +219,7 @@ export function openAlbum(onClose: () => void, real?: Collection, creddieFree = 
     else if (go === 'packs') packs();
     else if (go === 'book') { if (screen !== 'detail') preview = false; book(); }
     else if (go === 'toggle') { preview = !preview; book(); }
-    else if (go === 'prev' || go === 'next') { page += go === 'prev' ? -1 : 1; book(); }
+    else if (go === 'prev' || go === 'next') turn(go === 'prev' ? -1 : 1);
     else if (go?.startsWith('remove-')) take(selected,Number(go.slice(7)));
     else if (go?.startsWith('copy-')) detail(dialog.dataset.id!,Number(go.slice(5)));
     else if (go === 'active') {
@@ -193,8 +248,8 @@ export function openAlbum(onClose: () => void, real?: Collection, creddieFree = 
     if(e.code==='KeyC') { (document.activeElement as HTMLElement)?.click(); return; }
     if (e.code==='KeyX' || e.key === 'Escape') { e.preventDefault(); back(); }
     if (screen === 'book' && ['ArrowLeft','ArrowRight'].includes(e.key)) {
-      page = Math.max(0, Math.min(pages-1, page + (e.key === 'ArrowLeft' ? -1 : 1)));
-      book();
+      e.preventDefault();
+      turn(e.key === 'ArrowLeft' ? -1 : 1);
     }
   };
   dialog.onclose = () => { dialog.remove(); onClose(); };

@@ -117,7 +117,7 @@ Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido] Las criaturas de los rivales solo se ven: quedan en gris en el álbum, no se consiguen.
 - [decidido] Cada carta pertenece a un solo mapa. Ahora mismo, la línea entera pertenece al mapa de su etapa 1.
 - [pendiente] Reordenar líneas entre mapas: los mapas 1-5 tienen casi todas las cartas y los 8-12 muy pocas.
-- [decidido 19-12-2026] El álbum general se abre a doble página, con 3 × 3 cartas por página (18 huecos en total). Las cartas nunca vistas dejan su hueco vacío. El equipo se consulta aparte.
+- [decidido 19-12-2026] El álbum general se abre a doble página, con 3 × 3 cartas por página (18 huecos en total). Se pasa de página con los botones, las flechas o deslizando horizontalmente sobre el álbum. Las cartas nunca vistas dejan su hueco vacío. El equipo se consulta aparte.
 - [decidido] Carta vista = gris en el álbum; conseguida = en color al asegurarla.
 
 ## 8. Mítica de cada mapa

@@ -205,7 +205,7 @@ export function learnPanel(scene: Phaser.Scene, name: string, moves: MoveData[],
 export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void) {
   const r=profile().run!;
   const entries=[
-    ['team','Equipo','M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0 M4 12h5m6 0h5 M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],
+    ['team','Equipo','M6 17Q1 17 2 12L1 7 5 9 7 8M18 17Q23 17 22 12L23 7 19 9 17 8 M8 12C3 1 9 1 11 10L13 10C15 1 21 1 16 12C22 23 2 23 8 12Z M10 15v1M14 15v1 M4.5 12.5v.5M19.5 12.5v.5'],
     ['album','Álbum','M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14'],
     ['bag','Mochila','M5 10a7 7 0 0 1 14 0v9q0 2-2 2H7q-2 0-2-2z M8 21v-7h8v7 M10 8h4'],
     ['options','Opciones','M3 7h6m4 0h8M3 17h10m4 0h4 M9 5h4v4H9z M13 15h4v4h-4z'],
