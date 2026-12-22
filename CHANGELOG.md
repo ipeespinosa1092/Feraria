@@ -14,6 +14,12 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-22 — Claude (medición de la primera victoria)
+
+- Nuevo simulador que juega partidas desde cero, conserva entre intentos las cartas aseguradas y cuenta cuántos hacen falta para liberar a Creddie. Lo normal es lograrlo al segundo o tercer intento. Resultados en docs/MAPA1_RESULTADOS.md.
+- El juego no cambia: los rivales siguen igual.
+- Archivos: tools/primera-victoria.ts y tools/jugador.ts.
+
 ## 2026-12-22 — Codex (traspaso completo a Claude Code)
 
 - Por petición de Felipe, Claude Code continúa con todo el proyecto, incluidos los mapas. Se actualizaron CLAUDE.md y AGENTS.md y se aclaró cuándo publicar en docs/REGLAS.md.

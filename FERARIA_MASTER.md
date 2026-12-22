@@ -196,6 +196,7 @@ La prueba de sobres y álbum se abre desde MapMenuScene con `src/ui/album.ts` y 
 |---|---|
 | `run-sim.mjs` | Ejecuta un `.ts` de tools a través de Vite (sin instalar nada). Sin argumento → `simulate.ts`. |
 | `prueba-mapa.ts` | Comprobaciones de accesos, sobres y equilibrio. Informe en `docs/MAPA1_PRUEBAS.md`. |
+| `primera-victoria.ts` / `jugador.ts` | Partidas desde cero: intentos hasta liberar a Creddie y revanchas. Admite probar ajustes de rivales sin tocar el juego. |
 | `simulate.ts` | Simulador de equilibrio: miles de combates, turnos medios y % de victorias. |
 | `comprobar-ataques.ts` | Valida `ataques.csv` (se ejecuta solo antes de cada build). |
 | `generate-map.mjs` | Arte provisional y mapa de prueba del paso 3. |

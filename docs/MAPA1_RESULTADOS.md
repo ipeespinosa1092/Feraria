@@ -1,5 +1,20 @@
 # Los trigales · resultados de la aventura local
 
+## Primera victoria y revanchas · 22 de diciembre de 2026 (Claude)
+
+Partidas desde cero: solo el inicial y, entre intentos, las cartas aseguradas en las hogueras. 1.800 partidas por ruta, repartidas entre los seis iniciales. Después de liberar a Creddie, cinco revanchas contra el entrenador. Repetir con `node tools/run-sim.mjs primera-victoria`.
+
+| Ruta | Gana al 1.º | Al 2.º o antes | Al 3.º o antes | Al 5.º o antes | Intento típico | Revanchas ganadas |
+|---|---:|---:|---:|---:|---:|---:|
+| Corta | 9 % | 39 % | 68 % | 93 % | 3 | 74 % (con 5,3 criaturas) |
+| Casi completa | 24 % | 58 % | 79 % | 95 % | 2 | 88 % (con 5,2) |
+| Completa | 25 % | 54 % | 73 % | 91 % | 2 | 85 % (con 5,7) |
+
+- Intento típico (mediana) por inicial en la ruta casi completa: Glidelon, Pyrewt, Axozap y Falkryo 2, Bouldrino 3, Cuprynx 4. En la completa Cuprynx sube a 5.
+- Un segundo estilo de juego que ensaya los cambios de criatura (`ESTILO=prudente`, muestra de 120 partidas por ruta) da el mismo intento típico en la corta y la casi completa, y 3 en vez de 2 en la completa.
+- Bajar un nivel al rival, al soldado o a ambos (`AJUSTE`) mueve los resultados entre 0 y 5 puntos. No se ha cambiado ningún rival del juego.
+- Es un jugador automático: sirve para comparar, no predice a una persona. Falta contrastarlo con partidas reales.
+
 ## Comparación del 22 de diciembre de 2026
 
 Prueba de 7.200 salidas con `tools/vueltas.ts`. Cada celda cuenta vueltas ganadas sobre 600 iniciadas con ese equipo y ese jefe. El grupo de cinco es una comparación simulada. Son equipos preparados, no partidas nuevas con solo el inicial. Los acompañantes se eligen entre especies distintas no míticas y comparten los valores individuales del inicial para la comparación.
