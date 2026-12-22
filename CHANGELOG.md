@@ -14,6 +14,10 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-22 — Codex (trigo del Sendero con viento)
+
+- La muestra de la Linde usa el dibujo de la primera zona. El viento recorre las puntas de izquierda a derecha sin mover las raíces.
+
 ## 2026-12-22 — Codex (lanzamiento en primera persona y trigo más ligero)
 
 - En la entrada al combate solo aparece el brazo con la carta. En la muestra de la Linde se ven claros entre las espigas.

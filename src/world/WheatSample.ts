@@ -1,9 +1,57 @@
 import Phaser from 'phaser';
 
-// Muestra de la Linde. Una sola siembra continua, sin repetir un bloque por casilla.
-const S=48, frames=10;
-export function wheatSample(scene:Phaser.Scene,map:Phaser.Tilemaps.Tilemap,scale:number,
-  layers:(Phaser.Tilemaps.TilemapLayer|Phaser.Tilemaps.TilemapGPULayer)[], depths:number[]) {
+// Misma resolución que el dibujo original del Sendero.
+const S=96, W=92, H=84, variants=9, steps=11;
+const key='linde-espigas-sendero';
+
+function prepare(scene:Phaser.Scene, sendero:string) {
+  if(scene.textures.exists(key)) return;
+  const atlas=scene.textures.createCanvas(key,W*steps,H*variants)!;
+  const ctx=atlas.context;
+  // Franja inferior del terreno de Z1, antes de separar las puntas del cuerpo.
+  ctx.drawImage(scene.textures.get(sendero).getSourceImage() as HTMLImageElement,
+    10*S,8*S,6*S,2*S,0,0,6*S,2*S);
+  const src=ctx.getImageData(0,0,6*S,2*S);
+  ctx.clearRect(0,0,atlas.width,atlas.height);
+  const pixels=ctx.createImageData(atlas.width,atlas.height);
+  for(let v=0;v<variants;v++){
+    const start=v*58;
+    let top=2*S;
+    for(let y=42;y<top;y++) for(let x=start+15;x<start+64;x++){
+      const i=(y*src.width+x)*4;
+      if(src.data[i]>185 && src.data[i]>src.data[i+1]) top=y;
+    }
+    for(let f=0;f<steps;f++){
+      const frame=v*steps+f;
+      atlas.add(frame,0,f*W,v*H,W,H);
+      // Recortar en diagonal siguiendo la inclinación de las espigas.
+      for(let y=0;y<H;y++){
+        const sway=Math.round((f-5)*Math.max(0,1-y/63)**1.6);
+        for(let x=0;x<74;x++){
+          const offset=x+y*.29+2*Math.sin(y*.34+v);
+          if(offset<21 || offset>77) continue;
+          const i=((top+y)*src.width+start+x)*4;
+          const [r,g,b]=[src.data[i],src.data[i+1],src.data[i+2]];
+          if(r<=185 || (y<29 && r+4<g)) continue;
+          const root=y-66+4*Math.sin(x*.48+v)+Math.abs(offset-49)*.3;
+          if(root>10 || (root>0 && (x+v)%5<3)) continue;
+          const j=((v*H+y)*atlas.width+f*W+x+8+sway)*4;
+          const shade=1-Math.max(0,y-43)*.012;
+          pixels.data[j]=r*shade;
+          pixels.data[j+1]=g*shade;
+          pixels.data[j+2]=b*shade;
+          pixels.data[j+3]=255;
+        }
+      }
+    }
+  }
+  ctx.putImageData(pixels,0,0);
+  atlas.refresh().setFilter(Phaser.Textures.FilterMode.NEAREST);
+}
+
+export function wheatSample(scene:Phaser.Scene,map:Phaser.Tilemaps.Tilemap,sendero:string,scale:number,
+  layers:(Phaser.Tilemaps.TilemapLayer|Phaser.Tilemaps.TilemapGPULayer)[], actorDepth:number) {
+  prepare(scene,sendero);
   const first=map.tilesets.find(t=>t.name==='suelo_z2')!.firstgid+map.width*map.height;
   const cells=new Set<number>();
   for (const layer of layers) layer.forEachTile(tile=>{
@@ -14,88 +62,39 @@ export function wheatSample(scene:Phaser.Scene,map:Phaser.Tilemaps.Tilemap,scale
   const w=map.width*S,h=map.height*S;
   const inside=(x:number,y:number)=>cells.has(Math.floor(Phaser.Math.Clamp(y,0,h-1)/S)*map.width+
     Math.floor(Phaser.Math.Clamp(x,0,w-1)/S));
-  const key=(side:number,i:number)=>'linde-viento-'+side+'-'+i;
-  if(!scene.textures.exists(key(0,0))){
-    let seed=341;
-    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-    const roots=[];
-    for(let y=-6;y<h+38;y+=6)for(let x=-10;x<w+10;x+=7){
-      const a=x+Math.floor(rand()*8), b=y+Math.floor(rand()*7);
-      const dx=3*Math.sin(b*.22)+4*Math.cos(b*.077);
-      const dy=4*Math.sin(a*.12)+2*Math.cos(a*.28);
-      const field=inside(a+dx,b+dy);
-      const fringe=!inside(a+dx,b+dy+9)||!inside(a+dx-7,b+dy)||!inside(a+dx+7,b+dy);
-      if(!field&&!inside(a+dx,b+dy-9)&&!inside(a+dx+7,b+dy)&&!inside(a+dx-7,b+dy)) continue;
-      // Agrupar las espigas dejando claros irregulares en el interior del campo.
-      const patch=Math.sin(a*.095+b*.035)+Math.cos(b*.078-a*.043)+.6*Math.sin(a*.04+b*.067);
-      const grass=!field||rand()<.63-.23*patch+(fringe ? .08 : 0);
-      if(grass && field && rand()<.72) continue;
-      const len=grass?3+rand()*7:16+rand()*11+(fringe?-5:0);
-      roots.push({a,b,len,grass,lean:rand()*7+1,shade:rand()*.55+.22+Math.sin(a*.05+b*.13)*.29+Math.cos(b*.107-a*.026)*.18});
-    }
-    roots.sort((a,b)=>a.b-b.b);
-    const palettes=[
-      ['#876028','#b57620','#d99424','#ffca45','#ffe087'],
-      ['#957025','#c68420','#eca624','#ffcf54','#fff29c'],
-      ['#ad7721','#db9120','#ffb82b','#ffe475','#fff6b8'],
-    ];
-    for(let f=0;f<frames;f++){
-      const textures=depths.map((_,side)=>scene.textures.createCanvas(key(side,f),w,h)!);
-      const contexts=textures.map(t=>t.context);
-      // Espigas en la casilla superior por delante de los pies. La base queda detrás.
-      for(const {a,b,grass} of roots){
-        const c=contexts[0];
-        if(!grass){
-          c.fillStyle='#95612165';
-          c.fillRect(a-7,b-4,15,7);
-          c.fillRect(a-4,b-6,9,11);
-        }
-        c.fillStyle=grass?'#365d2526':'#60451c44';
-        c.fillRect(a-7,b-2,11,4);
-      }
-      for(const {a,b,len,grass,lean,shade} of roots) {
-        const k=lean+Math.sin(f*Math.PI*2/frames-a*.024-b*.027)*(grass?.85:2.4);
-        const p=palettes[shade<.33?0:shade<.8?1:2];
-        const c=contexts[0];
-        for(let i=0;i<len;i++){
-          const x=a+Math.round(k*(i/len)**1.5);
-          c.fillStyle=grass?'#55832d':p[0]; c.fillRect(x-1,b-i,3,1);
-          c.fillStyle=grass?'#bbca47':p[2]; c.fillRect(x,b-i,1,1);
-          if(i<len*.53){
-            const d=Math.round((i/len)*10);
-            c.fillStyle=grass?'#779b2c':'#b58922'; c.fillRect(x-d-1,b-i,2,1);
-            c.fillStyle=grass?'#dae665':'#ffce46'; c.fillRect(x+d,b-i,2,1);
-          }
-        }
-        if(grass) continue;
-        const tip=c;
-        for(let i=0;i<5;i++) {
-          const x=a+Math.round(k*(.72+i*.075)),y=b-Math.floor(len)+6-3*i;
-          const left=i%2===0;
-          tip.fillStyle=p[1];tip.fillRect(x-3,y,7,4);
-          tip.fillStyle=p[3];tip.fillRect(x-(left?3:0),y-1,4,4);
-          tip.fillStyle=p[4];tip.fillRect(x-(left?3:-1),y-1,3,1);
-          if(i===4) tip.fillRect(x+1,y-4,1,4);
-        }
-      }
-      // Separar los extremos después de dibujar para conservar la profundidad entre tallos.
-      for(const cell of cells){
-        if(cell<map.width || cells.has(cell-map.width)) continue;
-        const x=cell%map.width*S,y=(Math.floor(cell/map.width)-1)*S;
-        contexts[1].drawImage(contexts[0].canvas,x,y,S,S,x,y,S,S);
-        contexts[0].clearRect(x,y,S,S);
-      }
-      for(const tex of textures) tex.refresh().setFilter(Phaser.Textures.FilterMode.NEAREST);
-    }
+  let seed=341;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const tufts:{plant:Phaser.GameObjects.Image;variant:number;phase:number}[]=[];
+  const shadows=scene.add.graphics().setDepth(actorDepth-2).setScale(scale);
+  for(let y=12;y<h+75;y+=39) for(let x=-32;x<w+40;x+=45){
+    const a=x+Math.round(rand()*18), b=y+Math.round(rand()*18);
+    if(!inside(a,b+7*Math.sin(a*.075))) continue;
+    const edge=!inside(a,b+36)||!inside(a-35,b)||!inside(a+35,b);
+    if(rand()<(edge ? .09 : .04)) continue;
+    const variant=Math.floor(rand()*variants);
+    const size=.87+rand()*.16-(edge ? .06 : 0);
+    if(a<0 || a>w || b>h+62) continue;
+    if(b<h-5 && a>30 && a<w-30) shadows.fillStyle(0x56391b,.26).fillEllipse(a,b-6,64*size,19);
+    const plant=scene.add.image(a*scale,b*scale,key,variant*steps+5)
+      .setOrigin(.4,.91).setScale(scale*size).setDepth(actorDepth+b*scale/1000);
+    // Recorte local para que el trigo no invada las bandas exteriores de la cámara.
+    const left=Math.max(0,Math.ceil(.4*W-a/size));
+    const top=Math.max(0,Math.ceil(.91*H-b/size));
+    const right=Math.min(W,Math.floor(.4*W+(w-a)/size));
+    const bottom=Math.min(H,Math.floor(.91*H+(h-b)/size));
+    if(left || top || right<W || bottom<H) plant.setCrop(left,top,right-left,bottom-top);
+    tufts.push({plant,variant,phase:a*.012+b*.003+rand()*.3});
   }
-  const images=depths.map((depth,i)=>scene.add.image(0,0,key(i,0)).setOrigin(0).setDepth(depth).setScale(scale));
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    let frame=0;
-    const timer=scene.time.addEvent({loop:true,delay:125,callback:()=>{
-      frame=(frame+1)%frames;
-      images.forEach((img,i)=>img.setTexture(key(i,frame)));
+    let t=0;
+    const timer=scene.time.addEvent({loop:true,delay:90,callback:()=>{
+      t+=.155;
+      for(const {plant,variant,phase} of tufts){
+        const wind=3.6*Math.sin(t-phase)+1.4*Math.sin(1.7*t-phase*.65);
+        plant.setFrame(variant*steps+5+Math.round(wind));
+      }
     }});
-    images[0].once('destroy',()=>timer.remove());
+    shadows.once('destroy',()=>timer.remove());
   }
-  return images;
+  return [shadows,...tufts.map(t=>t.plant)];
 }

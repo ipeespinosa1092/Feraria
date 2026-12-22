@@ -243,7 +243,8 @@ export class ZoneScene extends Phaser.Scene {
     const middle=layer('decoracion2', DEPTH.deco2);
     const top=layer('encima', DEPTH.encima);
     if(import.meta.env.DEV && zoneId==='Z2' && new URLSearchParams(location.search).has('trigo') && base && middle && top) {
-      this.zoneStuff.push(...wheatSample(this,map,ZONE_WORLD.tileSize/48,[base,middle,top],[DEPTH.deco2+.5,DEPTH.encima]));
+      this.zoneStuff.push(...wheatSample(this,map,this.tilesetKey('sendero'),ZONE_WORLD.tileSize/96,
+        [base,middle,top],DEPTH.actors));
     }
     const col = layer('colisiones', DEPTH.dev - 1);
     col?.setVisible(false);
