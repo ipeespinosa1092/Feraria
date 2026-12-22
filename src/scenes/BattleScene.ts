@@ -15,6 +15,7 @@ import { addBattleback, preloadBattleback } from '../ui/battlebackImages';
 import { spriteKey } from '../ui/creatureSprites';
 import { HpPanel } from '../ui/HpPanel';
 import { Trigal } from '../ui/Trigal';
+import { PYREWT, Pyrewt } from '../ui/Pyrewt';
 import { Impactos } from '../ui/Impactos';
 import { MoveButton } from '../ui/MoveButton';
 import { COLORS, FONT_FAMILY, SPRITE_SIZE, TEXT_RESOLUTION } from '../ui/theme';
@@ -33,6 +34,7 @@ const DEPTH_UI = 10; // …y debajo de paneles, mensajes y botones
 
 /** Pantalla de combate uno contra uno. */
 export class BattleScene extends Phaser.Scene {
+  private pyrewt?: Pyrewt;
   private battle!: Battle;
   private change?: Button;
   private ids!: BattleData;
@@ -72,6 +74,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   init(data: BattleData): void {
+    this.pyrewt = undefined;
     this.ids = data;
     this.turn = 1;
     this.selected = 0;
@@ -99,12 +102,16 @@ export class BattleScene extends Phaser.Scene {
     for(const id of ids) {
       if(!this.textures.exists(spriteKey(id))) this.load.image(spriteKey(id),'assets/criaturas/'+id+'.png');
     }
+    if (this.battle.player.data.id === 'pyrewt' && !this.textures.exists(PYREWT)) {
+      this.load.spritesheet(PYREWT, 'assets/animaciones/pyrewt.png', { frameWidth: SPRITE_SIZE, frameHeight: SPRITE_SIZE });
+    }
     preloadBattleAnims(this);
     preloadBattleback(this, this.back);
   }
 
   update(time: number): void {
     this.trigal?.update(time);
+    if (!this.fainted.has('player')) this.pyrewt?.update();
   }
 
   create(): void {
@@ -195,9 +202,16 @@ export class BattleScene extends Phaser.Scene {
     this.msgArrow.setDepth(DEPTH_UI + 3);
     this.infoBox.setDepth(DEPTH_UI - 1);
     const centers = { player: bodyCenter(this.sprites.player), enemy: bodyCenter(this.sprites.enemy) };
+    if (this.battle.player.data.id === 'pyrewt' && this.textures.exists(PYREWT)) {
+      this.textures.get(PYREWT).setFilter(Phaser.Textures.FilterMode.NEAREST);
+      this.pyrewt = new Pyrewt(this.sprites.player);
+    }
     const stage: AnimStage = {
       center: (side) => {
         const sp = this.sprites[side];
+        if (side === 'player' && this.pyrewt?.firing) {
+          return { x: sp.x + sp.displayWidth * 0.22, y: sp.y - sp.displayHeight * 0.24 };
+        }
         return {
           x: sp.x + centers[side].x * sp.displayWidth * (sp.flipX ? -1 : 1),
           y: sp.y - centers[side].y * sp.displayHeight,
@@ -339,13 +353,22 @@ export class BattleScene extends Phaser.Scene {
     switch (ev.kind) {
       case 'use':
         this.setMessage(`¡${this.displayName(ev.side)} usa ${ev.move.name}!`);
-        await this.lunge(ev.side);
+        const cast = ev.side === 'player' && ev.move.id === 'brasa' ? this.pyrewt : undefined;
+        if (cast) {
+          cast.setPhase('windup');
+          await this.wait(300);
+          cast.setPhase('release');
+        } else await this.lunge(ev.side);
         // La animación solo se ve si el ataque acierta.
         if (next?.kind !== 'miss') {
           const custom = this.impactos.attack(ev.move.id, ev.side);
           const anim = moveAnimFor(ev.move);
           if (custom) await custom;
           else if (anim) await this.fx.play(anim, ev.side);
+        }
+        if (cast) {
+          if (next?.kind === 'miss') await this.wait(300);
+          cast.setPhase('idle');
         }
         break;
       case 'miss':

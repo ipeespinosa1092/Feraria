@@ -14,6 +14,10 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-22 — Codex (prueba de Pyrewt)
+
+- Tu Pyrewt parpadea, mueve la cola, se agacha y lanza Brasa por la boca. Se incluyen dos vistas ampliadas en recursos/vistas. El resto de criaturas conserva las animaciones anteriores.
+
 ## 2026-12-22 — Codex (ataques y posición de los efectos)
 
 - El menú de combate queda en 2×2 con botones y panel inferior más pequeños. Brasa y los demás proyectiles salen del centro del dibujo visible de cada criatura.
