@@ -18,6 +18,8 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 - Solo cambian las reglas; el juego sigue igual. Nuevo orden de tipos de los 12 mapas, un inicial sombreado como jefe final de cada uno y, tras liberarlo, un entrenador especializado al que se puede repetir.
 - La carta del inicial liberado sale en los sobres de su mapa en vez de regalarse. El mapa 12 termina sobre el nivel 70 y las terceras etapas llegan desde el mapa 7.
+- Los iniciales solo se usan tras liberarlos y conseguir su carta. La revancha con el entrenador exige completar otra vez el mapa. Cada Virrey controla a dos iniciales.
+- Anotada como idea en diseño la criatura principal de tipo Fera, con una evolución distinta por tipo.
 - Pendiente: programarlo en el mapa 1 y recolocar las criaturas en el plan del álbum. Detalle en `docs/REGLAS.md`, secciones 1, 9, 9b y 11.
 
 ## 2026-12-22 — Codex (relevos y selección de ataques)

@@ -14,7 +14,7 @@ Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 ## 1. Estructura de una partida
 - [decidido] 12 mapas. Cada mapa tiene un tipo dominante (~60 % de sus criaturas). Calendario [decidido 22-12-2026, sustituye al anterior]: 1 Fera · 2 Natura · 3 Ventus · 4 Ignis · 5 Fulgur · 6 Fortis · 7 Aqua · 8 Terra · 9 Machina · 10 Umbra · 11 Glacies · 12 Lux. Criterio: el tipo de un mapa no pierde contra el del siguiente; casi todos los saltos son neutros.
 - [decidido 22-12-2026] Jefe final de cada mapa: el inicial del tipo de ese mapa, sombreado. Al vencerlo se le quita la oscuridad y queda liberado. Lista y carta en la sección 11.
-- [decidido 22-12-2026] Una vez liberado, el jefe final de ese mapa pasa a ser un entrenador especializado en el tipo del mapa, como un líder de gimnasio. Se le puede combatir todas las veces que se quiera. [pendiente] Nombres, equipos, niveles, premio, y si la revancha es inmediata o hay que volver a recorrer el mapa.
+- [decidido 22-12-2026] Una vez liberado, el jefe final de ese mapa pasa a ser un entrenador especializado en el tipo del mapa, como un líder de gimnasio. Se le puede combatir todas las veces que se quiera, pero cada revancha exige volver a completar el mapa entero. [pendiente] Nombres, equipos, niveles y premio.
 - [decidido] Una vuelta a un mapa dura 10-15 minutos (mapa 1).
 - [decidido] Cada mapa está hecho de zonas pequeñas (una pantalla cada una), unas obligatorias (cerradas con cadenas hasta cumplirlas) y otras opcionales. [hecho] Mapa 1: 16 zonas en laberinto (brief `docs/MAPA1_V2.md`).
 - [decidido] Al empezar un mapa eliges el equipo, máximo 5, entre el inicial y las cartas aseguradas en el álbum. En el mapa 1 todas empiezan a nivel 5.
@@ -139,7 +139,7 @@ Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido] Vender una copia: el valor depende de la rareza y de lo buenos que sean sus valores individuales; una shiny vale mucho más.
 - [decidido] Sobres caros y variados:
   - por mapa y por tipo (la mayoría de cartas de mapas ya vistos, un poco de cartas adelantadas);
-  - de iniciales: carísimo, solo iniciales de salida ya vistos; los corrompidos entran en él después de liberarlos;
+  - de iniciales: carísimo, solo iniciales ya liberados (22-12-2026);
   - de rareza asegurada, de rol (atacante/defensivo/equilibrado), de copias (solo criaturas que ya tienes) y shiny (carísimo, mucha más probabilidad de shiny).
   - Legendarias y etapas 2-3 nunca salen en sobres. Las míticas solo salen en los sobres que encuentras jugando su mapa, nunca en los de la tienda (16-12-2026).
 - [decidido] Precio en tiempo de juego: sobre más barato ≈ 2-3 vueltas al mapa 1; sobre de iniciales ≈ 40 vueltas.
@@ -149,12 +149,14 @@ Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [pendiente] Un sobre de tienda de 1 carta del mismo mapa compite con los 2-3 sobres gratis de cada vuelta. Su precio o su contenido tienen que compensarlo (rareza asegurada, varios mapas a la vez, copias, shiny).
 
 ## 11. Iniciales y corrompidos
-- [decidido] 6 iniciales de salida: Glidelon (Natura), Pyrewt (Ignis), Axozap (Aqua), Bouldrino (Terra), Falkryo (Ventus), Cuprynx (Fulgur).
+- [decidido, se sustituirá al cerrar la criatura principal; ver más abajo] 6 iniciales de salida: Glidelon (Natura), Pyrewt (Ignis), Axozap (Aqua), Bouldrino (Terra), Falkryo (Ventus), Cuprynx (Fulgur).
 - [decidido 18-12-2026] Pyrewt sustituye a Magmanis como inicial Ignis: Pyrewt → Blazewt (nivel 20) → Infernewt (Ignis/Terra, nivel 40). Rol defensivo; sus estadísticas, ataques y habilidades vienen de la línea Magmanis. Magmanis deja de ser inicial y pasa a épica salvaje del mapa 4: Magmanis → Embermanis (nivel 22) → Volcanis (Ignis/Terra, nivel 40). El mapa 1 se queda sin criaturas Ignis. Detalle en claude/album-criaturas.md.
 - [decidido 17-12-2026] Los 12 iniciales (de salida y corrompidos) tienen 3 etapas: cría → adolescente → adulto. Puntos de estadísticas: 225 / ~258 / 290. Detalle y nombres en claude/album-criaturas.md. [pendiente, propuesta de Claude] El segundo tipo llega en la etapa 3 (el adolescente solo lo insinúa).
 - [decidido 22-12-2026, sustituye a «6 sombreados, uno cada 2 mapas»] Los 12 iniciales aparecen sombreados, uno al final de cada mapa: 1 Creddie · 2 Glidelon · 3 Falkryo · 4 Pyrewt · 5 Cuprynx · 6 Tigrit · 7 Axozap · 8 Bouldrino · 9 Tapirivet · 10 Umbrake · 11 Narvicle · 12 Lumicub.
 - [decidido 22-12-2026, sustituye a «al vencerlos los consigues»] Vencer al sombreado lo libera, pero no da su carta. Desde entonces su carta puede salir en los sobres de ese mapa. [propuesta de Claude, para probar] 2 % por sobre individual: con 2-3 sobres por vuelta, unas 20 vueltas de media.
-- [pendiente] Cuándo queda Creddie, Tigrit, Tapirivet, Umbrake, Narvicle o Lumicub disponible como inicial de salida: al liberarlo o al conseguir su carta. [pendiente] En qué etapa lucha cada sombreado.
+- [decidido 22-12-2026] Un inicial solo se puede usar cuando ya lo has liberado y has conseguido su carta. Vale para los 12. [pendiente] En qué etapa lucha cada sombreado.
+- [idea de Felipe 22-12-2026, en diseño] No se elige inicial al empezar: la primera criatura es la misma para todos, de tipo Fera, y será la figura más importante de Feraria. Evoluciona a una forma distinta según el tipo que elija cada jugador, con un objeto que se consigue al terminar el mapa 2. Cuando se cierre, sustituye a los «6 iniciales de salida». [pendiente] Concepto, nombre, número de formas y de etapas, si se pueden conseguir varias formas y cómo encaja con «las últimas evoluciones, a partir del mapa 7».
+- [hecho, falta cambiarlo] El juego aún deja elegir entre 6 iniciales al empezar.
 - [hecho, falta cambiarlo] El juego aún da la carta de Creddie al vencerlo y no tiene entrenador que lo sustituya.
 
 ## 11b. Eventos aleatorios
@@ -169,7 +171,7 @@ Actualizado: 22-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 
 ## 14. Historia y villanos
 - [decidido 16-12-2026] Base: antigua civilización que reinó dominando a los Guardianes de cada tipo; los corrompidos son sombras; Seis Virreyes como lugartenientes. Detalle y nombres propuestos en `claude/historia.md`.
-- [decidido 20-12-2026] El equipo enemigo es la Estirpe. Quiere recuperar el dominio de los Guardianes mediante sus sombras. Los seis Virreyes controlan a los iniciales sombreados ([pendiente] cómo se reparten ahora que son 12). En el mapa 1 se combate por separado contra un soldado y contra Creddie. Vencer a Creddie lo libera (su carta, en la sección 11).
+- [decidido 20-12-2026] El equipo enemigo es la Estirpe. Quiere recuperar el dominio de los Guardianes mediante sus sombras. Los seis Virreyes controlan a los iniciales sombreados (22-12-2026: dos cada uno; [pendiente] qué pareja lleva cada Virrey). En el mapa 1 se combate por separado contra un soldado y contra Creddie. Vencer a Creddie lo libera (su carta, en la sección 11).
 - [decidido] Fuera manchas y gotas de tinta. Sombras negras, contornos y humo blanco frío, hierro. El morado queda para Umbra. Las versiones sombreadas se obtienen por código. Sin marcas de ojos del Criadero se omite su brillo. Nombres propios, emblema y regla de máscaras pendientes. Referencia de historia de Felipe en el archivo externo «estirpe-brief.md».
 
 ## Contradicciones conocidas
