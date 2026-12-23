@@ -291,7 +291,7 @@ export function pickReplacement(scene: Phaser.Scene, run: Run): Promise<number> 
 
 function moveSummary(move: MoveData) {
   const clean = (text: string) => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-  return '<b>'+clean(move.name)+'</b><span>'+move.type+' · Pot. '+(move.power || '—')+' · Prec. '+move.accuracy+'%</span><small>'+clean(move.description)+'</small>';
+  return '<b>'+clean(move.name)+'</b><span>'+move.type+' · Pot. '+(move.power || '—')+' · Prec. '+move.accuracy+'% · '+move.uses+' usos</span><small>'+clean(move.description)+'</small>';
 }
 
 export function learnPanel(scene: Phaser.Scene, name: string, moves: MoveData[], next: MoveData): Promise<number | null> {

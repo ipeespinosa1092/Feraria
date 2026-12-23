@@ -8,6 +8,8 @@ import { TypeChip } from './TypeChip';
 export class MoveButton extends Phaser.GameObjects.Container {
   private bg: Phaser.GameObjects.Graphics;
   private nameText: Phaser.GameObjects.Text;
+  private usesText: Phaser.GameObjects.Text;
+  private uses: number;
   private chip: TypeChip;
   private hitZone: Phaser.Geom.Rectangle;
   private hovered = false;
@@ -16,8 +18,9 @@ export class MoveButton extends Phaser.GameObjects.Container {
   readonly move: MoveData;
   private onPress: () => void;
 
-  constructor(scene: Phaser.Scene, move: MoveData, onPress: () => void) {
+  constructor(scene: Phaser.Scene, move: MoveData, uses: number, onPress: () => void) {
     super(scene, 0, 0);
+    this.uses = uses;
     this.move = move;
     this.onPress = onPress;
     this.bg = scene.add.graphics();
@@ -26,7 +29,11 @@ export class MoveButton extends Phaser.GameObjects.Container {
       .setOrigin(0.5, 0.5)
       .setResolution(TEXT_RESOLUTION);
     this.chip = new TypeChip(scene, move.type);
-    this.add([this.bg, this.chip, this.nameText]);
+    this.usesText = scene.add
+      .text(0, 0, '', { fontFamily: FONT_FAMILY, fontStyle: '600', color: COLORS.textSoft })
+      .setOrigin(1, 0.5)
+      .setResolution(TEXT_RESOLUTION);
+    this.add([this.bg, this.chip, this.nameText, this.usesText]);
     scene.add.existing(this);
     this.hitZone = makePressable(this, () => this.press(), (h) => {
       this.hovered = h;
@@ -40,6 +47,12 @@ export class MoveButton extends Phaser.GameObjects.Container {
 
   setEnabled(on: boolean): void {
     this.enabled = on;
+    this.redraw();
+  }
+
+  /** Veces que queda este ataque. Sin usos, el botón se apaga. */
+  setUses(uses: number): void {
+    this.uses = uses;
     this.redraw();
   }
 
@@ -62,8 +75,10 @@ export class MoveButton extends Phaser.GameObjects.Container {
     const left = -w / 2 + pad;
     this.chip.setDiameter(chipD).setPosition(left + chipD / 2, 0);
     const x = left + chipD + pad;
-    const available = w / 2 - pad - x;
     const fs = Math.round(Phaser.Math.Clamp(h * 0.39, 13, 21));
+    // Hueco fijo de dos cifras, para que el nombre no se mueva al gastar usos.
+    this.usesText.setFontSize(Math.max(10, Math.round(fs * 0.76))).setPosition(w / 2 - pad - 1, 0).setText('00');
+    const available = w / 2 - pad - x - (this.move.typeless ? 0 : this.usesText.width + 5);
     this.nameText.setOrigin(0, 0.5).setFontSize(fs).setPosition(x, 0);
     this.nameText.setText(this.move.name);
     if (this.nameText.width > available * 1.12 && this.move.name.includes(' ')) {
@@ -102,5 +117,7 @@ export class MoveButton extends Phaser.GameObjects.Container {
       this.bg.strokeCircle(this.chip.x, 0, this.chip.width / 2);
     }
     this.nameText.setColor(on ? type.textColor : COLORS.text);
+    this.usesText.setText(this.move.typeless ? '' : String(this.uses)).setColor(on ? type.textColor : COLORS.textSoft);
+    this.setAlpha(this.uses > 0 ? 1 : 0.55);
   }
 }

@@ -39,6 +39,12 @@ export const wild: CreatureData[] = [
   { id: 'tidlet', name: 'Tidlet', type: 'Aqua', role: 'Atacante', stats: { hp: 40, attack: 51, defense: 30, speed: 44 } },
 ];
 
+/** Formas evolucionadas que se pueden jugar. No salen en sobres ni en el camino. */
+export const evolved: CreatureData[] = [
+  { id: 'harrowhare', name: 'Harrowhare', type: 'Fera', role: 'Atacante', stats: { hp: 56, attack: 72, defense: 50, speed: 72 } },
+];
+export const adventure = [...wild, ...evolved];
+
 // Ajustes jugables del mapa 1. Los niveles los proporciona Tiled.
 export const settings = { inkHp:0.5, pocion:0.5, revivir:0.5 };
 export const encounters: Record<string,string[]> = teams;
@@ -49,9 +55,5 @@ export function lineup(key:string, count:number) {
 }
 
 export const alphaMoves=['rodillazo','lamer-heridas'];
-export const movesForMap:Record<string,string[]> = {
-  leafis:['pincho-espino','hoja-afilada'], acornet:['pincho-espino','hoja-afilada'],
-  chickling:['zarpazos','salto-rapido'], rakkit:['zarpazos','directo'],
-  hopkit:['salto-rapido','directo'], sheafy:['zarpazos','directo'],
-  capynap:['salto-rapido','directo'], tidlet:['chorro-rapido','dardos-hielo'],
-};
+/** Creddie como jefe conserva su curación, aunque la criatura la aprenda más tarde. */
+export const bossMoves=['salto-rapido','bufido','topetazo','lamer-heridas'];

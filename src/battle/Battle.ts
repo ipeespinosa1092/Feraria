@@ -2,7 +2,7 @@
 // en cada turno como una lista de "sucesos" que la pantalla luego anima.
 import { BATTLE } from '../data/battleConfig';
 import type { CreatureData } from '../data/creatures';
-import { getMove, isDamaging, type MoveData, type StatId, type StatusId } from '../data/moves';
+import { EMERGENCY, getMove, isDamaging, type MoveData, type StatId, type StatusId } from '../data/moves';
 import { knownMovesAt } from '../data/learnsets';
 import { ivMultiplier, rollIVs, type IVs } from '../data/individuals';
 import { typeEffect, type Effect } from '../data/types';
@@ -20,6 +20,7 @@ export interface Fighter {
   stages: Record<StatId, number>; // escalones de −3 a +3 (vuelven a 0 en cada combate)
   status: StatusId | null; // solo un estado a la vez
   sleepTurns: number; // turnos que le quedan dormida
+  used?: Record<string, number>; // veces que ha usado cada ataque en este combate
 }
 
 /** Por qué cambia la vida fuera de un golpe normal. */
@@ -60,6 +61,11 @@ export function createFighter(data: CreatureData, level = BATTLE.level, ivs: IVs
   };
 }
 
+export const usesLeft = (f: Fighter, m: MoveData): number => Math.max(0, m.uses - (f.used?.[m.id] ?? 0));
+
+/** Sin usos en ningún ataque: solo queda el golpe de emergencia. */
+export const isSpent = (f: Fighter): boolean => f.moves.every((m) => usesLeft(f, m) === 0);
+
 export function stageMul(stage: number): number {
   return FX.stageMul[stage - FX.stageMin];
 }
@@ -85,8 +91,8 @@ export function calcDamage(
       effectiveStat(defender, 'defense') /
       d.powerDiv +
     d.flatAdd;
-  const stab = move.type === attacker.data.type ? d.sameTypeBonus : 1;
-  const effect = typeEffect(move.type, defender.data.type);
+  const stab = !move.typeless && move.type === attacker.data.type ? d.sameTypeBonus : 1;
+  const effect = move.typeless ? 'neutral' : typeEffect(move.type, defender.data.type);
   const effMul = effect === 'strong' ? d.strongMul : effect === 'weak' ? d.weakMul : 1;
   const critMul = crit ? FX.critMul : 1;
   const random = d.randomMin + rng() * (d.randomMax - d.randomMin);
@@ -122,13 +128,22 @@ export class Battle {
     return this.enemy.hp <= 0 ? 'player' : 'enemy';
   }
 
+  /** El ataque de esa casilla o, si ya no queda ninguno, el golpe de emergencia. */
+  private moveAt(side: Side, index: number): MoveData {
+    const f = this.fighter(side);
+    if (isSpent(f)) return EMERGENCY;
+    const move = f.moves[index];
+    if (!move || !usesLeft(f, move)) throw new Error(`${f.data.name} no puede usar el ataque ${index}`);
+    return move;
+  }
+
   /** Elige un ataque al azar, pero sin los que ahora no servirían de nada. */
   chooseMove(side: Side): number {
     const me = this.fighter(side);
     const foe = this.fighter(other(side));
-    const useful = me.moves
-      .map((m, i) => ({ m, i }))
-      .filter(({ m }) => {
+    if (isSpent(me)) return 0;
+    const left = me.moves.map((m, i) => ({ m, i })).filter(({ m }) => usesLeft(me, m) > 0);
+    const useful = left.filter(({ m }) => {
         if (isDamaging(m)) return true;
         if (m.heal && me.hp >= me.maxHp) return false;
         if (m.status && foe.status) return false;
@@ -137,7 +152,7 @@ export class Battle {
         }
         return true;
       });
-    const pool = useful.length > 0 ? useful : me.moves.map((m, i) => ({ m, i }));
+    const pool = useful.length > 0 ? useful : left;
     return pool[Math.floor(this.rng() * pool.length)].i;
   }
 
@@ -151,8 +166,8 @@ export class Battle {
    * (empate: al azar). Al final, el daño de quemado y envenenado.
    */
   playTurn(playerMoveIndex: number, enemyMoveIndex = this.enemyMoveIndex()): BattleEvent[] {
-    const pm = this.player.moves[playerMoveIndex];
-    const em = this.enemy.moves[enemyMoveIndex];
+    const pm = this.moveAt('player', playerMoveIndex);
+    const em = this.moveAt('enemy', enemyMoveIndex);
     const pp = pm.priority ? 1 : 0;
     const ep = em.priority ? 1 : 0;
     const ps = effectiveStat(this.player, 'speed');
@@ -187,7 +202,7 @@ export class Battle {
     const me = this.fighter(side);
     const foeSide = other(side);
     const foe = this.fighter(foeSide);
-    const move = me.moves[moveIndex];
+    const move = this.moveAt(side, moveIndex);
 
     // ¿Puede moverse?
     if (me.status === 'sleep') {
@@ -205,6 +220,7 @@ export class Battle {
     }
 
     events.push({ kind: 'use', side, move });
+    if (!move.typeless) me.used = { ...me.used, [move.id]: (me.used?.[move.id] ?? 0) + 1 };
     if (this.rng() * 100 >= move.accuracy) {
       events.push({ kind: 'miss', side });
       return;

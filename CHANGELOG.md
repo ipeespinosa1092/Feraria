@@ -14,6 +14,14 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (paso 5, parte 1: ataques y usos)
+
+- 72 ataques nuevos, cada uno con su animación: ya son 144, doce por tipo.
+- Cada ataque tiene usos limitados, que se recuperan en cada combate. El botón enseña los que quedan. Los rivales tienen los mismos límites, y sin usos en ninguno queda un golpe de emergencia con rebote.
+- Todas las criaturas de la aventura aprenden ataques al subir de nivel. Empiezan con dos, uno Fera y otro flojo de su tipo. Creddie como jefe conserva los cuatro de antes.
+- Las partidas y copias guardadas siguen valiendo: conservan sus ataques.
+- Archivos: datos/ataques.csv, datos/aprendizaje.csv, src/battle/Battle.ts, src/data/moveAnims.ts, src/ui/MoveButton.ts.
+
 ## 2026-12-23 — Claude (propuesta de criaturas que crecen)
 
 - Solo documentos: el juego sigue igual. Reglas nuevas de Felipe sobre ataques, usos, experiencia, evolución y rangos en docs/REGLAS.md.

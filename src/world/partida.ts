@@ -3,8 +3,8 @@ import { getCreature, type CreatureData } from '../data/creatures';
 import { rollIVs } from '../data/individuals';
 import { maxCopies, drawWild, drawPack, type Collection, type Copy } from '../data/sobres';
 import { movesBetween } from '../data/learnsets';
-import { getMove } from '../data/moves';
-import { alphaMoves, encounters, settings, lineup, bossBoost, levelAt, squadLimit, wild, leader } from '../data/trigales';
+import { getMove, MOVES } from '../data/moves';
+import { alphaMoves, bossMoves, adventure, encounters, settings, lineup, bossBoost, levelAt, squadLimit, leader } from '../data/trigales';
 import type { Dir } from './DirectionInput';
 
 export type Member = { copy:Copy; xp:number; fighter:Fighter };
@@ -34,9 +34,17 @@ export function finalBoss(p:Profile,props:Props):Props {
   return {...props,tipo:'lider',niveles:leader.team.map(([,level])=>level).join(',')};
 }
 
+/** Pone al día una partida guardada con una versión anterior del juego. */
+export function upgrade(p:Profile):Profile {
+  const r=p.run;
+  // Los ataques se guardan enteros: se refrescan con los números actuales.
+  for(const f of [...r?.team.map(m=>m.fighter)??[],...r?.fight?.foes??[]]) f.moves=f.moves.map(m=>MOVES[m.id]??m);
+  return p;
+}
+
 export function species(id:string): CreatureData {
   if(id==='pyrewt') return {...getCreature('magmanis'),id,name:'Pyrewt'};
-  return wild.find(c=>c.id===id) ?? getCreature(id);
+  return adventure.find(c=>c.id===id) ?? getCreature(id);
 }
 
 export function recruit(copy:Copy):Member {
@@ -255,6 +263,7 @@ export function beginFight(p:Profile,key:string,source:Props,rng:Rng=Math.random
     const f=createFighter(data,level,rollIVs(rng));
     const s=data.stats;
     if(kind==='alfa') f.moves=alphaMoves.map(getMove);
+    if(kind==='jefe') f.moves=bossMoves.map(getMove);
     if(kind==='jefe'||kind==='alfa') {
       const k=bossBoost.stats;
       f.data={...data,stats:{hp:s.hp,attack:s.attack*(kind==='jefe'?bossBoost.bossAttack:k),defense:s.defense*k,speed:s.speed*k}};
@@ -269,6 +278,7 @@ export function beginFight(p:Profile,key:string,source:Props,rng:Rng=Math.random
     f.hp=f.maxHp;
     return f;
   });
+  for(const m of r.team) delete m.fighter.used; // los usos se recuperan en cada combate
   r.fight={key,kind,foes,turn:1};
   see(p,foes[0].data.id);
 }

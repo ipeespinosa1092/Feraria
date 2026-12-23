@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
-import { starters, wild, encounters } from '../data/trigales';
+import { starters, adventure, encounters } from '../data/trigales';
 
-export const animatedSpecies = new Set([...starters, ...wild.map(c => c.id), ...Object.values(encounters).flat()]);
+export const animatedSpecies = new Set([...starters, ...adventure.map(c => c.id), ...Object.values(encounters).flat()]);
 export const motionKey = (id: string) => 'combate-' + id;
 
 const rest = [0,1,2,3,3,2,1,0,4,5,5,4];

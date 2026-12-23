@@ -1,7 +1,7 @@
 // Jugador automático de las simulaciones: recorre el mapa y decide en combate.
 // «Prudente» mira los tipos y cambia de criatura; «directo» solo ataca y releva al caer, como tools/vueltas.ts.
 import { readFileSync } from 'node:fs';
-import { Battle, calcDamage, type Fighter } from '../src/battle/Battle';
+import { Battle, calcDamage, usesLeft, type Fighter } from '../src/battle/Battle';
 import { isDamaging, type MoveData } from '../src/data/moves';
 import { LEARN_RULES } from '../src/data/learnsets';
 import { tiledProps, doorsOf, type ZoneMapData } from '../src/world/zoneMap';
@@ -46,6 +46,7 @@ function matchup(me: Fighter, foe: Fighter): number {
 function pickMove(me: Fighter, foe: Fighter, style: Style): number {
   const turns = foe.hp / best(me, foe);
   const scores = me.moves.map((m) => {
+    if (!usesLeft(me, m)) return -1;
     if (m.heal && me.hp < me.maxHp * 0.36) return me.maxHp * 0.35;
     if (style === 'prudente' && m.status?.id === 'paralysis' && !isDamaging(m) && !foe.status && turns > 3 && me.hp / threat(me, foe) > 2) return Infinity;
     return expected(me, foe, m) * (m.priority ? 1.06 : 1);

@@ -1,4 +1,4 @@
-import { emptyProfile, type Profile } from './partida';
+import { emptyProfile, upgrade, type Profile } from './partida';
 import { readCopy, writeCopy, type Backup } from './copia';
 
 // La partida normal y las pruebas con salto de zona nunca comparten recompensas.
@@ -19,7 +19,7 @@ export function profile():Profile {
   if(memory) return memory;
   try {
     const raw=localStorage.getItem(key);
-    if(raw) memory=JSON.parse(raw);
+    if(raw) memory=upgrade(JSON.parse(raw));
   } catch { warn(); }
   return memory??=emptyProfile();
 }

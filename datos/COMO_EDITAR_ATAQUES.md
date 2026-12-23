@@ -34,6 +34,7 @@ Todos los ataques del juego están en **`ataques.csv`** (esta misma carpeta).
 | Crítico fácil | `sí` = más golpes críticos. | `sí` |
 | Golpes | Golpea varias veces: mínimo y máximo (de 2 a 5). | `2 a 3` |
 | Descripción | El texto que lo explica. | `Una brasa pequeña.` |
+| Usos | Veces que se puede usar en cada combate, de 5 a 40. | `20` |
 
 Las casillas que no se usan se dejan **vacías**.
 

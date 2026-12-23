@@ -2,7 +2,7 @@
 import mapa from '../../public/assets/mapa1/mapa1.json';
 import { getMove } from '../data/moves';
 import { squadLimit } from '../data/trigales';
-import { species, type Encounter, type Profile, type Run } from './partida';
+import { species, upgrade, type Encounter, type Profile, type Run } from './partida';
 import type { Fighter } from '../battle/Battle';
 import type { Copy } from '../data/sobres';
 
@@ -46,6 +46,7 @@ function checkFighter(f: Fighter) {
   need(isObject(f.stages) && (['attack', 'defense', 'speed'] as const).every((s) => Number.isInteger(f.stages[s]) && Math.abs(f.stages[s]) <= 3), 'escalones');
   need(f.status === null || ['burn', 'poison', 'paralysis', 'sleep'].includes(f.status), 'estado');
   need(count(f.sleepTurns), 'sueño');
+  need(f.used === undefined || isObject(f.used) && Object.values(f.used).every(count), 'usos');
 }
 
 function checkFight(f: Encounter) {
@@ -110,7 +111,7 @@ export function readCopy(text: string): Backup | string {
     // Los menús escriben algunos textos de la partida como página: aquí nunca hay etiquetas.
     need(!/[<>]/.test(JSON.stringify(raw.partida)), 'texto');
     checkProfile(raw.partida);
-    return { profile: raw.partida, date: raw.fecha };
+    return { profile: upgrade(raw.partida), date: raw.fecha };
   } catch (e) {
     console.warn(e);
     return 'El archivo está dañado o incompleto.';

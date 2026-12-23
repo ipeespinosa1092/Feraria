@@ -23,6 +23,7 @@ export interface MoveData {
   power: number; // 0 = no hace daño (ataque de estado)
   accuracy: number; // en %
   description: string;
+  uses: number; // veces que se puede usar en cada combate
   // Efectos (todos opcionales; se pueden combinar):
   status?: { id: StatusId; chance: number }; // provoca un estado a la rival (chance en %)
   stats?: StatChange[];
@@ -32,6 +33,7 @@ export interface MoveData {
   priority?: boolean; // actúa primero aunque sea más lento
   highCrit?: boolean; // golpe crítico fácil
   hits?: [number, number]; // golpea varias veces: entre min y max
+  typeless?: boolean; // sin tipo: ni ventaja, ni desventaja, ni extra por ser de su tipo
 }
 
 // Los ataques están en la tabla datos/ataques.csv (se abre con Excel o Google Sheets).
@@ -45,6 +47,12 @@ export function getMove(id: string): MoveData {
   if (!m) throw new Error(`Ataque desconocido: ${id}`);
   return m;
 }
+
+/** Lo que queda cuando no hay usos en ningún ataque. No está en la tabla ni se aprende. */
+export const EMERGENCY: MoveData = {
+  id: 'golpe-emergencia', name: 'Golpe de emergencia', type: 'Fera', typeless: true, power: 40, accuracy: 100,
+  uses: Infinity, recoil: true, description: 'Sin usos en ningún ataque. Quien lo usa recibe rebote.',
+};
 
 /** ¿Hace daño? */
 export const isDamaging = (m: MoveData): boolean => m.power > 0;

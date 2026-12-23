@@ -7,14 +7,19 @@
 import aprendizajeCsv from '../../datos/aprendizaje.csv?raw';
 import discosCsv from '../../datos/discos.csv?raw';
 import discosCriaturaCsv from '../../datos/discos_por_criatura.csv?raw';
-import { movesForMap } from './trigales';
+import { adventure } from './trigales';
 import { BATTLE } from './battleConfig';
 import { CREATURES, type CreatureData } from './creatures';
 import { ALL_MOVES, type MoveData } from './moves';
 import { plain, splitCsv } from './movesCsv';
 import { TYPES, type TypeId } from './types';
 
-/** Reglas de aprendizaje (decididas; la pantalla de aprender se hará con la subida de nivel). */
+/** Todas las que aprenden ataques por nivel: las del combate de prueba y las de la aventura. */
+const LEARNERS: CreatureData[] = [...CREATURES, ...adventure];
+/** Pyrewt comparte la tabla de Magmanis. */
+const learner = (id: string) => (id === 'pyrewt' ? 'magmanis' : id);
+
+/** Reglas de aprendizaje. */
 export const LEARN_RULES = {
   startLevel: 5, // nivel con el que empiezan las criaturas
   maxKnown: BATTLE.movesPerCreature, // ataques que se pueden saber a la vez
@@ -50,14 +55,14 @@ function rowsOf(text: string, file: string, columns: string[]): { line: number; 
 }
 
 function findCreature(text: string): CreatureData | undefined {
-  return CREATURES.find((c) => plain(c.name) === plain(text) || c.id === plain(text));
+  return LEARNERS.find((c) => plain(c.name) === plain(text) || c.id === plain(text));
 }
 function findMove(text: string): MoveData | undefined {
   return ALL_MOVES.find((m) => plain(m.name) === plain(text) || m.id === plain(text));
 }
 
 // ----- Por nivel -----
-export const LEARNSETS: Record<string, LearnEntry[]> = Object.fromEntries(CREATURES.map((c) => [c.id, []]));
+export const LEARNSETS: Record<string, LearnEntry[]> = Object.fromEntries(LEARNERS.map((c) => [c.id, []]));
 for (const { line, cells } of rowsOf(aprendizajeCsv, 'aprendizaje.csv', ['criatura', 'nivel', 'ataque'])) {
   const where = `aprendizaje.csv, fila ${line}`;
   const c = findCreature(cells[0]);
@@ -69,7 +74,7 @@ for (const { line, cells } of rowsOf(aprendizajeCsv, 'aprendizaje.csv', ['criatu
   if (c && m && LEARNSETS[c.id].some((e) => e.moveId === m.id)) errors.push(`${where}: ${c.name} ya aprende ${m.name} en otra fila.`);
   if (c && m && Number.isInteger(level)) LEARNSETS[c.id].push({ level, moveId: m.id });
 }
-for (const c of CREATURES) {
+for (const c of LEARNERS) {
   LEARNSETS[c.id].sort((a, b) => a.level - b.level); // mismo nivel: se respeta el orden de la tabla
   if (!LEARNSETS[c.id].some((e) => e.level <= LEARN_RULES.startLevel)) {
     errors.push(`aprendizaje.csv: ${c.name} no sabe ningún ataque a nivel ${LEARN_RULES.startLevel} (con el que empieza).`);
@@ -95,7 +100,7 @@ export const DISC_TYPES: Record<string, TypeId[]> = Object.fromEntries(CREATURES
 for (const { line, cells } of rowsOf(discosCriaturaCsv, 'discos_por_criatura.csv', ['criatura', 'tipos'])) {
   const where = `discos_por_criatura.csv, fila ${line}`;
   const c = findCreature(cells[0]);
-  if (!c) {
+  if (!c || !DISC_TYPES[c.id]) {
     errors.push(`${where}: no hay ninguna criatura «${cells[0]}».`);
     continue;
   }
@@ -112,18 +117,18 @@ if (errors.length) throw new Error(`Tablas de aprendizaje (carpeta datos/):\n${e
 
 /** Solo novedades del intervalo. Una decisión anterior nunca se deshace al subir nivel. */
 export function movesBetween(id: string, before: number, after: number) {
-  if (movesForMap[id]) return [];
-  const entries = LEARNSETS[id === 'pyrewt' ? 'magmanis' : id] ?? [];
+  const entries = LEARNSETS[learner(id)] ?? [];
   return entries.filter(e => before < e.level && e.level <= after).map(e => e.moveId);
 }
 
 /** Los ataques que sabe una criatura a un nivel: los últimos 4 aprendidos hasta ese nivel. */
 export function knownMovesAt(creatureId: string, level: number): string[] {
-  if(movesForMap[creatureId]) return movesForMap[creatureId];
-  if(creatureId==='pyrewt') creatureId='magmanis';
-  const learned = (LEARNSETS[creatureId] ?? []).filter((e) => e.level <= level).map((e) => e.moveId);
-  return learned.slice(-LEARN_RULES.maxKnown);
+  return learnableAt(creatureId, level).slice(-LEARN_RULES.maxKnown);
 }
+
+/** Todos los ataques que ha podido aprender hasta un nivel. */
+export const learnableAt = (creatureId: string, level: number): string[] =>
+  (LEARNSETS[learner(creatureId)] ?? []).filter((e) => e.level <= level).map((e) => e.moveId);
 
 export const discForMove = (moveId: string): Disc | undefined => DISCS.find((d) => d.moveId === moveId);
 
@@ -134,7 +139,7 @@ export function canUseDisc(creatureId: string, disc: Disc): boolean {
 
 /** Quién aprende un ataque subiendo de nivel (y a qué nivel). */
 export function levelLearners(moveId: string): { creature: CreatureData; level: number }[] {
-  return CREATURES.flatMap((c) => LEARNSETS[c.id].filter((e) => e.moveId === moveId).map((e) => ({ creature: c, level: e.level })));
+  return LEARNERS.flatMap((c) => LEARNSETS[c.id].filter((e) => e.moveId === moveId).map((e) => ({ creature: c, level: e.level })));
 }
 
 /** Quién puede aprender un ataque con su disco (si existe disco de ese ataque). */

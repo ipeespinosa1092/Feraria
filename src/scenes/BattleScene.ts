@@ -6,12 +6,12 @@ import { LEARN_RULES } from '../data/learnsets';
 import { teamPanel, learnPanel, pickReplacement } from '../ui/aventura';
 import { Button } from '../ui/Button';
 import Phaser from 'phaser';
-import { Battle, createFighter, type BattleEvent, type Side } from '../battle/Battle';
+import { Battle, createFighter, isSpent, usesLeft, type BattleEvent, type Side } from '../battle/Battle';
 import { BATTLE_TEXT, BATTLE_UI } from '../data/battleConfig';
 import { getBattleback, PLATFORM, type BattlebackData } from '../data/battlebacks';
 import { getCreature } from '../data/creatures';
 import { EFFECT_ANIMS, MOVE_ANIMS } from '../data/moveAnims';
-import { ALL_MOVES, isDamaging, type MoveData } from '../data/moves';
+import { ALL_MOVES, EMERGENCY, isDamaging, type MoveData } from '../data/moves';
 import { BattleAnims, preloadBattleAnims, type AnimStage } from '../ui/BattleAnims';
 import { addBattleback, preloadBattleback } from '../ui/battlebackImages';
 import { spriteKey } from '../ui/creatureSprites';
@@ -243,8 +243,10 @@ export class BattleScene extends Phaser.Scene {
 
   private refreshMoves(): void {
     this.moveButtons.forEach(button => button.destroy());
-    this.moveButtons = this.battle.player.moves.map((move, i) =>
-      new MoveButton(this, move, () => this.tapMove(i)).setDepth(DEPTH_UI));
+    const me = this.battle.player;
+    this.moveButtons = isSpent(me)
+      ? [new MoveButton(this, EMERGENCY, EMERGENCY.uses, () => this.tapMove(0)).setDepth(DEPTH_UI)]
+      : me.moves.map((move, i) => new MoveButton(this, move, usesLeft(me, move), () => this.tapMove(i)).setDepth(DEPTH_UI));
     if (this.ids.campaign) {
       const run = profile().run!;
       const canChange = run.team.some((m,i) => i !== run.active && m.fighter.hp > 0);
@@ -316,8 +318,24 @@ export class BattleScene extends Phaser.Scene {
     this.panels.enemy.setVisible(true);
     this.choosing = true;
     this.setMessage('');
+    this.updateUses();
     this.setButtonsEnabled(true);
     this.select(this.selected);
+  }
+
+  /** Pone al día los usos que quedan. Si no queda ninguno, solo se ofrece el golpe de emergencia. */
+  private updateUses(): void {
+    const me = this.battle.player;
+    if (isSpent(me) && !this.moveButtons[0].move.typeless) {
+      this.selected = 0;
+      this.refreshMoves();
+      this.layout([]);
+    }
+    for (const b of this.moveButtons) b.setUses(this.usesOf(b.move));
+  }
+
+  private usesOf(move: MoveData): number {
+    return move.typeless ? move.uses : usesLeft(this.battle.player, move);
   }
 
   /** Primer toque en un ataque: lo resalta (y enseña su potencia y precisión). Segundo toque: lo usa. */
@@ -336,7 +354,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private async chooseMove(index: number): Promise<void> {
-    if (!this.choosing) return;
+    if (!this.choosing || !this.moveButtons[index]) return;
+    if (!this.usesOf(this.moveButtons[index].move)) return this.select(index); // sin usos: solo se marca
     this.choosing = false;
     this.setButtonsEnabled(false);
     const events = this.battle.playTurn(index);
@@ -789,6 +808,7 @@ export class BattleScene extends Phaser.Scene {
     });
     this.effectBox.clear().fillStyle(0x101c25, 0.92)
       .fillRoundedRect(left, h - margin - effectH, menuW, effectH, Math.min(16, effectH / 3));
+    this.effectBox.setData('w', menuW - gap * 2);
     this.moveStats.setPosition(cx, h - margin - effectH * 0.72)
       .setFontSize(Math.round(Phaser.Math.Clamp(h * 0.027, 11, 20)));
     this.effectText.setPosition(cx, h - margin - effectH * 0.30)
@@ -820,7 +840,9 @@ export class BattleScene extends Phaser.Scene {
       move.priority || move.highCrit || move.hits) ? move.description : '';
     const visible = this.choosing && !!move;
     this.effectBox.setVisible(visible);
-    this.moveStats.setVisible(visible).setText(move ? 'Pot. ' + (move.power || '—') + '    ·    Prec. ' + move.accuracy + '%' : '');
+    const uses = !move || move.typeless ? '' : '  ·  ' + (this.usesOf(move) ? 'Usos ' + this.usesOf(move) + '/' + move.uses : 'Sin usos');
+    this.moveStats.setVisible(visible).setText(move ? 'Pot. ' + (move.power || '—') + '  ·  Prec. ' + move.accuracy + '%' + uses : '');
+    this.moveStats.setScale(Math.min(1, (this.effectBox.getData('w') ?? w) / Math.max(1, this.moveStats.width)));
     this.moveStats.y = h - margin - effectH * (effect ? 0.72 : 0.5);
     this.effectText.setVisible(visible && !!effect).setText(effect.replace(/^.*?\. (?=\S)/, ''));
     this.effectText.setScale(Math.min(1, (effectH * 0.54) / Math.max(1, this.effectText.height)));

@@ -247,7 +247,7 @@ export class MoveSheet extends Phaser.GameObjects.Container {
     const byLevel = levelLearners(m.id);
     const disc = discForMove(m.id);
     const lines: string[] = [
-      `${m.type} · ${m.power > 0 ? `Potencia ${m.power}` : 'Sin daño'} · Precisión ${m.accuracy} %`,
+      `${m.type} · ${m.power > 0 ? `Potencia ${m.power}` : 'Sin daño'} · Precisión ${m.accuracy} % · ${m.uses} usos`,
       m.description,
     ];
     const eff = effectSummary(m);

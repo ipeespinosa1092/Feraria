@@ -49,9 +49,9 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [hecho] Uno contra uno, por turnos. Ataca primero el que tiene más Velocidad (algunos ataques "atacan primero").
 - [hecho] Cada criatura lleva 4 ataques.
 - [decidido] En tu turno: atacar (uno de los 4) o cambiar de criatura. Cambiar gasta el turno.
-- [decidido] Los ataques tienen usos limitados (PP), que se restablecen al empezar cada combate.
-- [decidido 23-12-2026] Los ataques potentes tienen menos usos que los flojos, y todos tienen 5 como mínimo. Van de 5 a 20; la tabla está en `docs/PASO_05.md`.
-- [decidido 16-12-2026] Sin PP en los 4 ataques: puede usar un golpe de emergencia, un ataque débil sin tipo que le quita un poco de vida a ella misma. [pendiente] Potencia y cuánto rebote (propuesta: potencia 40, rebote de 1/4 del daño hecho).
+- [hecho] Los ataques tienen usos limitados (PP), que se restablecen al empezar cada combate.
+- [hecho, 23-12-2026] Los ataques potentes tienen menos usos que los flojos, y todos tienen 5 como mínimo. Van de 5 a 20; están en la columna Usos de `datos/ataques.csv`.
+- [hecho, 16-12-2026] Sin PP en los 4 ataques: puede usar un golpe de emergencia, un ataque débil sin tipo que le quita un poco de vida a ella misma. Potencia 40 y rebote de 1/4 del daño hecho.
 - [decidido] Los objetos solo se usan fuera de combate (curar, revivir…). En combate no los usa nadie, ni tú ni el rival.
 - [hecho] Estados alterados: quemado (pierde 1/12 de vida por turno y pega un 25 % menos), envenenado (pierde 1/8 por turno), paralizado (mitad de velocidad y 1 de cada 4 turnos no se mueve), dormido (1-3 turnos sin actuar).
 - [decidido 16-12-2026] Los estados alterados siguen después del combate y por el mapa: solo se curan en una hoguera o con un objeto. Quemado y envenenado solo quitan vida dentro de los combates, nunca al moverse por el mapa (16-12-2026). [decidido 16-12-2026] Un solo objeto que cura todos los estados, raro. [pendiente, propuesta] En el mapa 1: 1 en un cofre de objetos y otro a la venta en el mercader.
@@ -86,7 +86,7 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido 23-12-2026] Al volver a empezar un mapa a nivel 5, los ataques vuelven a los de ese nivel. No se recuerdan los cuatro con los que acabó: los aprende de nuevo, o no, según decida el jugador.
 - [decidido 23-12-2026] En casi todas las criaturas, los primeros niveles dan ataques Fera y uno flojo de su tipo. Después aprenden ataques mejores, sobre todo de su tipo.
 - [decidido 23-12-2026] Los ataques que suben o bajan mucho las estadísticas y los que curan vida no se aprenden antes del nivel 20, más o menos.
-- [decidido 23-12-2026] Tiene que haber mucha variedad de ataques de cada tipo. [pendiente de aprobar] 72 nuevos en `docs/paso_05/ataques.csv`.
+- [hecho, 23-12-2026] Tiene que haber mucha variedad de ataques de cada tipo: 144, doce por tipo, en `datos/ataques.csv`.
 - [decidido] Dos copias de la misma criatura pueden llevar ataques distintos.
 - [hecho] Los ataques se editan desde la Enciclopedia del juego (botón Cambios → "Copiar cambios para Claude").
 

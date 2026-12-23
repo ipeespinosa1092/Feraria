@@ -3,7 +3,7 @@ import { TYPES, type TypeId } from '../data/types';
 import { maxHpFor } from '../battle/Battle';
 import { ivMultiplier, type IvStat } from '../data/individuals';
 import { ratingFor } from '../data/rating';
-import { wild } from '../data/trigales';
+import { adventure } from '../data/trigales';
 import { BATTLE } from '../data/battleConfig';
 import { knownMovesAt } from '../data/learnsets';
 import { getMove } from '../data/moves';
@@ -27,7 +27,7 @@ const statTiles = [
 ] as const;
 
 /** Datos de combate de una carta. Las especies que aún no se pueden jugar no tienen. */
-const playable = (id: string) => wild.find(p => p.id === id) ?? CREATURES.find(p => p.id === (id === 'pyrewt' ? 'magmanis' : id));
+const playable = (id: string) => adventure.find(p => p.id === id) ?? CREATURES.find(p => p.id === (id === 'pyrewt' ? 'magmanis' : id));
 
 /** La carta: delante, el Rating y las estadísticas; detrás, los ataques que sabe a su nivel. */
 export function face(c: Card, copy?: Copy) {

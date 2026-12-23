@@ -1,91 +1,182 @@
 ﻿Criatura;Nivel;Ataque
-Creddie;5;Zarpazos
-Creddie;5;Salto rápido
-Creddie;7;Bufido
-Creddie;9;Topetazo
-Creddie;12;Lamer heridas
-Creddie;15;Rodillazo
-Creddie;18;Agarrón
-Creddie;22;Tensar músculos
-Creddie;26;Carga salvaje
-Creddie;30;Embestida total
+Creddie;5;Empujón
+Creddie;5;Coletazo
+Creddie;7;Zarpazos
+Creddie;9;Dentellada
+Creddie;12;Topetazo
+Creddie;15;Agarrón
+Creddie;18;Embate
+Creddie;22;Lamer heridas
+Creddie;26;Rodillazo
+Creddie;30;Carga salvaje
 Falkryo;5;Zarpazos
-Falkryo;5;Golpe de viento
-Falkryo;7;Torbellino de plumas
-Falkryo;9;Salto rápido
-Falkryo;12;Corriente a favor
-Falkryo;15;Filo de viento
+Falkryo;5;Soplido
+Falkryo;7;Golpe de viento
+Falkryo;9;Dentellada
+Falkryo;12;Ráfaga cortante
+Falkryo;15;Remonte
 Falkryo;18;Escarcha
-Falkryo;22;Picado
-Falkryo;26;Aliento helado
+Falkryo;22;Corriente a favor
+Falkryo;26;Picado
 Falkryo;30;Ciclón
-Glidelon;5;Zarpazos
-Glidelon;5;Pincho de espino
-Glidelon;7;Brotar
-Glidelon;9;Lamer heridas
-Glidelon;12;Hoja afilada
-Glidelon;15;Barro pegajoso
-Glidelon;18;Raíz sedienta
-Glidelon;22;Oleaje
-Glidelon;26;Golpe de tronco
-Glidelon;30;Torrente
-Bouldrino;5;Salto rápido
-Bouldrino;5;Pedrada
-Bouldrino;7;Coraza de roca
-Bouldrino;9;Bufido
-Bouldrino;12;Lluvia de guijarros
-Bouldrino;15;Barro pegajoso
+Glidelon;5;Empujón
+Glidelon;5;Lluvia de hojas
+Glidelon;7;Dentellada
+Glidelon;9;Látigo de liana
+Glidelon;12;Semillazo
+Glidelon;15;Zarza trepadora
+Glidelon;18;Golpe de viento
+Glidelon;22;Brotar
+Glidelon;26;Flor cortante
+Glidelon;30;Golpe de tronco
+Bouldrino;5;Empujón
+Bouldrino;5;Puñado de arena
+Bouldrino;7;Coletazo
+Bouldrino;9;Pisotón
+Bouldrino;12;Cabezazo de piedra
+Bouldrino;15;Colmillo de cuarzo
 Bouldrino;18;Agarrón
-Bouldrino;22;Sacudida
-Bouldrino;26;Golpe de tronco
+Bouldrino;22;Coraza de roca
+Bouldrino;26;Sacudida
 Bouldrino;30;Derrumbe
 Axozap;5;Zarpazos
-Axozap;5;Chorro rápido
-Axozap;7;Manantial
-Axozap;9;Salto rápido
-Axozap;12;Ráfaga de burbujas
-Axozap;15;Escarcha
-Axozap;18;Oleaje
-Axozap;22;Chispa
-Axozap;26;Aliento helado
+Axozap;5;Gota pesada
+Axozap;7;Salto rápido
+Axozap;9;Chorro rápido
+Axozap;12;Latigazo de agua
+Axozap;15;Oleaje
+Axozap;18;Chispa
+Axozap;22;Manantial
+Axozap;26;Marejada
 Axozap;30;Torrente
 Cuprynx;5;Zarpazos
-Cuprynx;5;Chispa
+Cuprynx;5;Pellizco eléctrico
 Cuprynx;7;Salto rápido
-Cuprynx;9;Calambre
-Cuprynx;12;Chispazo veloz
-Cuprynx;15;Sobrecarga
-Cuprynx;18;Filo de viento
-Cuprynx;22;Sierra circular
+Cuprynx;9;Chispazo veloz
+Cuprynx;12;Látigo de rayos
+Cuprynx;15;Colmillo de trueno
+Cuprynx;18;Golpe de chapa
+Cuprynx;22;Sobrecarga
 Cuprynx;26;Relámpago
 Cuprynx;30;Fulminar
 Umbrake;5;Salto rápido
-Umbrake;5;Arañazo oscuro
-Umbrake;7;Nana oscura
-Umbrake;9;Zarpazos
-Umbrake;12;Mordisco vampiro
-Umbrake;15;Golpe de viento
-Umbrake;18;Niebla tóxica
-Umbrake;22;Emboscada
-Umbrake;26;Filo de viento
+Umbrake;5;Toque sombrío
+Umbrake;7;Zarpazos
+Umbrake;9;Susurro
+Umbrake;12;Garras de la noche
+Umbrake;15;Colmillo oscuro
+Umbrake;18;Golpe de viento
+Umbrake;22;Mordisco vampiro
+Umbrake;26;Emboscada
 Umbrake;30;Abismo
-Tigrit;5;Salto rápido
-Tigrit;5;Directo
-Tigrit;7;Tensar músculos
-Tigrit;9;Zarpazos
-Tigrit;12;Brasa
-Tigrit;15;Ráfaga de puños
-Tigrit;18;Agarrón
-Tigrit;22;Rodillazo
-Tigrit;26;Látigo de lava
+Tigrit;5;Zarpazos
+Tigrit;5;Palmada
+Tigrit;7;Coletazo
+Tigrit;9;Codazo
+Tigrit;12;Barrido de pierna
+Tigrit;15;Gancho
+Tigrit;18;Brasa
+Tigrit;22;Tensar músculos
+Tigrit;26;Rodillazo
 Tigrit;30;Embestida total
-Magmanis;5;Zarpazos
+Magmanis;5;Empujón
 Magmanis;5;Brasa
-Magmanis;7;Coraza de roca
-Magmanis;9;Lamer heridas
-Magmanis;12;Chamuscar
-Magmanis;15;Pedrada
-Magmanis;18;Látigo de lava
+Magmanis;7;Coletazo
+Magmanis;9;Soplo caliente
+Magmanis;12;Rueda de fuego
+Magmanis;15;Látigo de lava
+Magmanis;18;Pedrada
 Magmanis;22;Avivar
 Magmanis;26;Fogonazo
 Magmanis;30;Embestida ardiente
+Leafis;5;Salto rápido
+Leafis;5;Lluvia de hojas
+Leafis;7;Zarpazos
+Leafis;9;Pincho de espino
+Leafis;12;Hoja afilada
+Leafis;15;Zarza trepadora
+Leafis;18;Chispa
+Leafis;22;Raíz sedienta
+Leafis;26;Flor cortante
+Leafis;30;Golpe de tronco
+Acornet;5;Empujón
+Acornet;5;Látigo de liana
+Acornet;7;Coletazo
+Acornet;9;Dentellada
+Acornet;12;Semillazo
+Acornet;15;Zarza trepadora
+Acornet;18;Pedrada
+Acornet;22;Brotar
+Acornet;26;Golpe de tronco
+Acornet;30;Bosque furioso
+Chickling;5;Zarpazos
+Chickling;5;Salto rápido
+Chickling;7;Dentellada
+Chickling;9;Aletazo
+Chickling;12;Topetazo
+Chickling;15;Ráfaga cortante
+Chickling;18;Embate
+Chickling;22;Bufido
+Chickling;26;Vendaval
+Chickling;30;Carga salvaje
+Rakkit;5;Zarpazos
+Rakkit;5;Empujón
+Rakkit;7;Coletazo
+Rakkit;9;Dentellada
+Rakkit;12;Topetazo
+Rakkit;15;Colmillo oscuro
+Rakkit;18;Embate
+Rakkit;22;Bufido
+Rakkit;26;Furia salvaje
+Rakkit;30;Carga salvaje
+Hopkit;5;Salto rápido
+Hopkit;5;Empujón
+Hopkit;7;Zarpazos
+Hopkit;9;Dentellada
+Hopkit;12;Topetazo
+Hopkit;15;Barrido de pierna
+Hopkit;18;Embate
+Hopkit;22;Tensar músculos
+Hopkit;26;Furia salvaje
+Hopkit;30;Carga salvaje
+Sheafy;5;Empujón
+Sheafy;5;Coletazo
+Sheafy;7;Zarpazos
+Sheafy;9;Dentellada
+Sheafy;12;Topetazo
+Sheafy;15;Cabezazo de piedra
+Sheafy;18;Embate
+Sheafy;22;Lamer heridas
+Sheafy;26;Furia salvaje
+Sheafy;30;Carga salvaje
+Capynap;5;Empujón
+Capynap;5;Coletazo
+Capynap;7;Salto rápido
+Capynap;9;Refunfuño
+Capynap;12;Topetazo
+Capynap;15;Agarrón
+Capynap;18;Embate
+Capynap;22;Lamer heridas
+Capynap;26;Furia salvaje
+Capynap;30;Carga salvaje
+Tidlet;5;Zarpazos
+Tidlet;5;Salpicón
+Tidlet;7;Dentellada
+Tidlet;9;Chorro rápido
+Tidlet;12;Latigazo de agua
+Tidlet;15;Oleaje
+Tidlet;18;Dardos de hielo
+Tidlet;22;Manantial
+Tidlet;26;Marejada
+Tidlet;30;Torrente
+Harrowhare;5;Salto rápido
+Harrowhare;5;Empujón
+Harrowhare;7;Zarpazos
+Harrowhare;9;Dentellada
+Harrowhare;12;Topetazo
+Harrowhare;15;Barrido de pierna
+Harrowhare;18;Embate
+Harrowhare;22;Tensar músculos
+Harrowhare;26;Furia salvaje
+Harrowhare;30;Carga salvaje
+Harrowhare;14;Rodillazo

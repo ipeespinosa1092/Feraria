@@ -100,14 +100,14 @@ for (const accept of [true,false]) {
   const battle=battleFor(test.run!,rng);
   battle.enemy.hp=0;
   const gains=growth(team,0);
-  assert.equal(gains[0].learned[0].name,'Chamuscar');
+  assert.equal(gains[0].learned[0].name,'Rueda de fuego');
   if (accept) gains[0].moves[2]=gains[0].learned[0];
   assert.equal(settle(test,battle,[],{gains}),'relay');
   const saved=reload(team);
   assert.equal(saved[0].fighter.level,12);
   assert.equal(saved[0].xp,9);
   assert.equal(saved[1].xp,0.5);
-  assert.equal(saved[0].fighter.moves.some(m=>m.name==='Chamuscar'),accept);
+  assert.equal(saved[0].fighter.moves.some(m=>m.name==='Rueda de fuego'),accept);
   assert.deepEqual(growth(saved,0)[0].learned,[]);
 }
 console.log('OK · Relevo manual, experiencia compartida, aprender y rechazar ataques.');

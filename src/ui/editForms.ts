@@ -250,6 +250,7 @@ export function moveForm(id: string, back: BackTo): FormData {
       });
       rows.push({ kind: 'stepper', label: 'Potencia', sub: '0 = no hace daño', get: () => m.power, set: field('power'), min: 0, max: 250, step: 5, big: 20, edited: ed });
       rows.push({ kind: 'stepper', label: 'Precisión', get: () => m.accuracy, suffix: ' %', set: field('accuracy'), min: 10, max: 100, step: 5, edited: ed });
+      rows.push({ kind: 'stepper', label: 'Usos', sub: 'En cada combate', get: () => m.uses, set: field('uses'), min: 5, max: 40, step: 1, big: 5, edited: ed });
       rows.push({ kind: 'text', label: 'Descripción', get: () => m.description, set: field('description'), edited: ed });
 
       rows.push('Estado');

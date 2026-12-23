@@ -293,6 +293,292 @@ export const MOVE_ANIMS: Record<string, AnimStep[]> = {
     { sheet: 'dark', frames: [3, 4, 5], at: 'target', ms: 100 },
   ],
   'lamer-heridas': [{ sheet: 'status', frames: [20, 21, 22, 23, 23, 22, 23, 23], at: 'self', ms: 100, rise: 0.3 }],
+
+  // ================= Ataques del paso 5 =================
+  // Combinan cuadros de las mismas hojas con otro color, tamaño o recorrido.
+
+  // ---------- Fera ----------
+  empujon: [
+    { sheet: 'tackle', frames: [0, 0, 0], at: 'travel', ms: 70, scale: 0.8 },
+    { sheet: 'attack1', frames: [0, 1, 2], at: 'target', ms: 80, scale: 0.7 },
+  ],
+  coletazo: [
+    { sheet: 'attack2', frames: range(0, 5), at: 'target', ms: 60, mirror: true, dy: 0.15 },
+    { sheet: 'attack1', frames: [0, 1], at: 'target', ms: 80, scale: 0.6 },
+  ],
+  dentellada: [{ sheet: 'teeth', frames: range(0, 12), at: 'target', ms: 45, scale: 0.9 }],
+  refunfuno: [{ sheet: 'weapon', frames: [14, 15, 16, 17, 18, 16, 17, 18], at: 'self', ms: 80, scale: 1.2 }],
+  embate: [
+    { sheet: 'attack2', frames: range(0, 4), at: 'travel', ms: 50, mirror: true },
+    { sheet: 'tackle', frames: [0, 0], at: 'target', ms: 80, scale: 1.1 },
+    { sheet: 'attack1', frames: [0, 1, 2], at: 'target', ms: 80, shake: true },
+  ],
+  'furia-salvaje': [
+    { sheet: 'bulkUp', frames: range(0, 3), at: 'self', ms: 60, scale: 3, tint: 0xff9a70 },
+    { sheet: 'scratch', frames: [0, 1, 2, 3, 4], at: 'target', ms: 55, mirror: true, scale: 1.6 },
+    { sheet: 'attack1', frames: [0, 1, 2], at: 'target', ms: 80, scale: 1.2, shake: true },
+  ],
+
+  // ---------- Ignis ----------
+  pavesas: [
+    { sheet: 'fire', frames: [20, 21, 22, 21, 20, 21], at: 'travel', ms: 50, scale: 0.7, rise: 0.15 },
+    { sheet: 'fire', frames: range(14, 17), at: 'target', ms: 50, scale: 0.7 },
+  ],
+  'soplo-caliente': [
+    { sheet: 'wind', frames: range(0, 5), at: 'travel', ms: 60, tint: 0xffa45c },
+    { sheet: 'fire', frames: range(24, 28), at: 'target', ms: 60, alpha: 0.85 },
+  ],
+  'rueda-fuego': [
+    { sheet: 'fire', frames: [32, 33, 34, 35, 32, 33, 34, 35], at: 'travel', ms: 50 },
+    { sheet: 'fire', frames: range(40, 43), at: 'target', ms: 60, scale: 1.2 },
+  ],
+  'calor-voraz': [
+    { sheet: 'fire', frames: range(24, 31), at: 'target', ms: 55, scale: 1.1 },
+    { sheet: 'fire', frames: [20, 21, 22, 21, 20, 21, 22], at: 'back', ms: 65 },
+  ],
+  'zarpa-ignea': [
+    { sheet: 'scratch', frames: [0, 1, 2, 3, 4], at: 'target', ms: 65, mirror: true, scale: 1.6, tint: 0xff7a2c },
+    { sheet: 'fire', frames: range(14, 19), at: 'target', ms: 50 },
+  ],
+  'estallido-magma': [
+    { sheet: 'fire', frames: range(6, 11), at: 'target', ms: 50, scale: 0.8, dy: 0.2 },
+    { sheet: 'fireBlast', frames: range(0, 9), at: 'target', ms: 60, scale: 1.5, tint: 0xffb070, shake: true },
+  ],
+
+  // ---------- Aqua ----------
+  'gota-pesada': [
+    { sheet: 'bubbles', frames: [0, 0, 0, 0, 0], at: 'target', ms: 60, scale: 1.2, dy: -0.6, rise: -0.6 },
+    { sheet: 'water', frames: range(36, 40), at: 'target', ms: 65 },
+  ],
+  salpicon: [
+    { sheet: 'water', frames: range(19, 22), at: 'travel', ms: 50, scale: 0.7 },
+    { sheet: 'splash', frames: range(0, 6), at: 'target', ms: 55, scale: 0.9 },
+  ],
+  'latigazo-agua': [
+    { sheet: 'aerialAce', frames: range(0, 3), at: 'target', mirror: true, ms: 75, scale: 1.5 },
+    { sheet: 'water', frames: [33, 34, 35], at: 'target', ms: 70 },
+  ],
+  'abrazo-abisal': [
+    { sheet: 'waterPulse', frames: range(0, 6), at: 'target', ms: 65, scale: 1.3, tint: 0x6f8cff },
+    { sheet: 'bubbles', frames: [0, 0, 0, 0, 0, 0], at: 'back', ms: 65 },
+  ],
+  remolino: [{ sheet: 'twister', frames: range(0, 10), at: 'target', ms: 75, scale: 1.2, tint: 0x58b8ff }],
+  marejada: [
+    { sheet: 'splash', frames: range(0, 6), at: 'travel', ms: 55, scale: 1.2 },
+    { sheet: 'splash', frames: range(3, 13), at: 'target', ms: 55, scale: 1.7, dy: 0.3, shake: true },
+  ],
+
+  // ---------- Natura ----------
+  'lluvia-hojas': [{ sheet: 'grass', frames: range(8, 16), at: 'target', ms: 60, scale: 1.9, dy: -0.4, rise: -0.4 }],
+  'latigo-liana': [
+    { sheet: 'attack2', frames: range(0, 6), at: 'target', mirror: true, ms: 55, scale: 1.5, tint: 0x7be060 },
+    { sheet: 'attack1', frames: [0, 1], at: 'target', ms: 80, scale: 0.6, tint: 0xc8f0a0 },
+  ],
+  semillazo: [
+    { sheet: 'rock', frames: [0, 1, 0, 1, 0, 1], at: 'travel', ms: 50, scale: 0.6, tint: 0x9ccf6a },
+    { sheet: 'attack1', frames: [0, 1, 2], at: 'target', ms: 80, scale: 0.8 },
+  ],
+  zarza: [
+    { sheet: 'grass', frames: range(18, 22), at: 'target', ms: 80, scale: 1.2 },
+    { sheet: 'grass', frames: [37, 37, 37], at: 'target', ms: 80 },
+  ],
+  'flor-cortante': [
+    { sheet: 'grass', frames: range(8, 16), at: 'travel', ms: 45, scale: 1.5, tint: 0xff9ac8 },
+    { sheet: 'attack2', frames: range(0, 8), at: 'target', ms: 50, mirror: true, scale: 1.2, tint: 0xffb0d8 },
+  ],
+  'bosque-furioso': [
+    { sheet: 'grass', frames: range(18, 22), at: 'target', ms: 60, scale: 1.4 },
+    { sheet: 'grass', frames: range(23, 27), at: 'target', ms: 70, scale: 1.4, shake: true },
+    { sheet: 'grass', frames: range(8, 13), at: 'target', ms: 55, scale: 2.2, rise: 0.3 },
+  ],
+
+  // ---------- Terra ----------
+  'punado-arena': [{ sheet: 'rockTomb', frames: range(0, 7), at: 'travel', ms: 60, scale: 0.9, tint: 0xf0d08a }],
+  pisoton: [
+    { sheet: 'earth', frames: [1, 1], at: 'target', ms: 60, scale: 0.8, dy: -0.4, rise: -0.4 },
+    { sheet: 'rockTomb', frames: range(0, 5), at: 'target', ms: 60, scale: 1.2, dy: 0.2, shake: true },
+  ],
+  'rocas-rodantes': [
+    { sheet: 'newRock', frames: [0, 1, 2, 3, 4], at: 'travel', ms: 65, dy: 0.2 },
+    { sheet: 'attack1', frames: [0, 1], at: 'target', ms: 80, scale: 0.8 },
+  ],
+  'cabezazo-piedra': [
+    { sheet: 'rock', frames: range(0, 4), at: 'self', ms: 50, scale: 1.2 },
+    { sheet: 'tackle', frames: [0, 0], at: 'target', ms: 80 },
+    { sheet: 'attack1', frames: [0, 1, 2], at: 'target', ms: 70 },
+  ],
+  'colmillo-cuarzo': [
+    { sheet: 'teeth', frames: range(0, 12), at: 'target', ms: 50, tint: 0xffd9a0 },
+    { sheet: 'iceShards', frames: [3, 4, 5, 6], at: 'target', ms: 60, tint: 0xffe2b0 },
+  ],
+  socavon: [
+    { sheet: 'rockTomb', frames: range(0, 7), at: 'target', ms: 55, scale: 1.8, dy: 0.2, shake: true },
+    { sheet: 'earth', frames: range(2, 6), at: 'target', ms: 80, scale: 1.2, rise: -0.3 },
+  ],
+
+  // ---------- Ventus ----------
+  soplido: [{ sheet: 'wind', frames: range(0, 7), at: 'travel', ms: 60, scale: 0.8 }],
+  aletazo: [
+    { sheet: 'braveBird', frames: [0, 0], at: 'travel', ms: 70, scale: 0.7 },
+    { sheet: 'attack2', frames: range(0, 6), at: 'target', ms: 50, mirror: true },
+  ],
+  'rafaga-cortante': [
+    { sheet: 'wind', frames: range(0, 4), at: 'travel', ms: 50 },
+    { sheet: 'aerialAce', frames: range(0, 3), at: 'target', ms: 75, mirror: true },
+  ],
+  remonte: [
+    { sheet: 'wind', frames: range(8, 13), at: 'self', ms: 55, rise: 0.5 },
+    { sheet: 'braveBird', frames: [0, 0, 0], at: 'travel', ms: 60, scale: 0.8 },
+    { sheet: 'attack1', frames: [0, 1, 2], at: 'target', ms: 70 },
+  ],
+  vendaval: [
+    { sheet: 'wind', frames: range(0, 6), at: 'travel', ms: 55, scale: 1.3 },
+    { sheet: 'wind', frames: range(7, 13), at: 'target', ms: 60, scale: 1.6, shake: true },
+  ],
+  'ojo-tormenta': [
+    { sheet: 'twister', frames: range(0, 8), at: 'target', ms: 60, scale: 1.4, tint: 0x9aa8c8 },
+    { sheet: 'thunder', frames: [2, 3, 4, 5], at: 'target', ms: 75, scale: 1.2, shake: true },
+  ],
+
+  // ---------- Glacies ----------
+  'copo-punzante': [
+    { sheet: 'ice', frames: range(0, 4), at: 'travel', ms: 60, scale: 0.7 },
+    { sheet: 'iceShards', frames: [3, 4, 5, 6], at: 'target', ms: 65, scale: 0.8 },
+  ],
+  granizada: [{ sheet: 'newRock', frames: [0, 1, 2, 3, 4, 0, 1, 2, 3, 4], at: 'target', ms: 55, dy: -0.3, rise: -0.4, tint: 0xa8e8ff }],
+  'cuchilla-escarcha': [
+    { sheet: 'attack2', frames: range(0, 8), at: 'target', ms: 45, mirror: true, scale: 1.2, tint: 0x9be8ff },
+    { sheet: 'ice', frames: range(7, 10), at: 'target', ms: 60 },
+  ],
+  'abrazo-glacial': [
+    { sheet: 'ice1', frames: [0, 1, 2, 3, 4], at: 'target', ms: 75, scale: 1.2, tint: 0xa8dcff },
+    { sheet: 'ice', frames: range(0, 5), at: 'back', ms: 65, scale: 0.7 },
+  ],
+  'colmillo-hielo': [
+    { sheet: 'teeth', frames: range(0, 12), at: 'target', ms: 45, tint: 0x9be8ff },
+    { sheet: 'ice', frames: range(7, 11), at: 'target', ms: 65 },
+  ],
+  ventisca: [
+    { sheet: 'ice1', frames: [0, 1, 2, 3, 4], at: 'travel', ms: 70, scale: 1.1, tint: 0xc8ecff },
+    { sheet: 'newIce', frames: range(0, 5), at: 'target', ms: 75, scale: 1.7, shake: true },
+  ],
+
+  // ---------- Fulgur ----------
+  'pellizco-electrico': [{ sheet: 'electric', frames: [20, 21, 22, 23, 21, 22, 23], at: 'target', ms: 65, scale: 0.8 }],
+  'arco-voltaico': [
+    { sheet: 'electric1', frames: range(0, 4), at: 'travel', ms: 50, scale: 0.7 },
+    { sheet: 'electric', frames: range(9, 13), at: 'target', ms: 50 },
+  ],
+  'latigo-rayos': [
+    { sheet: 'attack2', frames: range(0, 6), at: 'target', mirror: true, ms: 50, scale: 1.4, tint: 0xffe24d },
+    { sheet: 'electric', frames: [48, 49, 50, 51], at: 'target', ms: 65, scale: 1.2 },
+  ],
+  'sorbo-energia': [
+    { sheet: 'electric', frames: range(0, 8), at: 'target', ms: 50 },
+    { sheet: 'electric', frames: range(24, 28), at: 'back', ms: 70 },
+  ],
+  'colmillo-trueno': [
+    { sheet: 'teeth', frames: range(0, 12), at: 'target', ms: 45, tint: 0xffe24d },
+    { sheet: 'electric', frames: range(12, 16), at: 'target', ms: 60, scale: 1.2 },
+  ],
+  'gran-descarga': [
+    { sheet: 'electric1', frames: range(0, 8), at: 'target', ms: 50, scale: 1.4 },
+    { sheet: 'newThunder', frames: [...range(2, 7), 6, 7], at: 'target', ms: 65, scale: 1.6, shake: true },
+  ],
+
+  // ---------- Machina ----------
+  tornillos: [{ sheet: 'weapon', frames: [11, 12, 13, 11, 12, 13, 11, 12], at: 'target', ms: 65, scale: 1.5, dy: -0.4, rise: -0.4 }],
+  'golpe-chapa': [
+    { sheet: 'barrier', frames: range(0, 4), at: 'target', ms: 55, alpha: 0.8, tint: 0xc0ccd8 },
+    { sheet: 'attack1', frames: [0, 1, 2], at: 'target', ms: 80, scale: 0.8 },
+  ],
+  engranaje: [
+    { sheet: 'sword', frames: range(3, 9), at: 'travel', ms: 50, scale: 0.9 },
+    { sheet: 'weapon', frames: [7, 8, 9], at: 'target', ms: 80 },
+  ],
+  taladro: [
+    { sheet: 'twister', frames: range(0, 7), at: 'travel', ms: 50, scale: 0.7, tint: 0xb8c4d0 },
+    { sheet: 'weapon', frames: [7, 8, 9, 7, 8, 9], at: 'target', ms: 65, scale: 1.2 },
+  ],
+  prensa: [
+    { sheet: 'weapon', frames: [10, 10, 10, 10], at: 'target', ms: 70, scale: 1.4, dy: -0.5, rise: -0.5 },
+    { sheet: 'attack1', frames: [0, 1, 2], at: 'target', ms: 80, scale: 1.3, shake: true },
+  ],
+  'canon-vapor': [
+    { sheet: 'ice1', frames: [0, 1, 2, 3, 4], at: 'travel', ms: 70, scale: 0.8 },
+    { sheet: 'ice1', frames: [2, 3, 4, 3, 2, 1, 0], at: 'target', ms: 80, scale: 1.7, shake: true },
+  ],
+
+  // ---------- Fortis ----------
+  palmada: [{ sheet: 'punches', frames: [0, 0, 13, 14, 15], at: 'target', ms: 85, scale: 2.4 }],
+  codazo: [
+    { sheet: 'tackle', frames: [0, 0], at: 'target', ms: 75, scale: 0.8 },
+    { sheet: 'punches', frames: [13, 14, 15], at: 'target', ms: 90, scale: 2.8 },
+  ],
+  'barrido-pierna': [
+    { sheet: 'attack2', frames: range(0, 8), at: 'target', ms: 50, mirror: true, dy: 0.3, tint: 0xffb080 },
+    { sheet: 'attack1', frames: [0, 1], at: 'target', ms: 80, scale: 0.7, dy: 0.3 },
+  ],
+  gancho: [
+    { sheet: 'punches', frames: [5, 5, 5, 5], at: 'target', ms: 70, scale: 3, dy: 0.4, rise: 0.5 },
+    { sheet: 'attack1', frames: [0, 1, 2], at: 'target', ms: 80, dy: -0.2 },
+  ],
+  derribo: [
+    { sheet: 'attack2', frames: range(0, 4), at: 'travel', ms: 45, mirror: true, tint: 0xffb080 },
+    { sheet: 'attack1', frames: [3, 4, 3, 4], at: 'target', ms: 65 },
+    { sheet: 'attack1', frames: [0, 1, 2], at: 'target', ms: 90, scale: 1.3, dy: 0.2, shake: true },
+  ],
+  'golpe-maestro': [
+    { sheet: 'bulkUp', frames: range(0, 3), at: 'self', ms: 80, scale: 3, tint: 0xffe08a },
+    { sheet: 'punches', frames: [5, 5, 13, 14, 15], at: 'target', ms: 80, scale: 4, shake: true },
+    { sheet: 'attack1', frames: [0, 1, 2], at: 'target', ms: 80, scale: 1.4 },
+  ],
+
+  // ---------- Umbra ----------
+  'toque-sombrio': [
+    { sheet: 'dark', frames: range(0, 4), at: 'self', ms: 50, scale: 0.9 },
+    { sheet: 'attack1', frames: [0, 1, 2], at: 'target', ms: 70, scale: 0.8, tint: 0xb58cff },
+  ],
+  susurro: [
+    { sheet: 'weapon', frames: range(14, 18), at: 'self', ms: 60, tint: 0xb58cff },
+    { sheet: 'dark', frames: [0, 1, 2, 3], at: 'target', ms: 80, alpha: 0.8 },
+  ],
+  'garras-noche': [{ sheet: 'scratch', frames: [0, 1, 2, 3, 4, 0, 1, 2, 3, 4], at: 'target', ms: 55, mirror: true, scale: 1.7, tint: 0xb080ff }],
+  'colmillo-oscuro': [
+    { sheet: 'dark', frames: range(0, 4), at: 'target', ms: 55 },
+    { sheet: 'teeth', frames: range(0, 12), at: 'target', ms: 45, scale: 1.1, tint: 0x9a70e0 },
+  ],
+  pesadilla: [
+    { sheet: 'sleep', frames: [0, 1, 2, 3], at: 'target', ms: 70, tint: 0xb58cff },
+    { sheet: 'dark', frames: range(6, 13), at: 'target', ms: 75, scale: 1.4 },
+  ],
+  'luna-negra': [
+    { sheet: 'dark', frames: [0, 0, 0, 0, 0], at: 'target', ms: 75, scale: 1.3, dy: -0.6, rise: -0.5 },
+    { sheet: 'dark', frames: range(5, 13), at: 'target', ms: 75, scale: 1.6, shake: true },
+  ],
+
+  // ---------- Lux ----------
+  centelleo: [{ sheet: 'light', frames: range(0, 6), at: 'target', ms: 60, scale: 0.8 }],
+  prisma: [
+    { sheet: 'luster', frames: [2, 3, 2, 3], at: 'travel', ms: 50, scale: 0.5, tint: 0x9ff0ff },
+    { sheet: 'light', frames: range(7, 11), at: 'target', ms: 55, tint: 0xffb8f0 },
+  ],
+  'lanza-luz': [
+    { sheet: 'iceShards', frames: [0, 1, 2, 0, 1, 2], at: 'travel', ms: 50, mirror: true, scale: 1.2, tint: 0xffe88a },
+    { sheet: 'light', frames: range(0, 5), at: 'target', ms: 60 },
+  ],
+  'halo-cortante': [
+    { sheet: 'sword', frames: range(3, 14), at: 'target', ms: 45, mirror: true, scale: 1.2, tint: 0xfff0a0 },
+    { sheet: 'light', frames: [4, 5, 6], at: 'target', ms: 70 },
+  ],
+  'alba-radiante': [
+    { sheet: 'heal3', frames: range(19, 24), at: 'target', ms: 60, scale: 1.2 },
+    { sheet: 'light', frames: range(7, 14), at: 'target', ms: 60, scale: 1.4, tint: 0xffd88a },
+  ],
+  'juicio-luz': [
+    { sheet: 'newThunder', frames: range(0, 7), at: 'target', ms: 55, scale: 1.5, tint: 0xfff2b0 },
+    { sheet: 'light', frames: range(5, 14), at: 'target', ms: 55, scale: 1.7, shake: true },
+  ],
 };
 
 /** Animaciones de los efectos (se ven sobre la criatura afectada). */

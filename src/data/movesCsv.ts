@@ -20,6 +20,7 @@ const COLUMNS = [
   'critico facil',
   'golpes',
   'descripcion',
+  'usos',
 ] as const;
 
 const STATUS: Record<string, StatusId> = {
@@ -134,6 +135,7 @@ export function parseMovesCsv(text: string): MoveData[] {
       power: num(3, 0, 250),
       accuracy: num(4, 1, 100),
       description: get(14),
+      uses: num(15, 5, 40),
     };
 
     const statusName = plain(get(5));

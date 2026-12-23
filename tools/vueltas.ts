@@ -6,7 +6,7 @@ import { starters, settings, encounters, alphaMoves, leader } from '../src/data/
 import { tiledProps, doorsOf, type ZoneMapData } from '../src/world/zoneMap';
 import { emptyProfile, startRun, camp, chooseCard, beginFight,  openPack, battleFor,
   useItem, restAtAlpha, type Profile, type Run, type Props } from '../src/world/partida';
-import { calcDamage } from '../src/battle/Battle';
+import { calcDamage, usesLeft } from '../src/battle/Battle';
 import { isDamaging } from '../src/data/moves';
 import { pool, type Copy } from '../src/data/sobres';
 
@@ -29,6 +29,7 @@ const routes={
 function attack(r:Run) {
   const b=battleFor(r,rng);
   const scores=b.player.moves.map(m=>{
+    if(!usesLeft(b.player,m)) return -1;
     if(m.heal && b.player.hp<b.player.maxHp*.36) return b.player.maxHp*.35;
     if(!isDamaging(m)) return 0;
     const damage=calcDamage(b.player,b.enemy,m,()=>.5).amount;

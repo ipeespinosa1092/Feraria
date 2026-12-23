@@ -61,7 +61,7 @@ function exists(kind: EditKind, id: string): boolean {
     case 'learnset':
     case 'discTypes':
     case 'abilities':
-      return id in LEARNSETS;
+      return CREATURES.some((c) => c.id === id);
     case 'ability':
       return !!ABILITIES[id];
   }
@@ -77,7 +77,8 @@ function setLive(kind: EditKind, id: string, value: unknown): void {
   const replaceArr = (target: unknown[]) => target.splice(0, target.length, ...(v as unknown[]));
   switch (kind) {
     case 'move':
-      return replaceObj(MOVES[id] as never, ['id']);
+      // Los cambios guardados antes de que hubiera usos no los traen: se mantienen los del ataque.
+      return replaceObj(MOVES[id] as never, (v as { uses?: number }).uses ? ['id'] : ['id', 'uses']);
     case 'stats':
       return void Object.assign(CREATURES.find((c) => c.id === id)!.stats, v);
     case 'learnset':

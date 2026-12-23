@@ -1,13 +1,13 @@
 # Paso 5 — Criaturas que crecen
 
-**Estado: tercera versión, 23-12-2026, con todas las decisiones de Felipe. Pendiente solo de su OK para programar.**
+**Estado: aprobado por Felipe el 23-12-2026. En curso. Terminada la parte A.**
 Las reglas decididas están en `docs/REGLAS.md` (secciones 2, 3, 4, 5, 6 y 9) y no se repiten aquí. Los números de este documento son propuestas para probar.
 
 ## Objetivo
 Que las criaturas aprendan ataques con más variedad y usos limitados, que ganen experiencia según el rival y que evolucionen con su propia escena.
 
 ## Parte A · Ataques, usos y aprendizaje
-**144 ataques:** los 72 de hoy y 72 nuevos, doce por tipo. Las tablas completas están en `docs/paso_05/ataques.csv` y `docs/paso_05/aprendizaje.csv`, y se abren con Excel.
+**144 ataques:** los 72 de hoy y 72 nuevos, doce por tipo. Las tablas completas están en `datos/ataques.csv` y `datos/aprendizaje.csv`, y se abren con Excel.
 
 | Tipo | Ataques nuevos (potencia · usos) |
 |---|---|
