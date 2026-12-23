@@ -1,9 +1,10 @@
 import { preloadEntrance, summon } from '../ui/CardEntrance';
 import { shadowFrame } from '../ui/estirpe';
-import { battleFor, finishTurn, growth, reward, switchTo, species, type TurnChoices, type Run } from '../world/partida';
+import { battleFor, evolutionMoves, finishTurn, growth, owesCard, readyToEvolve, reward, switchTo, species, type TurnChoices, type Run } from '../world/partida';
 import { profile, save } from '../world/guardado';
 import { LEARN_RULES } from '../data/learnsets';
-import { teamPanel, learnPanel, pickReplacement } from '../ui/aventura';
+import { evolutions } from '../data/trigales';
+import { evolutionPanel, teamPanel, learnPanel, pickReplacement } from '../ui/aventura';
 import { Button } from '../ui/Button';
 import Phaser from 'phaser';
 import { Battle, createFighter, isSpent, usesLeft, type BattleEvent, type Side } from '../battle/Battle';
@@ -61,6 +62,7 @@ export class BattleScene extends Phaser.Scene {
   private ui: { panelW: number; effectH: number; margin: number; fs: number } | null = null;
   private selected = 0;
   private turn = 1;
+  private shown: Partial<Record<Side, string>> = {}; // especie que se está dibujando en cada lado
   private trigal: Trigal | null = null;
   private impactos!: Impactos;
 
@@ -106,7 +108,11 @@ export class BattleScene extends Phaser.Scene {
     // Los relevos entran en la escena actual, sin otra pantalla de carga.
     if (this.ids.campaign) {
       const run = profile().run!;
-      for (const member of run.team) ids.add(member.fighter.data.id);
+      for (const { fighter } of run.team) {
+        ids.add(fighter.data.id);
+        const next = evolutions[fighter.data.id];
+        if (next) ids.add(next.into); // puede evolucionar en este combate
+      }
       for (const foe of run.fight!.foes) ids.add(foe.data.id);
     }
     for(const id of ids) {
@@ -230,6 +236,7 @@ export class BattleScene extends Phaser.Scene {
 
   private prepareSprite(side: Side): void {
     const id = this.battle.fighter(side).data.id;
+    this.shown[side] = id;
     const animated = this.textures.exists(motionKey(id));
     const key = animated ? motionKey(id) : spriteKey(id);
     const dark = side === 'enemy' && (this.ids.campaign ? profile().run!.fight!.kind === 'jefe'
@@ -387,6 +394,7 @@ export class BattleScene extends Phaser.Scene {
       delete this.breathe[side];
       this.prepareSprite(side);
     }
+    if (!incoming.includes('player') && this.shown.player !== this.battle.player.data.id) this.prepareSprite('player'); // ha evolucionado
     // Al vencer a un rival, el jugador puede haber subido de nivel o aprendido un ataque.
     for (const side of SIDES) {
       if (side === 'player' || incoming.includes(side)) {
@@ -400,6 +408,24 @@ export class BattleScene extends Phaser.Scene {
     this.setButtonsEnabled(false);
     this.layout(incoming);
     await this.intro(incoming);
+  }
+
+  /** Aprende los ataques nuevos. Si ya lleva cuatro, el jugador elige cuál olvidar. */
+  private async learn(name: string, moves: MoveData[], learned: MoveData[]): Promise<void> {
+    for (const move of learned) {
+      if (moves.some(m => m.id === move.id)) continue;
+      if (moves.length < LEARN_RULES.maxKnown) {
+        moves.push(move);
+        await this.say('¡'+name+' ha aprendido '+move.name+'!');
+        continue;
+      }
+      await this.wait(1); // La tecla que cerró el aviso no debe seleccionar un botón.
+      const index = await learnPanel(this,name,moves,move);
+      if (index === null) continue;
+      const forgotten = moves[index];
+      moves[index] = move;
+      await this.say(name+' olvida '+forgotten.name+' y aprende '+move.name+'.');
+    }
   }
 
   private async postTurn(run: Run): Promise<TurnChoices> {
@@ -418,20 +444,21 @@ export class BattleScene extends Phaser.Scene {
       for (let i=0; i<upgrades.length; i+=2) await this.say('¡Subida de nivel! '+upgrades.slice(i,i+2).join('   /   '));
       for (const [i,g] of gains.entries()) {
         const name = run.team[i].fighter.data.name;
-        for (const move of g.learned) {
-          if (g.moves.some(m => m.id === move.id)) continue;
-          if (g.moves.length < LEARN_RULES.maxKnown) {
-            g.moves.push(move);
-            await this.say('¡'+name+' ha aprendido '+move.name+'!');
-          } else {
-            await this.wait(1); // La tecla que cerró el aviso no debe seleccionar un botón.
-            const index = await learnPanel(this,name,g.moves,move);
-            if (index === null) continue;
-            const forgotten = g.moves[index];
-            g.moves[index] = move;
-            await this.say(name+' olvida '+forgotten.name+' y aprende '+move.name+'.');
-          }
+        await this.learn(name, g.moves, g.learned);
+      }
+      for (const i of readyToEvolve(run, gains)) {
+        const { copy, fighter } = run.team[i];
+        const g = gains[i];
+        this.setMessage('');
+        await this.wait(1);
+        const note = owesCard(profile(), copy) ? 'Carta nueva. Asegúrala en una hoguera o al completar el mapa.' : 'Luchará así hasta el final de esta vuelta.';
+        if (!await evolutionPanel(this, copy, g.level, note, g.moves)) {
+          (choices.later ??= []).push(i);
+          continue;
         }
+        (choices.evolve ??= []).push(i);
+        const { into } = evolutions[fighter.data.id];
+        await this.learn(species(into).name, g.moves, evolutionMoves(fighter.data.id, g.level));
       }
     }
     if (this.battle.player.hp <= 0 && run.team.some((m,i) => i !== run.active && m.fighter.hp > 0)) {

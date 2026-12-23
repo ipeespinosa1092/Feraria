@@ -30,7 +30,7 @@ export class TitleScene extends Phaser.Scene {
     if (rehearsal) {
       const p=profile();
       const allies=demo==='paseo' && query.has('seis') ?
-        ['acornet','falkryo','rakkit','chickling','axozap'] : ['falkryo','axozap'];
+        ['acornet','falkryo','rakkit','chickling','axozap'] : demo==='evolucion' ? ['hopkit','axozap'] : ['falkryo','axozap'];
       startRun(p,'pyrewt',allies.map(id=>({id,iv:rollIVs(),shiny:false})));
       if(demo==='paseo'){
         const r=p.run!;
@@ -42,7 +42,13 @@ export class TitleScene extends Phaser.Scene {
       beginFight(p,'Z4/rival',{tipo:'rival', niveles:'8,9'});
       const run=p.run!;
       const lead=run.team[0];
-      if (demo==='experiencia') {
+      if (demo==='evolucion') {
+        const hare=run.team[1];
+        hare.fighter=createFighter(hare.fighter.data,13,hare.copy.iv);
+        hare.xp=5000;
+        run.active=1;
+        run.fight!.foes[0].hp=1;
+      } else if (demo==='experiencia') {
         lead.xp=2700;
         lead.fighter=createFighter(lead.fighter.data,11,lead.copy.iv);
         run.fight!.foes[0].hp=1;

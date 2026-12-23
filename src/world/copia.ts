@@ -1,7 +1,7 @@
 // Copia de seguridad de la aventura: se escribe como texto y se comprueba entera antes de usarla.
 import mapa from '../../public/assets/mapa1/mapa1.json';
 import { getMove } from '../data/moves';
-import { squadLimit } from '../data/trigales';
+import { evolutions, squadLimit } from '../data/trigales';
 import { species, upgrade, type Encounter, type Profile, type Run } from './partida';
 import type { Fighter } from '../battle/Battle';
 import type { Copy } from '../data/sobres';
@@ -32,7 +32,7 @@ function checkCopy(c: Copy) {
   need(isObject(c) && typeof c.id === 'string', 'carta');
   species(c.id); // da error si no existe
   checkIvs(c.iv);
-  need(typeof c.shiny === 'boolean' && (c.level === undefined || count(c.level)), 'carta ' + c.id);
+  need(typeof c.shiny === 'boolean' && (c.level === undefined || count(c.level)) && (c.evolved === undefined || c.evolved === true), 'carta ' + c.id);
 }
 
 function checkFighter(f: Fighter) {
@@ -63,6 +63,7 @@ function checkRun(r: Run) {
   need(Array.isArray(r.team) && r.team.length > 0 && r.team.length <= squadLimit, 'equipo');
   for (const m of r.team) {
     need(isObject(m) && Number.isFinite(m.xp) && m.xp >= 0, 'experiencia');
+    need(m.later === undefined || m.later === true, 'evolución aplazada');
     checkCopy(m.copy);
     checkFighter(m.fighter);
   }
@@ -99,6 +100,10 @@ function checkProfile(p: Profile) {
   need(p.album.copies[p.starter.id]?.length, 'carta del inicial');
   need(count(p.wins) && count(p.secured) && count(p.lost), 'victorias');
   need(p.ending === undefined || p.ending === 'win' || p.ending === 'loss', 'final');
+  if (p.evolving) {
+    need(Array.isArray(p.evolving) && p.evolving.every((c) => evolutions[c.id]), 'evoluciones');
+    p.evolving.forEach(checkCopy);
+  }
   if (p.run) checkRun(p.run);
 }
 

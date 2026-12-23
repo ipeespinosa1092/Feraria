@@ -2,7 +2,8 @@ import cards from './cartas.json';
 import { rollIVs, type IVs } from './individuals';
 
 export type Card = typeof cards[number];
-export type Copy = { id: string; iv: IVs; shiny: boolean; level?:number };
+export type Copy = { id: string; iv: IVs; shiny: boolean; level?:number;
+  evolved?: true }; // ya ha dado su carta evolucionada
 export type Collection = {
   seen: string[];
   copies: Record<string, Copy[]>;

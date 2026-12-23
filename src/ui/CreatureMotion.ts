@@ -11,7 +11,7 @@ const release = [12,12,11,13,13,0];
 const strike = [8,9,8,0,0,0];
 const pace: Record<string, number> = {
   capynap: 165, bouldrino: 142, acornet: 128, creddie: 120,
-  falkryo: 75, hopkit: 78, chickling: 85, tidlet: 90,
+  falkryo: 75, hopkit: 78, harrowhare: 72, chickling: 85, tidlet: 90,
 };
 
 /** Índices de tools/animar-trigales.mjs. El reloj se pausa con la escena. */

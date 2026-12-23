@@ -73,6 +73,24 @@ function render(grid, palette, who) {
   return png(w, h, rgba);
 }
 
+// Fondo blanco que quedó encerrado dentro del dibujo: un punto [x, y] de cada mancha que hay que vaciar.
+const HOLES = { harrowhare: [[58, 59], [55, 61], [51, 64], [70, 74], [74, 104]] };
+function clearHoles(grid, seeds) {
+  const cells = grid.map((row) => [...row]);
+  for (const [sx, sy] of seeds) {
+    const color = cells[sy][sx];
+    if (color === '.') throw new Error(`El punto ${sx},${sy} ya es transparente: revisa HOLES`);
+    const queue = [[sx, sy]];
+    while (queue.length) {
+      const [x, y] = queue.pop();
+      if (cells[y]?.[x] !== color) continue;
+      cells[y][x] = '.';
+      queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+  }
+  return cells.map((row) => row.join(''));
+}
+
 for (const c of album.criaturas) {
   const s = c.sprite;
   if (!s?.rejilla) {
@@ -80,6 +98,6 @@ for (const c of album.criaturas) {
     continue;
   }
   const id = c.id;
-  fs.writeFileSync(path.join(out, `${id}.png`), render(s.rejilla, s.paleta, c.nombre));
+  fs.writeFileSync(path.join(out, `${id}.png`), render(clearHoles(s.rejilla, HOLES[id] ?? []), s.paleta, c.nombre));
   console.log(`${id}.png  ${s.rejilla[0].length}×${s.rejilla.length}  (mira a la ${s.mira}, tamaño ${s.tamano})`);
 }

@@ -1,16 +1,17 @@
 import type Phaser from 'phaser';
 import { byId, maxCopies, type Copy } from '../data/sobres';
-import { starters, squadLimit } from '../data/trigales';
+import { starters, squadLimit, levelAt, startLevel, minLevel } from '../data/trigales';
 import { getMove, isDamaging, type MoveData } from '../data/moves';
 import { TYPES } from '../data/types';
 import { LEARN_RULES } from '../data/learnsets';
 import { BATTLE_UI } from '../data/battleConfig';
-import { isFreed, canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, teach, teachable, canSwap, swapPlaces, teamOrder, type Profile, type Run } from '../world/partida';
+import { evolveCard, evolvedCopy, isFreed, canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, teach, teachable, canSwap, swapPlaces, teamOrder, type Profile, type Run } from '../world/partida';
 import { profile, save, resetAdventure, loadCopy, previousCopy } from '../world/guardado';
 import { readCopy, writeCopy, type Backup } from '../world/copia';
 import { face, flip, flipper, openAlbum, stats, wrapper } from './album';
 import './aventura.css';
 import { playOpening } from './apertura';
+import { evolutionStage, playEvolution } from './evolucion';
 
 const button=(id:string,label:string,off=false)=>'<button data-go="'+id+'" '+(off?'disabled':'')+'>'+label+'</button>';
 const picture=(id:string)=>'<img src="assets/ilustraciones/'+id+'.png" alt="">';
@@ -209,7 +210,8 @@ export function prepare(scene:Phaser.Scene) {
     const body=options().map(id=>{
       const chosen=id===lead || extras.has(id);
       const c=species(id);
-      return '<button data-go="'+id+'" class="member '+(chosen?'picked':'')+'">'+picture(id)+'<b>'+c.name+'</b><small>'+c.type+' · '+(id===lead?'Inicial':chosen?'En equipo':'Nv. 5')+'</small></button>';
+      const early=minLevel(id)>startLevel;
+      return '<button data-go="'+id+'" class="member '+(chosen?'picked':'')+(early?' early':'')+'" '+(early?'disabled':'')+'>'+picture(id)+'<b>'+c.name+'</b><small>'+c.type+' · '+(early?'Desde nivel '+minLevel(id):id===lead?'Inicial':chosen?'En equipo':'Nv. '+startLevel)+'</small></button>';
     }).join('');
     return {title:p.starter?'Prepara tu equipo':'Elige tu inicial',body:'<div class="row">'+body+'</div>',
       hint:(lead?1+extras.size:0)+' / '+squadLimit,
@@ -242,7 +244,7 @@ const portraits:Record<string,[number,number,number,string]>={
   chickling:[43,40,156,'#edc157'], glidelon:[37,37,163,'#b5d854'],
   bouldrino:[30,49,152,'#e1ac88'], axozap:[38,39,156,'#79daed'],
   cuprynx:[36,47,158,'#feda68'], leafis:[37,43,177,'#9cc96c'],
-  capynap:[30,31,124,'#ffba94'], hopkit:[21,51,170,'#efaa78'],
+  capynap:[30,31,124,'#ffba94'], hopkit:[21,51,170,'#efaa78'], harrowhare:[24,41,205,'#d98a6c'],
   sheafy:[32,36,187,'#efca98'], tidlet:[32,43,218,'#7bd8ef'], creddie:[36,21,169,'#96abe0'],
 };
 
@@ -275,7 +277,7 @@ function memberPanel(scene:Phaser.Scene,r:Run,index:number,done:()=>void) {
     ['move','Mover','M4 8h14M14.500 4.500L18 8l-3.500 3.500 M20 16H6M9.500 12.500L6 16l3.500 3.500'],
   ];
   let card=false;
-  panel(scene,()=>card?{title:f.data.name,style:'kept',body:flipper(face(byId.get(copy.id)!,{...copy,level:f.level},f.moves)),
+  panel(scene,()=>card?{title:f.data.name,style:'kept',body:flipper(face(byId.get(f.data.id)!,{...copy,id:f.data.id,level:f.level},f.moves)),
     foot:button('back','Volver')+button('flip','Girar')}:
     {title:f.data.name,style:'pause member-menu',hint:'Nv. '+f.level+' · '+f.hp+'/'+f.maxHp+' PS',foot:button('back','Volver'),
       body:picture(f.data.id)+'<div class="shortcuts">'+choices.map(([key,label,path])=>button(key,
@@ -390,6 +392,38 @@ export function learnPanel(scene: Phaser.Scene, name: string, moves: MoveData[],
       }
     });
   });
+}
+
+/** Pregunta, escena y carta. Devuelve si ha evolucionado. `note` dice qué pasa con la carta. */
+export function evolutionPanel(scene:Phaser.Scene,copy:Copy,level:number,note:string,moves?:MoveData[]):Promise<boolean> {
+  const next=evolvedCopy(copy,level);
+  const [before,after]=[species(copy.id),species(next.id)];
+  const color='#'+TYPES[after.type].color.toString(16).padStart(6,'0');
+  let step:'ask'|'play'|'card'='ask';
+  const skip=new AbortController();
+  return new Promise(resolve=>panel(scene,()=>step==='ask'?{title:'¡'+before.name+' puede evolucionar!',style:'evolving',
+      body:'<div class="pair-forms"><img alt="" src="assets/criaturas/'+before.id+'.png"></div>',
+      foot:button('later','Ahora no')+button('evolve','Evolucionar')}:
+    step==='play'?{title:'',style:'evolving',body:evolutionStage(before.id,after.id,color),foot:'Toca para saltar'}:
+    {title:'¡'+before.name+' es ahora '+after.name+'!',style:'evolving',
+      body:flipper(face(byId.get(after.id)!,next,moves))+'<div class="result"><h3>'+after.name+'</h3><p>'+note+'</p></div>',
+      foot:button('flip','Girar')+button('done','Continuar')},
+  (id,close,refresh)=>{
+    if(id==='flip') { flip(document.querySelector('.adventure')!); return; }
+    if(id==='skip') { skip.abort(); return; }
+    if(id==='evolve') {
+      step='play';
+      refresh();
+      void playEvolution(document.querySelector<HTMLElement>('.adventure .evolution')!,skip.signal).then(()=>{
+        step='card';
+        refresh();
+        document.querySelector<HTMLButtonElement>('.adventure [data-go=done]')?.focus({preventScroll:true});
+      });
+      return;
+    }
+    close();
+    resolve(id==='done');
+  }));
 }
 
 export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void,start='main') {
@@ -515,8 +549,16 @@ export function resolveCopies(scene:Phaser.Scene,done:()=>void):boolean {
 }
 
 export function ending(scene:Phaser.Scene) {
-  if(resolveCopies(scene,()=>ending(scene))) return;
   const p=profile();
+  if(p.evolving?.length) {
+    void evolutionPanel(scene,p.evolving[0],levelAt(Infinity),'Carta nueva en tu álbum. Conservas también la de '+species(p.evolving[0].id).name+'.').then(accept=>{
+      evolveCard(p,accept);
+      save();
+      ending(scene);
+    });
+    return;
+  }
+  if(resolveCopies(scene,()=>ending(scene))) return;
   const won=p.ending==='win';
   const first=p.wins===1;
   panel(scene,()=>({

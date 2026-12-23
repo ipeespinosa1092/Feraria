@@ -42,7 +42,7 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [hecho, 23-12-2026] En Pausa → Equipo, al pulsar una criatura salen tres opciones: **Carta** (verla), **Ataques** (elegir cuáles lleva, con el color y el icono de su tipo) y **Mover** (cambia de sitio con otra). La que queda la primera es la líder y necesita tener vida.
 - [decidido] Al entrar en combate, solo se ve el brazo del protagonista lanzando la carta desde la izquierda y la criatura aparece con efectos de su tipo.
 - [decidido] Sin repetir especie: puedes llevar Sheafy y Sheavole a la vez, pero no dos Sheafy.
-- [decidido 23-12-2026] Una carta evolucionada no puede empezar un mapa si el nivel de salida es menor que su nivel de evolución. En el mapa 1 se sale a nivel 5, así que Harrowhare no se puede elegir.
+- [hecho 23-12-2026] Una carta evolucionada no puede empezar un mapa si el nivel de salida es menor que su nivel de evolución. En el mapa 1 se sale a nivel 5, así que Harrowhare no se puede elegir.
 
 ## 3. Combate
 - [decidido 20-12-2026] En combate se ven la barra y los puntos de vida actuales y máximos de tu criatura. Del rival solo se ve la barra de vida, sin cifras.
@@ -102,9 +102,10 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
   - Nivel, hasta 24 puntos, que se alcanzan a nivel 100.
   - Rango: D 0, C 4, B 8, A 12, S 15. Mientras el rango no suba en el juego, todas cuentan como D.
 - [decidido] Cada carta es individual: las repetidas se guardan (máximo 5 copias por especie) y eliges cuál está activa. Al conseguir la sexta, el juego obliga a vender una. No se puede vender la última copia.
-- [decidido] Al evolucionar ganas una carta nueva (la etapa siguiente) con los mismos valores individuales y conservas la original.
-- [decidido 23-12-2026] La evolución salta al llegar al nivel requerido, también a mitad de un combate si quedan rivales. Al completar un mapa y subir al nivel máximo, se ven las evoluciones que toquen. Tiene su propia animación.
-- [decidido 23-12-2026] Cada copia da una sola carta evolucionada. Puede volver a evolucionar en otras vueltas, pero ya no da más cartas.
+- [hecho 23-12-2026, con Hopkit → Harrowhare] Al evolucionar ganas una carta nueva (la etapa siguiente) con los mismos valores individuales y conservas la original.
+- [hecho 23-12-2026, con Hopkit → Harrowhare a nivel 14] La evolución salta al llegar al nivel requerido, también a mitad de un combate si quedan rivales. Al completar un mapa y subir al nivel máximo, se ven las evoluciones que toquen. Tiene su propia animación.
+- [hecho 23-12-2026] Cada copia da una sola carta evolucionada. Puede volver a evolucionar en otras vueltas, pero ya no da más cartas. Si se pierde sin asegurar, la copia puede volver a darla.
+- [hecho 23-12-2026] Se puede responder «Ahora no». Si esa copia aún no ha dado su carta, se ofrece otra vez al completar el mapa.
 - [decidido 23-12-2026] La carta evolucionada nace con un rango menos que la original (Hopkit A → Harrowhare B). Si después sube el rango de la original, la evolucionada sube sola hasta quedar uno por debajo; para pasar de ahí hay que usarla. [pendiente, propuesta de Claude] Desde el rango D se queda en D.
 - [decidido] Shiny: 1 de cada 200. +10 % en combate, aura y paleta cambiada; no cambia el borde.
 - [decidido] Rango (D → C → B → A → S) por especie: lo comparten todas las copias. Sube combatiendo. En rango S la carta pasa a full-art.

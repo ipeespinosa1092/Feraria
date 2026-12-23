@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import '../src/data/edits';
 import { starters, levelAt } from '../src/data/trigales';
 import { pool, drawPack, freed } from '../src/data/sobres';
+import { readCopy, writeCopy } from '../src/world/copia';
 import { isDamaging } from '../src/data/moves';
 import { createFighter } from "../src/battle/Battle";
-import { wildAt, growth, finishTurn as settle, teach, teachable, swapPlaces, reward, upgrade, abandonRun, emptyProfile, startRun, recruit, species, camp, chooseCard, beginFight,
+import { wildAt, growth, finishTurn as settle, teach, teachable, swapPlaces, readyToEvolve, evolutionMoves, evolveCard, secure, reward, upgrade, abandonRun, emptyProfile, startRun, recruit, species, camp, chooseCard, beginFight,
    openPack, battleFor, switchTo, useItem, restAtAlpha, reserveSale, excess } from '../src/world/partida';
 
 const rng=()=>.42;
@@ -183,6 +184,97 @@ assert.equal(reward(foe('hopkit',14),'alfa'),840);
   }
 }
 console.log('OK · Experiencia por rival y conversión de vueltas anteriores.');
+// Evolución: en combate, al completar el mapa, una sola carta por copia y sin perder a la original.
+{
+  const hopkit={...first,id:'hopkit'};
+  const p=emptyProfile();
+  startRun(p,'pyrewt',[],rng);
+  p.run=undefined;
+  p.album.copies.hopkit=[reload(hopkit)];
+  const begin=()=>{
+    startRun(p,'pyrewt',[reload(p.album.copies.hopkit[0])],rng);
+    const m=p.run!.team[1];
+    m.fighter=createFighter(m.fighter.data,13,m.copy.iv);
+    m.xp=5000;
+    m.fighter.hp=Math.round(m.fighter.maxHp/2);
+    return m;
+  };
+  const winOne=(answer:'evolve'|'later')=>{
+    const b=battleFor(p.run!,rng);
+    b.enemy.hp=0;
+    const gains=growth(p.run!.team,p.run!.active,reward(b.enemy,p.run!.fight!.kind));
+    const ready=readyToEvolve(p.run!,gains);
+    const kind=settle(p,b,[],{gains,[answer]:ready});
+    return {ready,kind};
+  };
+  // El suplente evoluciona con un rival todavía en pie.
+  let m=begin();
+  const moves=m.fighter.moves.map(x=>x.id);
+  beginFight(p,'Z4/rival',{tipo:'rival',niveles:'8,9'},rng);
+  assert.deepEqual(winOne('evolve'),{ready:[1],kind:'relay'});
+  assert.equal(m.fighter.data.id,'harrowhare');
+  assert.equal(m.fighter.level,14);
+  assert.deepEqual(m.fighter.moves.map(x=>x.id),moves);
+  assert(Math.abs(m.fighter.hp/m.fighter.maxHp-.5)<.05);
+  assert.deepEqual(evolutionMoves('hopkit',14).map(x=>x.name),['Rodillazo']);
+  assert.deepEqual(p.run!.pending.map(c=>[c.id,c.level]),[['harrowhare',14]]);
+  assert.deepEqual(p.run!.pending[0].iv,hopkit.iv);
+  assert.deepEqual(winOne('evolve'),{ready:[],kind:'map'});
+  const copy=readCopy(writeCopy(p));
+  assert(typeof copy==='object','copia: '+copy);
+  // Si se pierde sin asegurar, queda Hopkit y se puede repetir.
+  abandonRun(p);
+  assert.equal(p.album.copies.harrowhare,undefined);
+  assert(!p.album.copies.hopkit[0].evolved);
+  m=begin();
+  beginFight(p,'Z4/rival',{tipo:'rival',niveles:'8,9'},rng);
+  winOne('evolve');
+  secure(p);
+  assert.equal(p.album.copies.harrowhare.length,1);
+  assert.equal(p.album.copies.hopkit.length,1);
+  assert(p.album.copies.hopkit[0].evolved);
+  abandonRun(p);
+  // Otra vuelta: vuelve a evolucionar, sin segunda carta. Harrowhare no puede salir de inicio.
+  startRun(p,'pyrewt',[p.album.copies.harrowhare[0]],rng);
+  assert.equal(p.run!.team.length,1);
+  p.run=undefined;
+  m=begin();
+  beginFight(p,'Z4/rival',{tipo:'rival',niveles:'8,9'},rng);
+  assert.deepEqual(winOne('evolve').ready,[1]);
+  assert.equal(p.run!.pending.length,0);
+  abandonRun(p);
+  // «Ahora no»: no insiste en la vuelta y se ofrece al completar el mapa.
+  const q=emptyProfile();
+  startRun(q,'pyrewt',[hopkit],rng);
+  q.album.copies.hopkit=[reload(hopkit)];
+  q.run!.team[1].later=true;
+  beginFight(q,'Z7/creddie',{tipo:'jefe',nivel:14},rng);
+  const last=battleFor(q.run!,rng);
+  last.enemy.hp=0;
+  const gains=growth(q.run!.team,0,9999);
+  assert.deepEqual(readyToEvolve(q.run!,gains),[]);
+  assert.equal(settle(q,last,[],{gains}),'win');
+  assert.equal(q.evolving?.length,1);
+  assert(typeof readCopy(writeCopy(q))==='object');
+  const no=reload(q);
+  evolveCard(no,false);
+  assert.equal(no.album.copies.harrowhare,undefined);
+  assert.equal(no.evolving,undefined);
+  evolveCard(q,true);
+  assert.equal(q.album.copies.harrowhare[0].level,15);
+  assert.equal(q.album.copies.hopkit[0].level,15);
+  assert(q.album.copies.hopkit[0].evolved);
+  // Ya dio su carta: al volver a completar el mapa no se repite.
+  startRun(q,'pyrewt',[reload(q.album.copies.hopkit[0])],rng);
+  beginFight(q,'Z7/creddie',{tipo:'jefe',nivel:14},rng);
+  while(q.run) {
+    const b=battleFor(q.run,rng);
+    b.enemy.hp=0;
+    settle(q,b,[],{gains:growth(q.run.team,0,10)});
+  }
+  assert.equal(q.evolving,undefined);
+}
+console.log('OK · Evolución en combate y al completar el mapa, una carta por copia.');
 console.log('OK · Relevo manual, experiencia compartida, aprender y rechazar ataques.');
 
 // Liberar a Creddie: sin carta de regalo, carta en los sobres y entrenador en las vueltas siguientes.

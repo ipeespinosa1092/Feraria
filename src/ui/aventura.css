@@ -10,6 +10,7 @@
  border-radius:1.3em;padding:1.2vmin;min-width:13vw;box-shadow:0 .4em 1em #3d270e12}
 .adventure .row .member img{height:min(24vh,11vw);width:min(24vh,11vw);object-fit:contain}
 .adventure .row .member.picked{border-color:#d39725;background:#fff8df}
+.adventure .row .member.early{opacity:.6;filter:grayscale(1)}
 .adventure .member progress{width:90%;height:.8em;accent-color:#43925c}
 .adventure .member small{font-size:.88em;color:#5d6170}
 .adventure .member b{font-size:1.1em}
@@ -50,8 +51,8 @@
 :is(.teach,.learn) b img{width:1.55em;height:1.55em;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
 @media(orientation:portrait){
  .adventure .teach .knownMoves{grid-template-columns:1fr}
- .collection.adventure:has(.teach,.squad,.member-menu,.kept) header h2{position:static;transform:none;font-size:18px;text-align:left}
- .collection.adventure:has(.teach,.squad,.member-menu,.kept) header strong{display:none}
+ .collection.adventure header h2{position:static;transform:none;font-size:18px;text-align:left}
+ .collection.adventure header strong{display:none}
 }
 .teach small{font-weight:400;font-size:.93em}
 .teach span{font-size:.92em}

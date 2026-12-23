@@ -56,6 +56,14 @@ export const evolved: CreatureData[] = [
 ];
 export const adventure = [...wild, ...evolved];
 
+/** En qué se convierte cada una y desde qué nivel. */
+export const evolutions: Record<string, { into: string; level: number }> = {
+  hopkit: { into: 'harrowhare', level: 14 },
+};
+/** Nivel mínimo para salir a un mapa con esa criatura. */
+export const minLevel = (id: string) => Object.values(evolutions).find(e => e.into === id)?.level ?? 1;
+export const startLevel = 5;
+
 // Ajustes jugables del mapa 1. Los niveles los proporciona Tiled.
 export const settings = { inkHp:0.5, pocion:0.5, revivir:0.5 };
 export const encounters: Record<string,string[]> = teams;

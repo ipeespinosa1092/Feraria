@@ -4,10 +4,10 @@ import { rollIVs } from '../data/individuals';
 import { byId, maxCopies, drawWild, drawPack, type Collection, type Copy } from '../data/sobres';
 import { learnableAt, LEARN_RULES, movesBetween } from '../data/learnsets';
 import { getMove, isDamaging, MOVES, type MoveData } from '../data/moves';
-import { alphaMoves, bossMoves, adventure, encounters, settings, lineup, bossBoost, levelAt, thresholds, xpRules, squadLimit, leader } from '../data/trigales';
+import { alphaMoves, bossMoves, adventure, encounters, settings, lineup, bossBoost, levelAt, thresholds, xpRules, evolutions, minLevel, startLevel, squadLimit, leader } from '../data/trigales';
 import type { Dir } from './DirectionInput';
 
-export type Member = { copy:Copy; xp:number; fighter:Fighter };
+export type Member = { copy:Copy; xp:number; fighter:Fighter; later?:true }; // later: ha dicho «Ahora no» en esta vuelta
 export type Encounter = { key:string; kind:string; foes:Fighter[]; turn:number; switching?:boolean };
 export type Run = {
   team: Member[]; active:number; done:string[]; visited:string[];
@@ -21,6 +21,7 @@ export type Run = {
 export type Profile = {
   album:Collection; starter?:Copy; run?:Run; wins:number; sales:Copy[];
   ending?:'win'|'loss'; secured:number; lost:number;
+  evolving?:Copy[]; // al completar el mapa: copias que aún pueden dar su carta evolucionada
 };
 export const emptyProfile = ():Profile => ({
   album:{seen:[],copies:{},offer:[]},wins:0,sales:[],secured:0,lost:0,
@@ -61,11 +62,15 @@ export function species(id:string): CreatureData {
   return adventure.find(c=>c.id===id) ?? getCreature(id);
 }
 
-export function recruit(copy:Copy):Member {
-  const data = species(copy.id);
+function dataFor(id:string,shiny:boolean) {
+  const data = species(id);
   const stats = {...data.stats};
-  if(copy.shiny) for(const key of Object.keys(stats) as (keyof typeof stats)[]) stats[key]*=1.1;
-  return {copy,xp:0,fighter:createFighter({...data,stats},5,copy.iv)};
+  if(shiny) for(const key of Object.keys(stats) as (keyof typeof stats)[]) stats[key]*=1.1;
+  return {...data,stats};
+}
+
+export function recruit(copy:Copy):Member {
+  return {copy,xp:0,fighter:createFighter(dataFor(copy.id,copy.shiny),startLevel,copy.iv)};
 }
 
 function see(p:Profile,id:string) {
@@ -80,10 +85,11 @@ export function startRun(p:Profile, id:string, extras:Copy[], rng:Rng=Math.rando
     see(p,id);
   }
   const starter=p.album.copies[id][0];
-  const copies=[starter,...extras].filter((c,i,all)=>all.findIndex(other=>other.id===c.id)===i).slice(0,squadLimit);
+  const copies=[starter,...extras].filter((c,i,all)=>minLevel(c.id)<=startLevel && all.findIndex(other=>other.id===c.id)===i).slice(0,squadLimit);
   p.ending=undefined;
   p.secured=0;
   p.lost=0;
+  p.evolving=undefined;
   p.run={xpScale:2,wildIds:rollWild(rng),team:copies.map(recruit),active:0,done:[],visited:[],zone:'Z1',pending:[],items:{pocion:0,revivir:0}};
 }
 
@@ -120,7 +126,7 @@ export function openPack(p:Profile,key:string,size:1|2,rng:Rng=Math.random) {
 }
 
 export function canJoin(r:Run,copy:Copy) {
-  return r.team.length<squadLimit && !r.team.some(m=>m.copy.id===copy.id);
+  return r.team.length<squadLimit && !r.team.some(m=>m.fighter.data.id===copy.id);
 }
 
 export function chooseCard(r:Run,index:number) {
@@ -166,12 +172,71 @@ export function reserveSale(p:Profile,index:number) {
   p.sales.push(...copies.splice(index,1));
 }
 
+const same=(a:Copy,b:Copy)=>a.shiny===b.shiny && JSON.stringify(a.iv)===JSON.stringify(b.iv);
+const ownedCopy=(p:Profile,copy:Copy)=>p.album.copies[copy.id]?.find(c=>same(c,copy));
+
+/** Una copia solo da una carta evolucionada, aunque evolucione en cada vuelta. */
+export function owesCard(p:Profile,copy:Copy) {
+  const into=evolutions[copy.id]?.into;
+  return !!into && !ownedCopy(p,copy)?.evolved && !p.run?.pending.some(c=>c.id===into && same(c,copy));
+}
+
+export const evolvedCopy=(copy:Copy,level:number):Copy=>({id:evolutions[copy.id].into,iv:{...copy.iv},shiny:copy.shiny,level});
+
+/** Criaturas del equipo que evolucionan tras esta victoria. En la última del mapa esperan a subir al nivel máximo. */
+export function readyToEvolve(r:Run,gains:ReturnType<typeof growth>) {
+  const fight=r.fight!;
+  if((fight.kind==='jefe'||fight.kind==='lider') && fight.foes.length===1) return [];
+  const present=new Set(r.team.map(m=>m.fighter.data.id));
+  return r.team.flatMap((m,i)=>{
+    const next=evolutions[m.fighter.data.id];
+    if(!next || m.later || gains[i].level<next.level || present.has(next.into)) return [];
+    present.add(next.into);
+    return [i];
+  });
+}
+
+/** Ataques que la forma nueva ya debería saber y la anterior no aprende. */
+export function evolutionMoves(id:string,level:number) {
+  const before=learnableAt(id,level);
+  return learnableAt(evolutions[id].into,level).filter(m=>!before.includes(m)).map(getMove);
+}
+
+/** Ocupa el mismo sitio, con su nivel, sus ataques y la misma parte de vida. */
+function evolve(p:Profile,m:Member) {
+  const f=m.fighter;
+  const {into}=evolutions[f.data.id];
+  const next=createFighter(dataFor(into,m.copy.shiny),f.level,f.ivs);
+  if(owesCard(p,m.copy)) p.run!.pending.push(evolvedCopy(m.copy,f.level));
+  see(p,into);
+  m.fighter={...f,data:next.data,maxHp:next.maxHp,hp:f.hp>0?Math.max(1,Math.round(next.maxHp*f.hp/f.maxHp)):0};
+}
+
+/** Al completar el mapa: la carta nueva va directa al álbum. */
+export function evolveCard(p:Profile,accept:boolean) {
+  const copy=p.evolving?.shift();
+  if(!p.evolving?.length) p.evolving=undefined;
+  if(!copy || !accept) return;
+  const card=evolvedCopy(copy,levelAt(Infinity));
+  (p.album.copies[card.id]??=[]).unshift(card);
+  see(p,card.id);
+  p.secured++;
+  const original=ownedCopy(p,copy);
+  if(original) original.evolved=true;
+}
+
 export function secure(p:Profile) {
   const r=p.run!;
   for(const copy of r.pending) {
     const list=p.album.copies[copy.id]??=[];
     list.unshift(copy);
     p.secured++;
+  }
+  // La original queda marcada cuando su carta evolucionada ya está a salvo.
+  for(const copy of r.pending) {
+    const from=Object.keys(evolutions).find(id=>evolutions[id].into===copy.id);
+    const original=from && ownedCopy(p,{...copy,id:from});
+    if(original) original.evolved=true;
   }
   r.pending=[];
 }
@@ -242,17 +307,17 @@ export function teach(r:Run,i:number,ids:string[]) {
   return true;
 }
 
-export type TurnChoices = { gains?: ReturnType<typeof growth>; replacement?: number };
+export type TurnChoices = { gains?: ReturnType<typeof growth>; replacement?: number; evolve?: number[]; later?: number[] };
 
 function gain(m:Member, choice: ReturnType<typeof growth>[number]) {
   m.xp = choice.xp;
   const f=m.fighter;
+  f.moves=choice.moves;
   if(choice.level===f.level) return;
   const next=createFighter(f.data,choice.level,f.ivs);
   if(f.hp>0) f.hp+=next.maxHp-f.maxHp;
   f.maxHp=next.maxHp;
   f.level=choice.level;
-  f.moves=choice.moves;
 }
 
 /** Tras cada turno, tanto en el juego como en el simulador. */
@@ -270,6 +335,8 @@ export function finishTurn(p:Profile,b:Battle,events:BattleEvent[], choices:Turn
     fight.foes.shift();
     const gains = choices.gains!;
     r.team.forEach((m,i)=>gain(m,gains[i]));
+    for(const i of choices.evolve??[]) evolve(p,r.team[i]);
+    for(const i of choices.later??[]) r.team[i].later=true;
   }
   if(b.player.hp<=0) {
     if(!r.team.some(m=>m.fighter.hp>0)) {
@@ -291,10 +358,13 @@ export function finishTurn(p:Profile,b:Battle,events:BattleEvent[], choices:Turn
   r.notice='¡Victoria!  '+lead.data.name+' · Nv. '+lead.level+' · '+lead.hp+'/'+lead.maxHp+' PS';
   if(fight.kind==='jefe' || fight.kind==='lider') {
     secure(p);
+    const top=levelAt(Infinity);
     for(const {copy} of r.team) {
-      const owned=p.album.copies[copy.id]?.find(c=>c.shiny===copy.shiny && JSON.stringify(c.iv)===JSON.stringify(copy.iv));
-      if(owned) owned.level=levelAt(Infinity);
+      const next=evolutions[copy.id];
+      for(const owned of [ownedCopy(p,copy),next && ownedCopy(p,{...copy,id:next.into})]) if(owned) owned.level=top;
     }
+    const waiting=r.team.map(m=>m.copy).filter(c=>top>=evolutions[c.id]?.level && owesCard(p,c));
+    p.evolving=waiting.length?waiting:undefined;
     p.wins++;
     p.ending='win';
     p.run=undefined;

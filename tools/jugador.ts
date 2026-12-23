@@ -5,7 +5,7 @@ import { Battle, calcDamage, usesLeft, type Fighter } from '../src/battle/Battle
 import { isDamaging, type MoveData } from '../src/data/moves';
 import { LEARN_RULES } from '../src/data/learnsets';
 import { tiledProps, doorsOf, type ZoneMapData } from '../src/world/zoneMap';
-import { battleFor, beginFight, camp, chooseCard, finishTurn, growth, reward, openPack, restAtAlpha,
+import { battleFor, beginFight, camp, chooseCard, finishTurn, growth, readyToEvolve, reward, openPack, restAtAlpha,
   switchTo, useItem, type Profile, type Props, type Run } from '../src/world/partida';
 
 export type Style = 'prudente' | 'directo';
@@ -122,7 +122,7 @@ export function playFight(p: Profile, rng: Rng, style: Style) {
       r.fight.foes[0] = b.enemy;
       replacement = choose(r, false, false, rng);
     }
-    finishTurn(p, b, events, { gains, replacement });
+    finishTurn(p, b, events, { gains, replacement, evolve: gains && readyToEvolve(r, gains) });
   }
 }
 

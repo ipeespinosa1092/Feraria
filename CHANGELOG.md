@@ -14,6 +14,13 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (evolución)
+- Hopkit evoluciona a Harrowhare a nivel 14, también a mitad de combate y desde la reserva. Escena propia que se puede saltar, con «Evolucionar» o «Ahora no».
+- La carta de Harrowhare hereda los valores de Hopkit, que se conserva. Hay que asegurarla. Cada copia solo da una. Al completar el mapa salen las evoluciones pendientes.
+- Al preparar equipo, Harrowhare aparece en gris: «Desde nivel 14».
+- Sprite y animación de Harrowhare, sin el fondo blanco que tenía encerrado entre las orejas y el lomo (`tools/importar-album.mjs` lo quita al importar).
+- Archivos: `src/ui/evolucion.ts`, `src/world/partida.ts`, `src/data/trigales.ts`, `src/scenes/BattleScene.ts`. Ensayo: `?dev=1&combate=evolucion`.
+
 ## 2026-12-23 — Claude (menú de Equipo)
 
 - Al pulsar una criatura en Pausa → Equipo salen Carta, Ataques y Mover. Mover cambia su sitio con otra, y la primera es la líder.
