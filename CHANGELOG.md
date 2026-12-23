@@ -14,6 +14,9 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (propuesta del paso 7)
+- `docs/PASO_07.md`: propuesta de tokens, tienda, medidor de la mítica y eventos. Sin programar, a la espera del OK de Felipe.
+
 ## 2026-12-23 — Claude (paso 6: rangos y habilidades)
 - La criatura que vence gana puntos de rango para su especie. Al subir, mejora un 5 % en las cuatro estadísticas y gana una habilidad. Sale un aviso con su carta al terminar el combate.
 - Las 36 habilidades actúan en combate, con un rótulo corto sobre la criatura.
