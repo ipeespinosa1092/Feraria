@@ -10,11 +10,14 @@ import { getMove, type MoveData } from '../data/moves';
 import { CREATURES } from '../data/creatures';
 import { ABILITY_RANKS, ABILITIES, abilityIds, type Rank } from '../data/abilities';
 import { nextRank, RANK_RULES, rankIndex, rankMul, rankOf } from '../data/ranks';
+import { isFreed, rankFor, transform, transformValue, type Profile } from '../world/partida';
 import './album.css';
 import { playOpening } from './apertura';
 
 const storage = 'feraria.sobres.prueba.v1';
 const art = (id: string) => 'assets/ilustraciones/' + id + '.png';
+/** Ilustraciones con fondo claro: en rango S se usa su recorte (tools/recortar-ilustraciones.mjs). */
+const papers = ['axozap', 'bouldrino', 'creddie', 'cuprynx', 'glidelon', 'leafis', 'sheafy', 'tidlet'];
 const icon = (type: string) => '<img alt="' + type + '" src="assets/tipos/' + type + '.png">';
 const number = (c: Card) => '#' + String(catalogue.indexOf(c) + 1).padStart(3, '0');
 const labels: Record<string,string> = { comun:'Común', rara:'Rara', epica:'Épica', mitica:'Mítica', inicial:'Inicial', legendaria:'Legendaria' };
@@ -54,8 +57,16 @@ export function face(c: Card, copy?: Copy, carried?: MoveData[], rank: Rank = 'D
     <strong>${escape(c.name)}</strong><span>${c.types.map(icon).join('')}<small class="rank" data-rank="${rank}">${rank}</small></span></span>`;
   const foot = `<span class="foot">${number(c)} <b>${copy?.shiny ? '✦ ' : ''}${labels[c.rarity]}</b> Etapa ${c.stage}/${c.stages}</span>`;
   return `<span data-rarity="${c.rarity}" class="card ${copy?.shiny ? 'shine' : ''}${rank === 'S' ? ' full' : ''}" style="--type:${color}">
-    <span class="face">${identity}<span class="illustration"><img src="${art(c.id)}" alt=""></span><span class="stats">${tiles}</span>${foot}</span>
+    <span class="face">${identity}<span class="illustration"><img src="${rank === 'S' && papers.includes(c.id) ? 'assets/recortes/' + c.id + '.png' : art(c.id)}" alt=""></span><span class="stats">${tiles}</span>${foot}</span>
     <span class="face back">${identity}<span class="attacks">${moves}</span>${foot}</span></span>`;
+}
+
+/** Aviso si una copia es shiny o tiene los mejores valores de su especie. */
+export function valuable(copy: Copy, copies: Copy[]) {
+  const total = (c: Copy) => c.iv.hp + c.iv.attack + c.iv.defense + c.iv.speed;
+  const best = copies.every(c => c === copy || total(c) < total(copy));
+  const what = copy.shiny ? 'es shiny' : best ? 'es la que tiene mejores valores' : '';
+  return what ? '<p class="note"><b>Ojo: esta copia ' + what + '.</b></p>' : '';
 }
 
 /** Lo que falta para el rango siguiente y las cuatro habilidades, con las que aún no tiene en gris. */
@@ -101,7 +112,10 @@ export function wrapper(size: number) {
     <b>${pair ? 'Elección' : 'Individual'}</b><span>${pair ? 'Elige 1 de 2' : '1 carta'}</span></button>`;
 }
 
-export function openAlbum(onClose: () => void, real?: Collection, creddieFree = false) {
+export function openAlbum(onClose: () => void, adventureProfile?: Profile) {
+  const real = adventureProfile?.album;
+  const creddieFree = !!adventureProfile && isFreed(adventureProfile);
+  const rankOfCard = (id: string): Rank => adventureProfile ? rankFor(adventureProfile, id) : 'D';
   if (document.querySelector('.collection:not(.adventure)')) return;
   const dialog = document.createElement('dialog');
   dialog.className = 'collection';
@@ -175,7 +189,7 @@ export function openAlbum(onClose: () => void, real?: Collection, creddieFree = 
         if (!c) return '<span></span>';
         const copies = album.copies[c.id] ?? [];
         if (!preview && !album.seen.includes(c.id)) return '<span class="blank">' + number(c) + '</span>';
-        return `<button aria-label="${escape(c.name)}" class="${!preview && !copies.length ? 'gray' : ''}" data-card="${c.id}">${face(c,copies[0])}
+        return `<button aria-label="${escape(c.name)}" class="${!preview && !copies.length ? 'gray' : ''}" data-card="${c.id}">${face(c,copies[0],undefined,rankOfCard(c.id))}
           ${copies.length > 1 ? '<i>×' + copies.length + '</i>' : ''}</button>`;
       }).join('');
       return '<div class="leaf '+(side?'right':'left')+'">' + slots + '</div>';
@@ -238,24 +252,39 @@ export function openAlbum(onClose: () => void, real?: Collection, creddieFree = 
     turn(dx < 0 ? 1 : -1);
   };
 
-  function detail(id: string, index = 0) {
+  function detail(id: string, index = 0, note = '') {
     screen = 'detail';
     const c = byId.get(id)!;
     const copies = album.copies[id] ?? [];
     const copy = copies[index];
-    render(escape(c.name), flipper(face(c,copy).replace('class="illustration"',real && !creddieFree && id==='creddie' && !copy?'class="illustration shaded"':'class="illustration"')) + `<div><b>${c.types.join(' · ')} · ${labels[c.rarity]}</b>
+    const worth = adventureProfile ? transformValue(adventureProfile, id, index) : 0;
+    render(escape(c.name), flipper(face(c,copy,undefined,copies.length ? rankOfCard(id) : 'D').replace('class="illustration"',real && !creddieFree && id==='creddie' && !copy?'class="illustration shaded"':'class="illustration"')) + `<div>${note ? '<p class="note" role="status">' + note + '</p>' : ''}<b>${c.types.join(' · ')} · ${labels[c.rarity]}</b>
       <p>${copy ? 'Copia ' + (index+1) + ' de ' + copies.length : preview ? 'Vista previa' : 'Vista · Sin conseguir'}</p>
       ${copy ? '<small>Valores individuales</small><p>' + stats(copy) + '</p>' : ''}
       ${copies.length > 1 ? copies.map((_,i)=>action('copy-'+i,String(i+1),i===index)).join(' ') : ''}
       <p><small>Toca la carta para girarla</small></p>
       ${index ? action('active','Usar esta copia') : ''}
-      </div>`,action('book','Volver al álbum'));
+      ${adventureProfile && copies.length > 1 ? action('ask-transform',worth ? 'Transformar · +' + worth.toLocaleString('es-ES') + ' puntos' : 'Está en tu equipo',!worth) : ''}
+      </div>${adventureProfile && copies.length ? rankInfo(id, adventureProfile.ranks[id] ?? 0) : ''}`,action('book','Volver al álbum'));
     dialog.dataset.id = id;
     selected = index;
+  }
+  /** Transformar no se puede deshacer: se pregunta antes y se avisa si la copia es mejor que las demás. */
+  function askTransform() {
+    const id = dialog.dataset.id!;
+    const copies = album.copies[id];
+    const copy = copies[selected];
+    const worth = transformValue(adventureProfile!, id, selected);
+    if (!worth) return;
+    screen = 'replace';
+    render('¿Transformar esta copia?', `<div><b>${escape(byId.get(id)!.name)} · ${stats(copy)}</b>
+      <p>La carta desaparece y su especie gana ${worth.toLocaleString('es-ES')} puntos de rango. No se puede deshacer.</p>${valuable(copy, copies)}</div>`,
+      action('keep-copy','Cancelar') + action('transform','Transformar'));
   }
   function back() {
     if (opening) return;
     if (screen === 'detail') book();
+    else if (adventureProfile && screen === 'replace') detail(dialog.dataset.id!, selected);
     else if (screen === 'replace' || screen === 'odds' || screen === 'reset') packs();
     else dialog.close();
   }
@@ -281,6 +310,15 @@ export function openAlbum(onClose: () => void, real?: Collection, creddieFree = 
     else if (go === 'prev' || go === 'next') turn(go === 'prev' ? -1 : 1);
     else if (go?.startsWith('remove-')) take(selected,Number(go.slice(7)));
     else if (go?.startsWith('copy-')) detail(dialog.dataset.id!,Number(go.slice(5)));
+    else if (go === 'ask-transform') askTransform();
+    else if (go === 'keep-copy') detail(dialog.dataset.id!, selected);
+    else if (go === 'transform') {
+      const id = dialog.dataset.id!;
+      const before = rankOfCard(id);
+      const gained = transform(adventureProfile!, id, selected);
+      const rank = rankOfCard(id);
+      detail(id, 0, rank !== before ? '¡Sube a rango ' + rank + '!' : '+' + gained.toLocaleString('es-ES') + ' puntos de rango');
+    }
     else if (go === 'active') {
       const id = dialog.dataset.id!;
       const copies = album.copies[id];

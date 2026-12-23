@@ -4,7 +4,7 @@ import { readCopy, writeCopy, type Backup } from './copia';
 // La partida normal y las pruebas con salto de zona nunca comparten recompensas.
 const key = 'feraria.mapa1.v1' + (new URLSearchParams(location.search).get('dev')==='1' ? '.dev' : '');
 const demo = new URLSearchParams(location.search).get('combate') ?? '';
-export const rehearsal = import.meta.env.DEV && ['experiencia','evolucion','relevo','paseo'].includes(demo);
+export const rehearsal = import.meta.env.DEV && ['experiencia','evolucion','rangos','relevo','paseo'].includes(demo);
 let memory: Profile | undefined = rehearsal ? emptyProfile() : undefined;
 let failed = false;
 function warn() {

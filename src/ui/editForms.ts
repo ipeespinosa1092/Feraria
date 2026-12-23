@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { ABILITIES, ABILITY_RANKS, ALL_ABILITIES, CREATURE_ABILITIES, abilityHolders } from '../data/abilities';
 import { getCreature, STAT_TOTAL, statTotal } from '../data/creatures';
+import { adventure } from '../data/trigales';
 import { commit, editedList, exportText, isEdited, KIND_NAMES, revert, revertAll, type EditKind } from '../data/edits';
 import { DISC_TYPES, LEARN_RULES, LEARNSETS } from '../data/learnsets';
 import { ALL_MOVES, MOVES, type MoveData, type StatChange, type StatusId } from '../data/moves';
@@ -51,6 +52,39 @@ const resetRow = (label: string, kinds: [EditKind, string][], after: () => void)
   },
 });
 
+/** Las cuatro habilidades de una criatura; al tocar una se elige otra. */
+function abilityRows(form: Parameters<FormData['build']>[0], id: string, name: string): RowSpec[] {
+  const abil = CREATURE_ABILITIES[id];
+  return ABILITY_RANKS.map((rank, k) => {
+    const a = abil[k] ? ABILITIES[abil[k]!] : null;
+    return {
+      kind: 'action',
+      label: `Rango ${rank}: ${a ? a.name : '— ninguna —'}`,
+      sub: a?.description ?? 'Toca para elegir',
+      edited: isEdited('abilities', id),
+      onTap: () =>
+        PickerScene.open(form.scene, {
+          title: `${name} · rango ${rank}`,
+          options: [{ id: null, label: '— Ninguna —' }, ...ALL_ABILITIES.map((x) => ({ id: x.id, label: x.name, sub: x.description }))],
+          onPick: (pick) => {
+            abil[k] = pick;
+            commit('abilities', id);
+            form.rebuild();
+          },
+        }),
+    };
+  });
+}
+
+/** Habilidades de las criaturas del mapa 1, que no tienen ficha propia en la Enciclopedia. */
+export function mapAbilitiesForm(back: BackTo): FormData {
+  return {
+    title: 'Habilidades del mapa 1',
+    back,
+    build: (form) => adventure.flatMap((c) => [c.name, ...abilityRows(form, c.id, c.name)]),
+  };
+}
+
 // ---------------- Criatura ----------------
 export function creatureForm(id: string, back: BackTo): FormData {
   const c = getCreature(id);
@@ -84,27 +118,7 @@ export function creatureForm(id: string, back: BackTo): FormData {
             : `Total ${total}, y todas deben sumar ${STAT_TOTAL}: ${total > STAT_TOTAL ? 'quita' : 'añade'} ${Math.abs(total - STAT_TOTAL)} en alguna stat.`,
       });
 
-      rows.push('Habilidades (una nueva en cada rango)');
-      const abil = CREATURE_ABILITIES[id];
-      ABILITY_RANKS.forEach((rank, k) => {
-        const a = abil[k] ? ABILITIES[abil[k]!] : null;
-        rows.push({
-          kind: 'action',
-          label: `Rango ${rank}: ${a ? a.name : '— ninguna —'}`,
-          sub: a?.description ?? 'Toca para elegir',
-          edited: isEdited('abilities', id),
-          onTap: () =>
-            PickerScene.open(form.scene, {
-              title: `${c.name} · rango ${rank}`,
-              options: [{ id: null, label: '— Ninguna —' }, ...ALL_ABILITIES.map((x) => ({ id: x.id, label: x.name, sub: x.description }))],
-              onPick: (pick) => {
-                abil[k] = pick;
-                commit('abilities', id);
-                form.rebuild();
-              },
-            }),
-        });
-      });
+      rows.push('Habilidades (una nueva en cada rango)', ...abilityRows(form, id, c.name));
 
       rows.push(`Discos: su tipo (${c.type}), ${LEARN_RULES.discTypeForAll} y estos dos`);
       const dt = DISC_TYPES[id];
@@ -406,7 +420,7 @@ export function abilityForm(id: string, back: BackTo): FormData {
         },
         {
           kind: 'info',
-          label: 'Su efecto en combate se programará cuando existan los rangos; de momento solo se describe.',
+          label: 'Aquí se cambian el nombre y el texto. Lo que hace en combate se cambia con Claude.',
         },
         resetRow('Deshacer los cambios de esta habilidad', [['ability', id]], form.rebuild),
       ];
@@ -418,7 +432,7 @@ export function abilityForm(id: string, back: BackTo): FormData {
 function nameOf(kind: EditKind, id: string): string {
   if (kind === 'move') return MOVES[id]?.name ?? id;
   if (kind === 'ability') return ABILITIES[id]?.name ?? id;
-  return getCreature(id).name;
+  return (adventure.find((c) => c.id === id) ?? getCreature(id)).name;
 }
 
 export function changesForm(back: BackTo): FormData {

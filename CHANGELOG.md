@@ -14,6 +14,17 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (paso 6: rangos y habilidades)
+- La criatura que vence gana puntos de rango para su especie. Al subir, mejora un 5 % en las cuatro estadísticas y gana una habilidad. Sale un aviso con su carta al terminar el combate.
+- Las 36 habilidades actúan en combate, con un rótulo corto sobre la criatura.
+- Álbum y Equipo → Carta: puntos que faltan para el rango siguiente y las cuatro habilidades.
+- «Transformar» gasta una carta repetida a cambio de puntos. También al pasar de cinco copias.
+- En rango S la carta es full-art, con Los trigales de fondo. Ocho ilustraciones tenían fondo blanco: se usa un recorte aparte (`tools/recortar-ilustraciones.mjs`) y las originales no cambian.
+- Enciclopedia → Habilidades: se pueden cambiar las de las criaturas del mapa 1.
+- Partidas y copias anteriores: se abren igual, con todo en rango D.
+- Pruebas: `tools/comprobar-rangos.ts`. Ensayos: `?dev=1&combate=rangos` y `?dev=1&combate=paseo&rango=S`.
+- Pendiente: publicar. El fondo de la carta full-art será el de cada mapa cuando haya más mapas.
+
 ## 2026-12-23 — Claude (propuesta del paso 6)
 - `docs/PASO_06.md`: propuesta de rangos y habilidades. Sin programar, a la espera del OK de Felipe.
 

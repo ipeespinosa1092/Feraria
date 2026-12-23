@@ -24,6 +24,7 @@ export class HpPanel extends Phaser.GameObjects.Container {
   private badgeBg: Phaser.GameObjects.Graphics;
   private badgeText: Phaser.GameObjects.Text;
   private status: StatusId | null = null;
+  private rank = '';
   private badgeGeom = { x: 0, y: 0, fs: 12 };
 
   constructor(scene: Phaser.Scene, name: string, type: TypeId, level: number, hp: number, maxHp: number, showHp = true, private dark = false) {
@@ -91,6 +92,11 @@ export class HpPanel extends Phaser.GameObjects.Container {
     this.redrawBadge();
   }
 
+  setRank(rank: string) {
+    this.rank = ' · ' + rank;
+    this.levelText.setText(this.levelText.text + this.rank);
+  }
+
   setExperience(xp: number) {
     this.xpRatio = xpFraction(xp);
     this.drawXp();
@@ -118,7 +124,7 @@ export class HpPanel extends Phaser.GameObjects.Container {
           onComplete: () => resolve(),
         });
       });
-      this.levelText.setText('Nv. ' + levelAt(stop));
+      this.levelText.setText('Nv. ' + levelAt(stop) + this.rank);
       this.setExperience(stop);
     }
   }

@@ -1,5 +1,7 @@
 import { profile, rehearsal } from '../world/guardado';
-import { startRun,beginFight } from '../world/partida';
+import { startRun,beginFight,refreshRanks } from '../world/partida';
+import type { Rank } from '../data/abilities';
+import { RANK_RULES } from '../data/ranks';
 import { rollIVs } from '../data/individuals';
 import { createFighter } from '../battle/Battle';
 import Phaser from 'phaser';
@@ -32,6 +34,15 @@ export class TitleScene extends Phaser.Scene {
       const allies=demo==='paseo' && query.has('seis') ?
         ['acornet','falkryo','rakkit','chickling','axozap'] : demo==='evolucion' ? ['hopkit','axozap'] : ['falkryo','axozap'];
       startRun(p,'pyrewt',allies.map(id=>({id,iv:rollIVs(),shiny:false})));
+      if(demo==='rangos' || query.has('rango')) { // ?rango=C|B|A|S pone así a todo el equipo; sin él, el primer combate sube a C
+        const rank=query.get('rango') as Rank | null;
+        for(const {copy} of p.run!.team) {
+          p.ranks[copy.id]=rank?RANK_RULES.need[rank]??0:235;
+          p.album.copies[copy.id]=[copy,...[3,9].map(n=>({...copy,iv:{hp:n,attack:n,defense:n,speed:n}}))];
+          if(!p.album.seen.includes(copy.id)) p.album.seen.push(copy.id);
+        }
+        refreshRanks(p);
+      }
       if(demo==='paseo'){
         const r=p.run!;
         r.items={pocion:2,revivir:1};
@@ -52,7 +63,8 @@ export class TitleScene extends Phaser.Scene {
         lead.xp=2700;
         lead.fighter=createFighter(lead.fighter.data,11,lead.copy.iv);
         run.fight!.foes[0].hp=1;
-      } else lead.fighter.hp=1;
+      } else if(demo==='rangos' && !query.has('rango')) run.fight!.foes.forEach(f=>f.hp=1);
+      else if(demo!=='rangos') lead.fighter.hp=1;
       this.scene.start('Battle',{campaign:true});
       return;
     }

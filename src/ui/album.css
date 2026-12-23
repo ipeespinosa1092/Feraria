@@ -121,3 +121,35 @@
 .collection .illustration.shaded img{filter:brightness(0) drop-shadow(0 0 5px #000);animation:veil 2s ease-in-out infinite alternate}
 @keyframes veil{to{opacity:.82}}
 @media(prefers-reduced-motion:reduce){.collection .illustration.shaded img{animation:none}}
+
+/* Rango: barra, puntos y habilidades junto a la carta */
+.collection section>.rank-info{flex:0 1 21em;text-align:left;max-height:100%;overflow:auto;background:#fff;border:1px solid #dedacc;border-radius:.9em;padding:.7em .9em;color:var(--ink);font-size:clamp(11px,3.1cqh,16px);line-height:1.3;touch-action:pan-y}
+.collection .rank-info p{display:flex;justify-content:space-between;align-items:baseline;gap:1em;margin:0}
+.collection .rank-info p b{font-size:1.25em}
+.collection .rank-info progress{width:100%;height:.7em;accent-color:#d39725;margin:.35em 0 .1em}
+.collection .rank-info ul{list-style:none;margin:0;padding:0}
+.collection .rank-info li{display:flex;gap:.7em;align-items:flex-start;padding:.45em 0;border-top:1px solid #e9e5da}
+.collection .rank-info li:first-child{border:0}
+.collection .rank-info li i{position:static;flex:none;display:grid;place-items:center;width:1.75em;height:1.75em;padding:0;border-radius:50%;background:#d39725;color:#fff;font-style:normal;font-weight:700}
+.collection .rank-info li b{display:block}
+.collection .rank-info li.locked{color:#77736a}
+.collection .rank-info li.locked i{background:#a9a59b}
+.collection .note{color:#8a4b12}
+.collection.adventure .spare{flex-direction:column}
+.collection .sale [aria-pressed=true]{outline:3px solid #d39725}
+@media(orientation:portrait){
+  .collection section:has(>.rank-info){flex-wrap:wrap;overflow:auto;align-content:flex-start}
+  .collection section:has(>.rank-info)>.flipper{height:min(46cqh,70cqw)}
+  .collection section>.rank-info{flex:1 1 100%;max-height:none;font-size:clamp(12px,2vh,17px)}
+}
+
+/* Rango S: la ilustración ocupa la carta entera sobre el fondo de su mapa */
+.collection .full>.face:not(.back){background:var(--type)}
+.collection .full>.face:not(.back)>*{z-index:1}
+.collection .full>.face>.illustration{position:absolute;inset:0;z-index:0;border:0;border-radius:0;background:linear-gradient(#0006,transparent 24%,transparent 58%,#0008),url(/assets/fondos/TrigalMolino.png) 30% center/cover}
+.collection .full>.face>.illustration img{width:112%;height:74%;top:9%}
+.collection .full>.face>.identity{grid-row:1}
+.collection .full>.face>.stats{grid-row:3}
+.collection .full>.face>.foot{grid-row:4;background:#0009}
+.collection .full>.face:not(.back) .stat{background:#101c25b8}
+.collection .full .identity>span .rank{color:#ffe28a;font-size:6.4cqw;margin-top:1.2cqw;text-shadow:0 0 .8cqw #000,0 0 .8cqw #000}

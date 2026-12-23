@@ -5,12 +5,12 @@ import { getMove, isDamaging, type MoveData } from '../data/moves';
 import { TYPES } from '../data/types';
 import { LEARN_RULES } from '../data/learnsets';
 import { BATTLE_UI } from '../data/battleConfig';
-import { rankFor, evolveCard, evolvedCopy, isFreed, canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, teach, teachable, canSwap, swapPlaces, teamOrder, type Profile, type Run } from '../world/partida';
+import { rankFor, transform, transformValue, evolveCard, evolvedCopy, isFreed, canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, teach, teachable, canSwap, swapPlaces, teamOrder, type Profile, type Run } from '../world/partida';
 import { profile, save, resetAdventure, loadCopy, previousCopy } from '../world/guardado';
 import { readCopy, writeCopy, type Backup } from '../world/copia';
 import { ABILITY_RANKS, ABILITIES, abilityIds, type Rank } from '../data/abilities';
 import { rankIndex } from '../data/ranks';
-import { face, flip, flipper, openAlbum, rankInfo, stats, wrapper } from './album';
+import { face, flip, flipper, openAlbum, rankInfo, stats, valuable, wrapper } from './album';
 import './aventura.css';
 import { playOpening } from './apertura';
 import { evolutionStage, playEvolution } from './evolucion';
@@ -75,7 +75,7 @@ function panel(scene:Phaser.Scene,view:()=>View,click:Click,escape?:string) {
 }
 
 function showCollection(refresh:()=>void) {
-  openAlbum(()=>{save();refresh();},profile().album,isFreed(profile()));
+  openAlbum(()=>{save();refresh();},profile());
 }
 
 export function newGamePanel(scene:Phaser.Scene,cancel=()=>{}) {
@@ -436,6 +436,7 @@ export function rankPanel(scene:Phaser.Scene,after:()=>void) {
     close();
     rankPanel(scene,after);
   },'done');
+  document.querySelector<HTMLButtonElement>('.adventure [data-go=done]')?.focus({preventScroll:true});
 }
 
 export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void,start='main',chosen?:number) {
@@ -572,15 +573,27 @@ export function resolveCopies(scene:Phaser.Scene,done:()=>void):boolean {
   const p=profile();
   const copies=excess(p);
   if(!copies) return false;
-  panel(scene,()=>({
-    title:species(copies[0].id).name+' · Elige una copia para vender',
-    body:'<div class="sale">'+copies.map((c,i)=>button(String(i),'Nv. '+(c.level??5)+' · '+stats(c))).join('')+'</div>',
-    foot:'La copia quedará apartada hasta que se fije el precio de venta.',
-  }),(id,close)=>{
-    reserveSale(p,Number(id));
+  const id=copies[0].id;
+  let picked=-1;
+  panel(scene,()=>{
+    const worth=picked<0?0:transformValue(p,id,picked);
+    return {title:species(id).name+' · Solo caben '+maxCopies+' copias',style:'spare',
+      body:'<div class="sale">'+copies.map((c,i)=>button(String(i),'Nv. '+(c.level??5)+' · '+stats(c)).replace('<button','<button aria-pressed="'+(i===picked)+'"')).join('')+'</div>'+
+        (picked<0?'':valuable(copies[picked],copies)),
+      foot:picked<0?'Elige la copia que sobra':button('sell','Apartar para vender')+
+        button('transform',worth?'Transformar · +'+worth.toLocaleString('es-ES')+' puntos de rango':'Está en tu equipo',!worth)};
+  },(action,close,refresh)=>{
+    if(action!=='sell' && action!=='transform') {
+      picked=Number(action);
+      refresh();
+      document.querySelector<HTMLButtonElement>('dialog .sale [aria-pressed="true"]')?.focus({preventScroll:true});
+      return;
+    }
+    if(action==='sell') reserveSale(p,picked);
+    else if(!transform(p,id,picked)) return;
     save();
     close();
-    if(!resolveCopies(scene,done)) done();
+    rankPanel(scene,()=>{ if(!resolveCopies(scene,done)) done(); });
   });
   return true;
 }

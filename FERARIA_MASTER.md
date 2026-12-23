@@ -15,7 +15,9 @@ Para cambios posteriores, consultar `CHANGELOG.md` y el historial local.
 
 **Copia de trabajo.** Abre la carpeta local `C:\Users\ipees\Desktop\FERARIA\juego`. Antes de guardar este traspaso había seis commits locales por delante de la referencia local de GitHub, desde `166b3e4` hasta `ae59aef`. El traspaso añade uno de documentación. No reemplaces la carpeta con una descarga de GitHub. Queda fuera del historial `recursos/vistas/equipo.html`, maqueta previa de tarjetas. Consérvala aparte del juego. Subir a main publica en Pages, solo si Felipe lo pide.
 
-**Desde el 23-12-2026 (paso 5, publicado):** 144 ataques con usos por combate, menú de Equipo con Carta, Ataques y Mover, experiencia según el rival y evolución de Hopkit a Harrowhare. Detalle en `CHANGELOG.md`. Rangos y habilidades quedan para otro paso.
+**Desde el 23-12-2026 (paso 5, publicado):** 144 ataques con usos por combate, menú de Equipo con Carta, Ataques y Mover, experiencia según el rival y evolución de Hopkit a Harrowhare. Detalle en `CHANGELOG.md`. 
+
+**Desde el 23-12-2026 (paso 6, terminado en el PC, sin publicar):** rangos por especie, transformar cartas repetidas, las 36 habilidades en combate y carta full-art en rango S. Reglas en `docs/REGLAS.md`, sección 5. Comprobación: `node tools/run-sim.mjs comprobar-rangos`.
 
 ### Qué puede probar Felipe ahora
 
@@ -30,7 +32,7 @@ Para cambios posteriores, consultar `CHANGELOG.md` y el historial local.
 
 1. **Validar dificultad antes de retocar valores.** Comparar la primera vuelta con las repeticiones, el nivel alcanzado al luchar contra casi todo y el coste del Alfa. La ampliación del equipo facilitó mucho el final. Ver la comparación reproducible en [MAPA1_RESULTADOS](docs/MAPA1_RESULTADOS.md). No se aumentó la dificultad después de esa prueba. Revisar también diferencias entre iniciales y jugar con cambios tácticos.
 2. **Revisar el catálogo y lo provisional con Felipe.** Falta la épica en el conjunto actual del mapa 1. Confirmar pesos, medidor de mítica y protección de mala racha, venta de copias y economía. Revisar equipos, ataques por tipo, curva de experiencia, refuerzos, objetos y descanso antes del Alfa en `src/data/trigales.ts`, `src/data/encuentros.json`, `src/data/sobres.ts` y `src/world/partida.ts`. El entrenador usa el dibujo del rival y tiene nombre y equipo provisionales.
-3. **Progresión pendiente.** Contrastar la selección inicial actual con el plan de liberaciones y la propuesta de Ferin en `docs/FERIN.md`. Reordenar familias del álbum según la planificación actual cuando se acuerde. Quedan evoluciones jugables, rangos, habilidades con efecto, tipos secundarios, usos limitados, golpe de emergencia, discos, eventos y tienda. Consultar el estado de cada decisión en REGLAS antes de construirla.
+3. **Progresión pendiente.** Contrastar la selección inicial actual con el plan de liberaciones y la propuesta de Ferin en `docs/FERIN.md`. Reordenar familias del álbum según la planificación actual cuando se acuerde. Quedan el resto de evoluciones, tipos secundarios, discos, eventos y tienda. Consultar el estado de cada decisión en REGLAS antes de construirla.
 4. **Persistencia y acabado.** Exportar e importar la aventura ya funciona (sección 11); falta probar el menú de compartir en los móviles y tabletas reales. Probar restauración tras cierres, partidas anteriores y cambios de versión, y revisar movimiento y rendimiento en los móviles y tabletas reales de Felipe. Quedan sonido y música. Los mapas posteriores y el arte pendiente de la Estirpe requieren su propio paso.
 
 ### Pruebas que permiten continuar sin perder la partida
@@ -150,7 +152,7 @@ Según el inventario del 19-12-2026, las carpetas hermanas estaban casi vacías 
 | `aprendizaje.csv` | Qué ataque aprende cada criatura y a qué nivel (90 filas). Nivel 5 = ataques iniciales. |
 | `discos.csv` | **24 discos** de ataque (D01…D24). |
 | `discos_por_criatura.csv` | Tipos de disco que puede usar cada criatura además del suyo. |
-| `habilidades.csv` | **30 habilidades** (clave, nombre, descripción). |
+| `habilidades.csv` | **36 habilidades** (clave, nombre, descripción). |
 | `habilidades_por_criatura.csv` | Habilidad de cada criatura en los rangos C, B, A y S. |
 | `cambios.json` | Cambios hechos desde la Enciclopedia que ya valen para todos (ahora vacío: `{}`). |
 | `COMO_EDITAR_ATAQUES.md` | Guía para Felipe de cómo editar estas tablas (Excel → «CSV UTF-8»). |
@@ -281,7 +283,7 @@ Solo uno a la vez.
 12 tipos: Ignis, Aqua, Natura, Terra, Ventus, Glacies, Fulgur, Machina, Fortis, Umbra, Lux, Fera. `src/data/types.ts` tiene la tabla aprobada el 08-12-2026 (desde el 19-12-2026, igual que `docs/REGLAS.md` sección 3). Hoy cada criatura tiene un solo tipo y `Battle.ts` solo mira el tipo principal. **La tabla y lo decidido sobre el tipo secundario: `docs/REGLAS.md` sección 3.**
 
 ### 6.6 Lo que aún no está en el combate
-Ya funcionan los relevos tras derrota y la experiencia. Siguen pendientes los usos limitados de ataques, el golpe de emergencia, el tipo secundario y los efectos de las habilidades. Ver `docs/REGLAS.md`.
+Ya funcionan los relevos tras derrota y la experiencia. Sigue pendiente el tipo secundario. Ver `docs/REGLAS.md`.
 
 ### 6.7 Equilibrio (simulador, 19-12-2026, con la tabla de tipos aprobada)
 `node tools/run-sim.mjs`: combates de 4,4 turnos de media (92 % entre 3 y 6). Victorias de cada criatura contra todas: Bouldrino 60 %, Tigrit 60 %, Falkryo 58 %, Umbrake 54 %, Glidelon 48 %, Magmanis 47 %, Axozap 46 %, Creddie 44 %, Cuprynx 33 %. (Con la tabla anterior: Tigrit 68 %, Bouldrino 60 %, Umbrake 56 %, Glidelon 53 %, Falkryo 50 %, Axozap 46 %, Creddie 44 %, Magmanis 40 %, Cuprynx 33 %. En el commit `111ca01` todas estaban entre 47 % y 55 %.)
@@ -309,8 +311,8 @@ En la aventura Pyrewt ya usa su arte y reutiliza los datos de Magmanis mediante 
 ### 7.3 Ataques [hecho]
 72 ataques, 6 por tipo, en `datos/ataques.csv`. Aprendizaje por nivel (10 ataques hasta nivel 30, empiezan con 2) y 24 discos; los discos de tipo Fera los puede usar cualquiera. En partida todavía no se aprenden ataques ni se usan discos (solo se ven en la Enciclopedia). Lo decidido: `docs/REGLAS.md` sección 4.
 
-### 7.4 Habilidades [hecho como datos; efecto en combate sin programar]
-30 habilidades (`datos/habilidades.csv`). Cada especie tiene una en los rangos C, B, A y S, en D ninguna (`datos/habilidades_por_criatura.csv`; también se ven en la Enciclopedia). Su efecto en combate no está programado; lo decidido, en `docs/REGLAS.md` sección 5.
+### 7.4 Habilidades [hecho]
+36 habilidades (`datos/habilidades.csv`). Cada especie tiene una en los rangos C, B, A y S, en D ninguna (`datos/habilidades_por_criatura.csv`; también se ven en la Enciclopedia). Funcionan en combate desde el 23-12-2026. Cómo se aplican, en `docs/REGLAS.md` sección 5.
 
 ### 7.5 Valores individuales (IV) [hecho]
 Las copias de la aventura conservan sus valores individuales. Las pruebas aisladas pueden sortear otros. Ver `src/data/individuals.ts` y `src/data/sobres.ts`.
@@ -342,7 +344,7 @@ Capas de cada zona: `suelo`, `decoracion`, `decoracion2`, `encima` (tapa al juga
 ### 9.3 Mapa 1 v2 — integraciones de la parte C en pruebas
 La parte C conecta ZoneScene y ZoneHudScene con BattleScene y MapMenuScene. La aventura está en src/world/partida.ts, el guardado en src/world/guardado.ts y los menús en src/ui/aventura.ts y aventura.css. El álbum de campaña usa src/ui/album.ts. El giro de las hojas y sus sombras se comparten con el álbum de prueba en src/ui/album.ts y src/ui/album.css. Los gráficos de las criaturas del mapa se preparan con tools/preparar-trigales.mjs y tools/data/sombras.mjs a partir de src/data/encuentros.json. Regenerar el atlas al cambiar las especies. src/ui/estirpe.ts prepara la sombra de Creddie en combate. Los identificadores internos antiguos se conservan para las partidas guardadas. Tras la primera victoria (`wins`), `finalBoss` en partida.ts cambia a Creddie por el entrenador de Fera, definido en src/data/trigales.ts.
 
-Datos de prueba en src/data/trigales.ts. Pruebas automáticas en tools/comprobar-vuelta.ts y tools/vueltas.ts, ejecutables con tools/run-sim.mjs. Ver docs/MAPA1_RESULTADOS.md. Pendientes los precios de venta, el medidor, los eventos aleatorios, los rangos y los usos limitados de todos los ataques.
+Datos de prueba en src/data/trigales.ts. Pruebas automáticas en tools/comprobar-vuelta.ts y tools/vueltas.ts, ejecutables con tools/run-sim.mjs. Ver docs/MAPA1_RESULTADOS.md. Pendientes los precios de venta, el medidor, y los eventos aleatorios.
 
 ### 9.4 Paso 4 — referencia histórica
 El brief `docs/PASO_04.md` describe un prototipo anterior. Los encuentros y la experiencia ya se integraron en Los Trigales. No recuperar los borrones de tinta.
@@ -421,7 +423,6 @@ Orden de construcción y decisiones abiertas: `docs/REGLAS.md` (sección 13 y la
 - **Tipo secundario**: `Battle.ts` solo mira el tipo principal (lo decidido está en `docs/REGLAS.md` sección 3).
 - **Mapa 1**. Interacciones, cierres, guardado y final conectados. Ver las pruebas en docs/MAPA1_RESULTADOS.md.
 - Quedan sonido y música. Hay créditos al final de la vuelta.
-- Habilidades: solo descritas; no tienen efecto en combate.
 - Discos: solo datos; no se usan en partida.
 - Las copias guardan sus valores individuales. No extrapolar el comportamiento del combate de prueba a la aventura.
 - Narvicle, Tapirivet y Lumicub tienen arte pero no datos.

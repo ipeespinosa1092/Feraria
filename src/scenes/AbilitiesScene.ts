@@ -3,7 +3,7 @@ import { ALL_ABILITIES, abilityHolders } from '../data/abilities';
 import { editedList, isEdited } from '../data/edits';
 import { Button } from '../ui/Button';
 import { DEPTH_TOP, layoutHeader, makeTabs, type Tabs } from '../ui/dexParts';
-import { abilityForm, changesForm, openForm } from '../ui/editForms';
+import { abilityForm, changesForm, mapAbilitiesForm, openForm } from '../ui/editForms';
 import { FormRow } from '../ui/formParts';
 import { ScrollList } from '../ui/ScrollList';
 import { COLORS } from '../ui/theme';
@@ -30,6 +30,12 @@ export class AbilitiesScene extends Phaser.Scene {
       () => {},
     );
     list.add({ obj: intro, h: 0 });
+    const map = new FormRow(
+      this,
+      { kind: 'action', label: 'Criaturas del mapa 1', sub: 'Cambiar qué habilidades tiene cada una', onTap: () => openForm(this, mapAbilitiesForm(backHere)) },
+      () => {},
+    );
+    list.add({ obj: map, h: 0, tap: (x) => map.tap(x) });
     const sorted = [...ALL_ABILITIES].sort((a, b) => a.name.localeCompare(b.name, 'es'));
     for (const a of sorted) {
       const who = abilityHolders(a.id);

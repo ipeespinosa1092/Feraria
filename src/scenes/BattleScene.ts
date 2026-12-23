@@ -277,6 +277,7 @@ export class BattleScene extends Phaser.Scene {
     if (side === 'player' && this.ids.campaign) {
       const run = profile().run!;
       panel.setExperience(run.team[run.active].xp);
+      panel.setRank(f.rank ?? 'D');
     }
     return panel.setDepth(DEPTH_UI);
   }
@@ -441,7 +442,7 @@ export class BattleScene extends Phaser.Scene {
       const active = gains[run.active];
       const maxed = rankFor(profile(), lead.fighter.data.id) === 'S';
       this.showRecipient('player');
-      this.setMessage(lead.fighter.data.name+' gana '+points(active.amount)+' EXP'+(maxed ? '.' : ' y '+RANK_RULES.win[run.fight!.kind]+' puntos de rango.') + (run.team.length > 1 ? ' Cada compañero, '+points(gains.find(g => g !== active)!.amount)+'.' : ''));
+      this.setMessage(lead.fighter.data.name+' gana '+points(active.amount)+' EXP'+(maxed ? '.' : ' y '+RANK_RULES.win[run.fight!.kind]+' puntos de rango.') + (run.team.length > 1 ? ' Cada compañero, '+points(gains.find(g => g !== active)!.amount)+' EXP.' : ''));
       await this.panels.player.awardXp(lead.xp,active.xp);
       await this.waitTap();
       const upgrades = gains.flatMap((g,i) => g.level > run.team[i].fighter.level ?

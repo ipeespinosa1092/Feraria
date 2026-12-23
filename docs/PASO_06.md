@@ -1,7 +1,7 @@
 # Paso 6 — Rangos y habilidades
 
-**Estado: propuesta de Claude del 23-12-2026. Falta el OK de Felipe. No hay nada programado.**
-Las reglas ya decididas están en `docs/REGLAS.md` (sección 5) y no se repiten aquí. Los números y las habilidades de este documento son propuestas para probar.
+**Estado: aprobado por Felipe el 23-12-2026 y terminado en el PC. Sin publicar.**
+Las reglas vigentes están en `docs/REGLAS.md` (sección 5) y los números, en `src/data/ranks.ts` y `src/data/abilities.ts`. Este documento queda como la propuesta que se aprobó.
 
 ## Objetivo
 Que repetir un mapa sirva para algo más que buscar cartas: usar una especie la hace subir de rango, el rango la hace más fuerte y le da habilidades que se notan en el combate.
