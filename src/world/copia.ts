@@ -5,6 +5,7 @@ import { evolutions, squadLimit } from '../data/trigales';
 import { species, upgrade, type Encounter, type Profile, type Run } from './partida';
 import type { Fighter } from '../battle/Battle';
 import type { Copy } from '../data/sobres';
+import { RANKS } from '../data/abilities';
 
 const brand = 'feraria-aventura';
 /** Subir este número si cambia la forma del guardado y añadir la conversión en readCopy. */
@@ -46,6 +47,8 @@ function checkFighter(f: Fighter) {
   need(isObject(f.stages) && (['attack', 'defense', 'speed'] as const).every((s) => Number.isInteger(f.stages[s]) && Math.abs(f.stages[s]) <= 3), 'escalones');
   need(f.status === null || ['burn', 'poison', 'paralysis', 'sleep'].includes(f.status), 'estado');
   need(count(f.sleepTurns), 'sueño');
+  need(f.rank === undefined || RANKS.includes(f.rank), 'rango');
+  need(f.memo === undefined || isObject(f.memo) && texts(f.memo.met) && texts(f.memo.once), 'habilidades');
   need(f.used === undefined || isObject(f.used) && Object.values(f.used).every(count), 'usos');
 }
 
@@ -100,6 +103,14 @@ function checkProfile(p: Profile) {
   need(p.album.copies[p.starter.id]?.length, 'carta del inicial');
   need(count(p.wins) && count(p.secured) && count(p.lost), 'victorias');
   need(p.ending === undefined || p.ending === 'win' || p.ending === 'loss', 'final');
+  if (p.ranks !== undefined) { // las copias anteriores a los rangos no lo traen
+    need(isObject(p.ranks) && Object.values(p.ranks).every(count), 'puntos de rango');
+    Object.keys(p.ranks).forEach(species);
+  }
+  if (p.rose) {
+    need(Array.isArray(p.rose) && p.rose.every((r) => RANKS.includes(r.from)), 'subidas de rango');
+    p.rose.forEach((r) => species(r.id));
+  }
   if (p.evolving) {
     need(Array.isArray(p.evolving) && p.evolving.every((c) => evolutions[c.id]), 'evoluciones');
     p.evolving.forEach(checkCopy);

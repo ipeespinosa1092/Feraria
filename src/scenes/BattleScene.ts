@@ -1,10 +1,11 @@
 import { preloadEntrance, summon } from '../ui/CardEntrance';
 import { shadowFrame } from '../ui/estirpe';
-import { battleFor, evolutionMoves, finishTurn, growth, owesCard, readyToEvolve, reward, switchTo, species, type TurnChoices, type Run } from '../world/partida';
+import { RANK_RULES } from '../data/ranks';
+import { arrive, battleFor, rankFor, evolutionMoves, finishTurn, growth, owesCard, readyToEvolve, reward, switchTo, species, type TurnChoices, type Run } from '../world/partida';
 import { profile, save } from '../world/guardado';
 import { LEARN_RULES } from '../data/learnsets';
 import { evolutions } from '../data/trigales';
-import { evolutionPanel, teamPanel, learnPanel, pickReplacement } from '../ui/aventura';
+import { evolutionPanel, rankPanel, teamPanel, learnPanel, pickReplacement } from '../ui/aventura';
 import { Button } from '../ui/Button';
 import Phaser from 'phaser';
 import { Battle, createFighter, isSpent, usesLeft, type BattleEvent, type Side } from '../battle/Battle';
@@ -312,6 +313,9 @@ export class BattleScene extends Phaser.Scene {
       ),
     );
     incoming.forEach((s) => this.startBreathing(s));
+    const entry = this.ids.campaign ? arrive(profile().run!, this.battle) : this.battle.enter();
+    if (this.ids.campaign) save();
+    for (const [i, ev] of entry.entries()) await this.playEvent(ev, entry[i + 1]);
     if(this.ids.campaign && profile().run!.fight!.switching) {
       profile().run!.fight!.switching=false;
       await this.resolveTurn(this.battle.afterSwitch());
@@ -435,8 +439,9 @@ export class BattleScene extends Phaser.Scene {
       const gains = choices.gains = growth(run.team, run.active, reward(this.battle.enemy, run.fight!.kind));
       const lead = run.team[run.active];
       const active = gains[run.active];
+      const maxed = rankFor(profile(), lead.fighter.data.id) === 'S';
       this.showRecipient('player');
-      this.setMessage(lead.fighter.data.name+' gana '+points(active.amount)+' EXP.' + (run.team.length > 1 ? ' Cada compañero, '+points(gains.find(g => g !== active)!.amount)+'.' : ''));
+      this.setMessage(lead.fighter.data.name+' gana '+points(active.amount)+' EXP'+(maxed ? '.' : ' y '+RANK_RULES.win[run.fight!.kind]+' puntos de rango.') + (run.team.length > 1 ? ' Cada compañero, '+points(gains.find(g => g !== active)!.amount)+'.' : ''));
       await this.panels.player.awardXp(lead.xp,active.xp);
       await this.waitTap();
       const upgrades = gains.flatMap((g,i) => g.level > run.team[i].fighter.level ?
@@ -479,8 +484,12 @@ export class BattleScene extends Phaser.Scene {
       const result=finishTurn(p,this.battle,events,choices);
       save();
       if(result==='relay') { await this.relay([...this.fainted]); return; }
-      if(result==='map') { this.scene.start('Zone',{mapId:'mapa1'}); return; }
-      if(result==='loss'||result==='win') { this.scene.start('MapMenu'); return; }
+      if(result!=='turn') {
+        this.setMessage('');
+        await this.wait(1);
+        rankPanel(this,()=>result==='map' ? this.scene.start('Zone',{mapId:'mapa1'}) : this.scene.start('MapMenu'));
+        return;
+      }
     }
     if (this.battle.isOver) {
       if (this.ids.preview) { this.scene.start('MapMenu'); return; }
@@ -503,7 +512,7 @@ export class BattleScene extends Phaser.Scene {
     if (ev.kind === 'use') {
       const self = !isDamaging(ev.move) && (ev.move.heal || ev.move.stats?.[0]?.target === 'self');
       this.showRecipient(self ? ev.side : ev.side === 'player' ? 'enemy' : 'player');
-    } else if ('side' in ev && ev.kind !== 'miss' && ev.kind !== 'fail') {
+    } else if ('side' in ev && ev.kind !== 'miss' && ev.kind !== 'fail' && ev.kind !== 'ability') {
       this.showRecipient(ev.side);
     }
     switch (ev.kind) {
@@ -548,7 +557,7 @@ export class BattleScene extends Phaser.Scene {
         if (ev.reason === 'burn' || ev.reason === 'poison') await this.fx.play(EFFECT_ANIMS[ev.reason], ev.side);
         if (ev.amount < 0) await Promise.all([this.hit(ev.side), this.panels[ev.side].animateTo(ev.hpAfter)]);
         else await Promise.all([this.panels[ev.side].animateTo(ev.hpAfter), this.fx.play(EFFECT_ANIMS.heal, ev.side)]);
-        await this.say(fill(BATTLE_TEXT.hp[ev.reason], { n: this.displayName(ev.side) }));
+        if (ev.reason !== 'ability') await this.say(fill(BATTLE_TEXT.hp[ev.reason], { n: this.displayName(ev.side) }));
         break;
       case 'stat': {
         const statName = BATTLE_TEXT.statNames[ev.stat];
@@ -583,6 +592,9 @@ export class BattleScene extends Phaser.Scene {
         this.panels[ev.side].setStatus(null);
         await this.say(fill(BATTLE_TEXT.wake, { n: this.displayName(ev.side) }));
         break;
+      case 'ability':
+        await this.announce(ev.side, ev.ability.name);
+        break;
       case 'fail':
         await this.wait(250);
         await this.say(BATTLE_TEXT.fail);
@@ -596,6 +608,25 @@ export class BattleScene extends Phaser.Scene {
   }
 
   // ---------- Mensajes ----------
+
+  /** Rótulo corto sobre la criatura cuando actúa una habilidad. Se va solo, sin tocar. */
+  private async announce(side: Side, name: string): Promise<void> {
+    const sprite = this.sprites[side];
+    const { width, height } = this.scale;
+    const fs = Math.round(Phaser.Math.Clamp(height * 0.04, 14, 28));
+    const text = this.add.text(0, 0, name, { fontFamily: FONT_FAMILY, fontStyle: '700', fontSize: fs, color: '#ffffff' })
+      .setOrigin(0.5).setResolution(TEXT_RESOLUTION);
+    const w = text.width + fs * 1.6;
+    const h = fs * 1.9;
+    const box = this.add.graphics().fillStyle(0x101c25, 0.92).fillRoundedRect(-w / 2, -h / 2, w, h, h / 2)
+      .lineStyle(2, 0xffe2a0).strokeRoundedRect(-w / 2, -h / 2, w, h, h / 2);
+    const x = Phaser.Math.Clamp(sprite.x, w / 2 + 8, width - w / 2 - 8);
+    const y = Math.max(h, this.home[side].y - this.spritePx[side] * 0.72);
+    const label = this.add.container(x, y + 10, [box, text]).setDepth(DEPTH_UI + 2).setAlpha(0);
+    await this.tweenPromise({ targets: label, y, alpha: 1, duration: 160 });
+    await this.wait(620);
+    this.tweens.add({ targets: label, y: y - 10, alpha: 0, duration: 260, onComplete: () => label.destroy() });
+  }
 
   private showRecipient(side: Side): void {
     for (const s of SIDES) this.panels[s].setVisible(s === side);

@@ -5,7 +5,7 @@ import { Battle, calcDamage, usesLeft, type Fighter } from '../src/battle/Battle
 import { isDamaging, type MoveData } from '../src/data/moves';
 import { LEARN_RULES } from '../src/data/learnsets';
 import { tiledProps, doorsOf, type ZoneMapData } from '../src/world/zoneMap';
-import { battleFor, beginFight, camp, chooseCard, finishTurn, growth, readyToEvolve, reward, openPack, restAtAlpha,
+import { arrive, battleFor, beginFight, camp, chooseCard, finishTurn, growth, readyToEvolve, reward, openPack, restAtAlpha,
   switchTo, useItem, type Profile, type Props, type Run } from '../src/world/partida';
 
 export type Style = 'prudente' | 'directo';
@@ -114,6 +114,7 @@ export function playFight(p: Profile, rng: Rng, style: Style) {
       }
     }
     const b = battleFor(r, rng);
+    arrive(r, b);
     const events = entering ? b.afterSwitch() : b.playTurn(pickMove(b.player, b.enemy, style));
     const gains = b.winner === 'player' ? growth(r.team, r.active, reward(b.enemy, r.fight.kind)) : undefined;
     for (const g of gains ?? []) g.moves = [...g.moves, ...g.learned].slice(-LEARN_RULES.maxKnown);
@@ -149,7 +150,7 @@ export function playRun(p: Profile, name: string, rng: Rng, style: Style): strin
     for (const { key, p: props } of zones.get(z)!) {
       if (props.tipo === 'sobre') {
         openPack(p, key, props.opciones ? 2 : 1, rng);
-        chooseCard(r, Math.max(0, r.pack!.offers.findIndex((c) => !r.team.some((m) => m.copy.id === c.id))));
+        chooseCard(p, Math.max(0, r.pack!.offers.findIndex((c) => !r.team.some((m) => m.copy.id === c.id))));
       }
       if (props.tipo === 'cofre') r.items[props.recompensa as 'pocion' | 'revivir']++;
       if (props.tipo === 'hoguera' && z !== 'Z6b') camp(p, key);

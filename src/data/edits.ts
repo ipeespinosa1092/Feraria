@@ -60,8 +60,9 @@ function exists(kind: EditKind, id: string): boolean {
       return CREATURES.some((c) => c.id === id);
     case 'learnset':
     case 'discTypes':
-    case 'abilities':
       return CREATURES.some((c) => c.id === id);
+    case 'abilities':
+      return !!CREATURE_ABILITIES[id];
     case 'ability':
       return !!ABILITIES[id];
   }
@@ -121,7 +122,7 @@ const ids: Record<EditKind, string[]> = {
   stats: CREATURES.map((c) => c.id),
   learnset: CREATURES.map((c) => c.id),
   discTypes: CREATURES.map((c) => c.id),
-  abilities: CREATURES.map((c) => c.id),
+  abilities: Object.keys(CREATURE_ABILITIES),
   ability: Object.keys(ABILITIES),
 };
 for (const k of KINDS) for (const id of ids[k]) base[k][id] = clone(getLive(k, id));

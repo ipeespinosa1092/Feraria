@@ -37,7 +37,7 @@ let p = emptyProfile();
 startRun(p, 'glidelon', [], rng);
 openPack(p, 'Z3/sobre', 2, rng);
 p = same(p, 'sobre abierto');
-chooseCard(p.run!, 1);
+chooseCard(p, 1);
 camp(p, 'Z4b/hoguera');
 p.run!.pos = { x: 3, y: 4, facing: 'left' };
 beginFight(p, 'Z4/rival', { tipo: 'rival', niveles: '8,8' }, rng);

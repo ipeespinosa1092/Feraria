@@ -81,9 +81,9 @@ for(const [name,path] of Object.entries(routes)) {
         if(p.run!.team.length!==count) throw Error('Tamaño inicial incorrecto');
       } else if(veteran) {
         openPack(p,'prev1',1,rng);
-        chooseCard(p.run!,0);
+        chooseCard(p,0);
         openPack(p,'prev2',2,rng);
-        chooseCard(p.run!,p.run!.pack!.offers[0].id===p.run!.pending[0].id?1:0);
+        chooseCard(p,p.run!.pack!.offers[0].id===p.run!.pending[0].id?1:0);
         extras.push(...p.run!.pending);
         camp(p,'prev');
         p.run=undefined;
@@ -107,7 +107,7 @@ for(const [name,path] of Object.entries(routes)) {
           if(props.tipo==='sobre') {
             openPack(p,key,props.opciones?2:1,rng);
             const fresh=r.pack!.offers.findIndex(c=>!r.team.some(m=>m.copy.id===c.id));
-            chooseCard(r,Math.max(0,fresh));
+            chooseCard(p,Math.max(0,fresh));
             if(count && r.team.length>count) r.team.pop(); // Comparar también el límite anterior.
           }
           if(props.tipo==='cofre') r.items[String(props.recompensa)]++;

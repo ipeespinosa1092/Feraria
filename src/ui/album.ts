@@ -8,6 +8,8 @@ import { BATTLE } from '../data/battleConfig';
 import { knownMovesAt } from '../data/learnsets';
 import { getMove, type MoveData } from '../data/moves';
 import { CREATURES } from '../data/creatures';
+import { ABILITY_RANKS, ABILITIES, abilityIds, type Rank } from '../data/abilities';
+import { nextRank, RANK_RULES, rankIndex, rankMul, rankOf } from '../data/ranks';
 import './album.css';
 import { playOpening } from './apertura';
 
@@ -30,7 +32,7 @@ const statTiles = [
 const playable = (id: string) => adventure.find(p => p.id === id) ?? CREATURES.find(p => p.id === (id === 'pyrewt' ? 'magmanis' : id));
 
 /** La carta: delante, el Rating y las estadísticas; detrás, los ataques que sabe a su nivel. */
-export function face(c: Card, copy?: Copy, carried?: MoveData[]) {
+export function face(c: Card, copy?: Copy, carried?: MoveData[], rank: Rank = 'D') {
   const color = '#' + TYPES[c.types[0] as TypeId].color.toString(16).padStart(6,'0');
   const level = copy?.level ?? BATTLE.level;
   const data = playable(c.id);
@@ -39,8 +41,9 @@ export function face(c: Card, copy?: Copy, carried?: MoveData[]) {
   if (data) {
     const value = (key: IvStat) => data.stats[key] * (copy ? ivMultiplier(copy.iv[key]) : 1) * (copy?.shiny ? 1.1 : 1);
     const real = { hp:value('hp'), attack:value('attack'), defense:value('defense'), speed:value('speed') };
-    rating = String(ratingFor(real, data.role, level));
-    shown = { hp:maxHpFor(real.hp,level), attack:Math.round(real.attack), defense:Math.round(real.defense), speed:Math.round(real.speed) };
+    rating = String(ratingFor(real, data.role, level, rank));
+    const k = rankMul(rank); // el Rating ya cuenta el rango por su lado
+    shown = { hp:maxHpFor(real.hp*k,level), attack:Math.round(real.attack*k), defense:Math.round(real.defense*k), speed:Math.round(real.speed*k) };
   }
   const tiles = statTiles.map(s => `<span class="stat stat-${s.key}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${s.path}"/></svg></i>
     <b>${s.label}</b><strong>${shown?.[s.key] ?? '—'}</strong></span>`).join('');
@@ -48,11 +51,27 @@ export function face(c: Card, copy?: Copy, carried?: MoveData[]) {
   const moves = (known.length ? known : c.moves).map(m => `<span class="attack">${icon(m.type)}
     <span><b>${escape(m.name || 'Por definir')}</b><small>${escape(m.info)}</small></span><strong>${m.power || '—'}</strong></span>`).join('');
   const identity = `<span class="identity"><b>${rating}<small>Nv. ${level}</small></b>
-    <strong>${escape(c.name)}</strong><span>${c.types.map(icon).join('')}<small>D</small></span></span>`;
+    <strong>${escape(c.name)}</strong><span>${c.types.map(icon).join('')}<small class="rank" data-rank="${rank}">${rank}</small></span></span>`;
   const foot = `<span class="foot">${number(c)} <b>${copy?.shiny ? '✦ ' : ''}${labels[c.rarity]}</b> Etapa ${c.stage}/${c.stages}</span>`;
-  return `<span data-rarity="${c.rarity}" class="card ${copy?.shiny ? 'shine' : ''}" style="--type:${color}">
+  return `<span data-rarity="${c.rarity}" class="card ${copy?.shiny ? 'shine' : ''}${rank === 'S' ? ' full' : ''}" style="--type:${color}">
     <span class="face">${identity}<span class="illustration"><img src="${art(c.id)}" alt=""></span><span class="stats">${tiles}</span>${foot}</span>
     <span class="face back">${identity}<span class="attacks">${moves}</span>${foot}</span></span>`;
+}
+
+/** Lo que falta para el rango siguiente y las cuatro habilidades, con las que aún no tiene en gris. */
+export function rankInfo(id: string, points: number) {
+  const rank = rankOf(points);
+  const next = nextRank(rank);
+  const start = RANK_RULES.need[rank];
+  const end = next ? RANK_RULES.need[next] : 0;
+  const amount = (n: number) => n.toLocaleString('es-ES', { useGrouping: 'always' } as object);
+  const list = abilityIds(id).map((key, i) => {
+    const a = key ? ABILITIES[key] : undefined;
+    const has = rankIndex(rank) > i;
+    return a ? `<li class="${has ? '' : 'locked'}"><i>${ABILITY_RANKS[i]}</i><span><b>${escape(a.name)}</b>${escape(a.description)}</span></li>` : '';
+  }).join('');
+  return `<div class="rank-info"><p><b>Rango ${rank}</b><span>${next ? amount(points) + ' / ' + amount(end) + ' para ' + next : 'Rango máximo'}</span></p>
+    <progress value="${next ? points - start : 1}" max="${next ? end - start : 1}"></progress>${list ? '<ul>' + list + '</ul>' : ''}</div>`;
 }
 
 export const flipper = (card: string) => `<button class="flipper" data-flip aria-label="Girar la carta">${card}</button>`;

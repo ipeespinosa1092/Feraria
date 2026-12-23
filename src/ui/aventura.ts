@@ -5,10 +5,12 @@ import { getMove, isDamaging, type MoveData } from '../data/moves';
 import { TYPES } from '../data/types';
 import { LEARN_RULES } from '../data/learnsets';
 import { BATTLE_UI } from '../data/battleConfig';
-import { evolveCard, evolvedCopy, isFreed, canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, teach, teachable, canSwap, swapPlaces, teamOrder, type Profile, type Run } from '../world/partida';
+import { rankFor, evolveCard, evolvedCopy, isFreed, canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, teach, teachable, canSwap, swapPlaces, teamOrder, type Profile, type Run } from '../world/partida';
 import { profile, save, resetAdventure, loadCopy, previousCopy } from '../world/guardado';
 import { readCopy, writeCopy, type Backup } from '../world/copia';
-import { face, flip, flipper, openAlbum, stats, wrapper } from './album';
+import { ABILITY_RANKS, ABILITIES, abilityIds, type Rank } from '../data/abilities';
+import { rankIndex } from '../data/ranks';
+import { face, flip, flipper, openAlbum, rankInfo, stats, wrapper } from './album';
 import './aventura.css';
 import { playOpening } from './apertura';
 import { evolutionStage, playEvolution } from './evolucion';
@@ -391,7 +393,7 @@ export function evolutionPanel(scene:Phaser.Scene,copy:Copy,level:number,note:st
       foot:button('later','Ahora no')+button('evolve','Evolucionar')}:
     step==='play'?{title:'',style:'evolving',body:evolutionStage(before.id,after.id,color),foot:'Toca para saltar'}:
     {title:'¡'+before.name+' es ahora '+after.name+'!',style:'evolving',
-      body:flipper(face(byId.get(after.id)!,next,moves))+'<div class="result"><h3>'+after.name+'</h3><p>'+note+'</p></div>',
+      body:flipper(face(byId.get(after.id)!,next,moves,rankFor(profile(),after.id)))+'<div class="result"><h3>'+after.name+'</h3><p>'+note+'</p></div>',
       foot:button('flip','Girar')+button('done','Continuar')},
   (id,close,refresh)=>{
     if(id==='flip') { flip(document.querySelector('.adventure')!); return; }
@@ -409,6 +411,31 @@ export function evolutionPanel(scene:Phaser.Scene,copy:Copy,level:number,note:st
     close();
     resolve(id==='done');
   }));
+}
+
+/** Enseña, una a una, las especies que han subido de rango. */
+export function rankPanel(scene:Phaser.Scene,after:()=>void) {
+  const p=profile();
+  const up=p.rose?.[0];
+  if(!up) return after();
+  const id=up.id;
+  const rank=rankFor(p,id);
+  const copy=p.album.copies[id]?.[0] ?? p.run?.pending.find(c=>c.id===id) ?? p.run?.team.find(m=>m.fighter.data.id===id)?.copy;
+  const member=p.run?.team.find(m=>m.fighter.data.id===id);
+  const shown=copy && {...copy,id,level:member?.fighter.level??copy.level??startLevel};
+  const gained=abilityIds(id).slice(rankIndex(up.from as Rank),rankIndex(rank)).flatMap((key,i)=>key?[{rank:ABILITY_RANKS[rankIndex(up.from)+i],...ABILITIES[key]}]:[]);
+  panel(scene,()=>({title:'¡'+species(id).name+' sube a rango '+rank+'!',style:'evolving',
+    body:flipper(face(byId.get(id)!,shown,undefined,rank))+'<div class="result"><p>Todas sus estadísticas han mejorado.</p>'+
+      gained.map(a=>'<h3>'+a.name+'</h3><p>'+a.description+'</p>').join('')+'</div>',
+    foot:button('flip','Girar')+button('done','Continuar')}),
+  (action,close)=>{
+    if(action==='flip') { flip(document.querySelector('.adventure')!); return; }
+    p.rose!.shift();
+    if(!p.rose!.length) p.rose=undefined;
+    save();
+    close();
+    rankPanel(scene,after);
+  },'done');
 }
 
 export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void,start='main',chosen?:number) {
@@ -438,7 +465,7 @@ export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void,start='m
       button('revivir','Revivir ×'+r.items.revivir+'<small>Revive con el 50 % de los PS</small>',!r.items.revivir)+'</div>'};
     if(page==='card') {
       const {copy,fighter:f}=r.team[picked!];
-      return {title:f.data.name,style:'kept',body:flipper(face(byId.get(f.data.id)!,{...copy,id:f.data.id,level:f.level},f.moves)),foot:foot+button('flip','Girar')};
+      return {title:f.data.name,style:'kept',body:flipper(face(byId.get(f.data.id)!,{...copy,id:f.data.id,level:f.level},f.moves,f.rank))+rankInfo(f.data.id,profile().ranks[f.data.id]??0),foot:foot+button('flip','Girar')};
     }
     if(page==='team' && moving) return {title:'Mover a '+r.team[picked!].fighter.data.name,body:portraitsPanel(r,picked),
       foot:button('back','Cancelar')+'Elige con quién cambia de sitio. La primera es la líder'};
@@ -513,7 +540,7 @@ export function packPanel(scene:Phaser.Scene,done:()=>void) {
   panel(scene,()=>({
     title:opened?(pack.size===2?'Elige una carta':'Tu nueva carta'):'Sobre encontrado',
     style:opened?'reveal':'packs',
-    body:opened?pack.offers.map((copy,i)=>'<button data-go="'+i+'" class="choice">'+face(byId.get(copy.id)!,copy)+
+    body:opened?pack.offers.map((copy,i)=>'<button data-go="'+i+'" class="choice">'+face(byId.get(copy.id)!,copy,undefined,rankFor(profile(),copy.id))+
       '<small>'+stats(copy)+'</small><b>'+(canJoin(r,copy)?'Añadir al equipo':'Llevar a la hoguera')+'</b></button>').join(''):
       wrapper(pack.size).replace('data-open','data-go'),
     foot:opened?'Asegura tu carta en una hoguera o al completar el mapa. '+button('flip','Girar'):'Toca el sobre para abrirlo',
@@ -527,7 +554,7 @@ export function packPanel(scene:Phaser.Scene,done:()=>void) {
       return;
     }
     if(id==='flip'){ flip(document.querySelector('.adventure')!); return; }
-    chooseCard(r,Number(id));
+    chooseCard(profile(),Number(id));
     save();
     close();
     done();

@@ -100,19 +100,21 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [hecho 23-12-2026] Rating: nota general de la carta, de 0 a 99. Suma tres cosas; los ataques no cuentan. Números en `src/data/rating.ts`.
   - Estadísticas según el papel, hasta 60 puntos, con los valores individuales y el shiny incluidos y sin el nivel. Pesos: atacante, Ataque 40 %, Velocidad 30 %, Vida y Defensa 15 %; defensivo, Defensa 40 %, Vida 35 %, Ataque 15 %, Velocidad 10 %; equilibrado, 27,5 % cada una (suma 110 % para no salir peor que los especialistas). El resultado se multiplica por 0,57.
   - Nivel, hasta 24 puntos, que se alcanzan a nivel 100.
-  - Rango: D 0, C 4, B 8, A 12, S 15. Mientras el rango no suba en el juego, todas cuentan como D.
+  - Rango: D 0, C 4, B 8, A 12, S 15. La mejora de estadísticas del rango no se cuenta otra vez en el Rating.
 - [decidido] Cada carta es individual: las repetidas se guardan (máximo 5 copias por especie) y eliges cuál está activa. Al conseguir la sexta, el juego obliga a vender una. No se puede vender la última copia.
 - [hecho 23-12-2026, con Hopkit → Harrowhare] Al evolucionar ganas una carta nueva (la etapa siguiente) con los mismos valores individuales y conservas la original.
 - [hecho 23-12-2026, con Hopkit → Harrowhare a nivel 14] La evolución salta al llegar al nivel requerido, también a mitad de un combate si quedan rivales. Al completar un mapa y subir al nivel máximo, se ven las evoluciones que toquen. Tiene su propia animación.
 - [hecho 23-12-2026] Cada copia da una sola carta evolucionada. Puede volver a evolucionar en otras vueltas, pero ya no da más cartas. Si se pierde sin asegurar, la copia puede volver a darla.
 - [hecho 23-12-2026] Se puede responder «Ahora no». Si esa copia aún no ha dado su carta, se ofrece otra vez al completar el mapa.
-- [decidido 23-12-2026] La carta evolucionada nace con un rango menos que la original (Hopkit A → Harrowhare B). Si después sube el rango de la original, la evolucionada sube sola hasta quedar uno por debajo; para pasar de ahí hay que usarla. [pendiente, propuesta de Claude] Desde el rango D se queda en D.
+- [decidido 23-12-2026] La carta evolucionada nace con un rango menos que la original (Hopkit A → Harrowhare B). Si después sube el rango de la original, la evolucionada sube sola hasta quedar uno por debajo; para pasar de ahí hay que usarla. [hecho 23-12-2026] Desde el rango D se queda en D.
 - [decidido] Shiny: 1 de cada 200. +10 % en combate, aura y paleta cambiada; no cambia el borde.
 - [decidido] Rango (D → C → B → A → S) por especie: lo comparten todas las copias. Sube combatiendo. En rango S la carta pasa a full-art.
-- [decidido 23-12-2026] El rango sube las estadísticas: es la mejora que se nota al repetir un mapa. [pendiente] Cuánto sube con cada rango (propuesta en `docs/PASO_06.md`).
+- [decidido 23-12-2026] El rango sube las estadísticas: es la mejora que se nota al repetir un mapa. [hecho, en prueba] Un 5 % por rango en las cuatro (S, +20 %).
+- [hecho 23-12-2026, en prueba] Puntos de rango: los gana solo la criatura que está luchando al caer el rival. Salvaje 10; cada criatura del rival o del soldado 15; del entrenador de Fera 20; Alfa 40; Creddie 60. No se pierden al caer derrotado. Totales: C 250, B 800, A 2.000, S 4.500. La mejora se aplica al terminar el combate.
 - [decidido 23-12-2026] El rango se mantiene por especie, compartido por todas sus copias. Por eso subirlo tiene que ser difícil.
-- [decidido 16-12-2026] Para qué sirve una carta repetida: puede tener mejores valores individuales que la que ya tienes, puede ser shiny, se puede **transformar** (se consume y sube el rango de su especie) o **vender** (tokens), y además suma al medidor de la mítica de su mapa. [pendiente] Cuántos puntos de rango da transformar (propuesta en `docs/PASO_06.md`).
-- [hecho] Habilidades: cada especie gana una en los rangos C, B, A y S (en D no tiene). Están descritas; su efecto en combate aún no está programado.
+- [decidido 16-12-2026] Para qué sirve una carta repetida: puede tener mejores valores individuales que la que ya tienes, puede ser shiny, se puede **transformar** (se consume y sube el rango de su especie) o **vender** (tokens), y además suma al medidor de la mítica de su mapa. [hecho 23-12-2026, en prueba] Transformar da: común 100, rara 250, épica 600, mítica 1.500. No se puede con la última copia ni con la que está en el equipo de la vuelta. [propuesta de Claude] Creddie y los demás iniciales dan 250, como una rara.
+- [hecho] Habilidades: cada especie gana una en los rangos C, B, A y S (en D no tiene). Se acumulan. Son 36 y todas funcionan en combate: las listas están en `datos/habilidades.csv` y `datos/habilidades_por_criatura.csv`.
+- [hecho 23-12-2026] Cómo se aplican: las de «al empezar» y «primer turno» cuentan una vez por rival; Tenacidad y la subida propia de Tormenta glacial, una vez por combate; los aumentos de daño se suman hasta un 60 %; las que saltan al golpear o al recibir un golpe, una vez por ataque. Los rivales del mapa 1 siguen en rango D, sin habilidades.
 - [decidido 16-12-2026] Las habilidades entran todas desde la primera versión (Claude había propuesto dejarlas para después).
 - [decidido] Rol: atacante, defensivo o equilibrado (sin sanador).
 

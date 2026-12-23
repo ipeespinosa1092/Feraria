@@ -5,6 +5,8 @@ import { byId, maxCopies, drawWild, drawPack, type Collection, type Copy } from 
 import { learnableAt, LEARN_RULES, movesBetween } from '../data/learnsets';
 import { getMove, isDamaging, MOVES, type MoveData } from '../data/moves';
 import { alphaMoves, bossMoves, adventure, encounters, settings, lineup, bossBoost, levelAt, thresholds, xpRules, evolutions, minLevel, startLevel, squadLimit, leader } from '../data/trigales';
+import { RANKS, type Rank } from '../data/abilities';
+import { RANK_RULES, rankIndex, rankMul, rankOf } from '../data/ranks';
 import type { Dir } from './DirectionInput';
 
 export type Member = { copy:Copy; xp:number; fighter:Fighter; later?:true }; // later: ha dicho «Ahora no» en esta vuelta
@@ -21,10 +23,12 @@ export type Run = {
 export type Profile = {
   album:Collection; starter?:Copy; run?:Run; wins:number; sales:Copy[];
   ending?:'win'|'loss'; secured:number; lost:number;
+  ranks:Record<string,number>; // puntos de rango de cada especie
+  rose?:{id:string;from:Rank}[]; // subidas de rango que aún no se han enseñado
   evolving?:Copy[]; // al completar el mapa: copias que aún pueden dar su carta evolucionada
 };
 export const emptyProfile = ():Profile => ({
-  album:{seen:[],copies:{},offer:[]},wins:0,sales:[],secured:0,lost:0,
+  album:{seen:[],copies:{},offer:[]},wins:0,sales:[],secured:0,lost:0,ranks:{},
 });
 
 /** Completar el mapa por primera vez es vencer a Creddie, así que también vale para partidas anteriores. */
@@ -48,6 +52,7 @@ function convertXp(xp:number) {
 /** Pone al día una partida guardada con una versión anterior del juego. */
 export function upgrade(p:Profile):Profile {
   const r=p.run;
+  p.ranks??={};
   // Los ataques se guardan enteros: se refrescan con los números actuales.
   for(const f of [...r?.team.map(m=>m.fighter)??[],...r?.fight?.foes??[]]) f.moves=f.moves.map(m=>MOVES[m.id]??m);
   if(r && !r.xpScale) {
@@ -62,15 +67,61 @@ export function species(id:string): CreatureData {
   return adventure.find(c=>c.id===id) ?? getCreature(id);
 }
 
-function dataFor(id:string,shiny:boolean) {
+export const rankFor=(p:Profile,id:string):Rank=>rankOf(p.ranks[id]??0);
+
+function dataFor(id:string,shiny:boolean,rank:Rank) {
   const data = species(id);
   const stats = {...data.stats};
-  if(shiny) for(const key of Object.keys(stats) as (keyof typeof stats)[]) stats[key]*=1.1;
+  for(const key of Object.keys(stats) as (keyof typeof stats)[]) stats[key]*=(shiny?1.1:1)*rankMul(rank);
   return {...data,stats};
 }
 
-export function recruit(copy:Copy):Member {
-  return {copy,xp:0,fighter:createFighter(dataFor(copy.id,copy.shiny),startLevel,copy.iv)};
+export function recruit(copy:Copy,rank:Rank='D'):Member {
+  return {copy,xp:0,fighter:{...createFighter(dataFor(copy.id,copy.shiny,rank),startLevel,copy.iv),rank}};
+}
+
+/** Pone al equipo su rango actual, con la misma parte de vida. Nunca en mitad de un combate. */
+export function refreshRanks(p:Profile) {
+  if(!p.run || p.run.fight) return;
+  for(const m of p.run.team) {
+    const f=m.fighter;
+    const rank=rankFor(p,f.data.id);
+    if(rank===(f.rank??'D')) continue;
+    const next=createFighter(dataFor(f.data.id,m.copy.shiny,rank),f.level,f.ivs);
+    m.fighter={...f,rank,data:next.data,maxHp:next.maxHp,hp:f.hp>0?Math.max(1,Math.round(next.maxHp*f.hp/f.maxHp)):0};
+  }
+}
+
+function setPoints(p:Profile,id:string,points:number,tell:boolean) {
+  const from=rankFor(p,id);
+  p.ranks[id]=points;
+  if(tell && rankFor(p,id)!==from && !p.rose?.some(r=>r.id===id)) (p.rose??=[]).push({id,from});
+}
+
+/** Suma puntos a una especie. Su evolución la sigue, como mucho, un rango por debajo. */
+export function addRankPoints(p:Profile,id:string,amount:number) {
+  setPoints(p,id,(p.ranks[id]??0)+amount,true);
+  const into=evolutions[id]?.into;
+  if(!into) return;
+  const floor=RANK_RULES.need[RANKS[Math.max(0,rankIndex(rankFor(p,id))-1)]];
+  if((p.ranks[into]??0)<floor) setPoints(p,into,floor,!!p.album.copies[into]?.length || !!p.run?.team.some(m=>m.fighter.data.id===into));
+}
+
+/** Puntos que da transformar esa copia. Sin puntos, no se puede: es la última o está en el equipo. */
+export function transformValue(p:Profile,id:string,index:number) {
+  const copies=p.album.copies[id]??[];
+  const copy=copies[index];
+  if(!copy || copies.length<2 || p.run?.team.some(m=>m.copy.id===id && same(m.copy,copy))) return 0;
+  return RANK_RULES.card[byId.get(id)!.rarity]??0;
+}
+
+export function transform(p:Profile,id:string,index:number) {
+  const value=transformValue(p,id,index);
+  if(!value) return 0;
+  p.album.copies[id].splice(index,1);
+  addRankPoints(p,id,value);
+  refreshRanks(p);
+  return value;
 }
 
 function see(p:Profile,id:string) {
@@ -90,7 +141,7 @@ export function startRun(p:Profile, id:string, extras:Copy[], rng:Rng=Math.rando
   p.secured=0;
   p.lost=0;
   p.evolving=undefined;
-  p.run={xpScale:2,wildIds:rollWild(rng),team:copies.map(recruit),active:0,done:[],visited:[],zone:'Z1',pending:[],items:{pocion:0,revivir:0}};
+  p.run={xpScale:2,wildIds:rollWild(rng),team:copies.map(c=>recruit(c,rankFor(p,c.id))),active:0,done:[],visited:[],zone:'Z1',pending:[],items:{pocion:0,revivir:0}};
 }
 
 function rollWild(rng:Rng) {
@@ -129,14 +180,15 @@ export function canJoin(r:Run,copy:Copy) {
   return r.team.length<squadLimit && !r.team.some(m=>m.fighter.data.id===copy.id);
 }
 
-export function chooseCard(r:Run,index:number) {
+export function chooseCard(p:Profile,index:number) {
+  const r=p.run!;
   const pack=r.pack;
   if(!pack || !pack.offers[index]) return;
   const copy=pack.offers[index];
   r.pending.push(copy);
   r.done.push(pack.key);
   r.pack=undefined;
-  if(canJoin(r,copy)) r.team.push(recruit(copy));
+  if(canJoin(r,copy)) r.team.push(recruit(copy,rankFor(p,copy.id)));
 }
 
 export function restore(r:Run) {
@@ -206,10 +258,11 @@ export function evolutionMoves(id:string,level:number) {
 function evolve(p:Profile,m:Member) {
   const f=m.fighter;
   const {into}=evolutions[f.data.id];
-  const next=createFighter(dataFor(into,m.copy.shiny),f.level,f.ivs);
+  const rank=rankFor(p,into);
+  const next=createFighter(dataFor(into,m.copy.shiny,rank),f.level,f.ivs);
   if(owesCard(p,m.copy)) p.run!.pending.push(evolvedCopy(m.copy,f.level));
   see(p,into);
-  m.fighter={...f,data:next.data,maxHp:next.maxHp,hp:f.hp>0?Math.max(1,Math.round(next.maxHp*f.hp/f.maxHp)):0};
+  m.fighter={...f,rank,data:next.data,maxHp:next.maxHp,hp:f.hp>0?Math.max(1,Math.round(next.maxHp*f.hp/f.maxHp)):0};
 }
 
 /** Al completar el mapa: la carta nueva va directa al álbum. */
@@ -255,6 +308,14 @@ export function battleFor(r:Run,rng:Rng=Math.random) {
   Object.assign(b.player,player);
   Object.assign(b.enemy,enemy);
   return b;
+}
+
+/** Las dos ya están en el campo: actúan las habilidades de entrada y queda guardado que han actuado. */
+export function arrive(r:Run,b:Battle) {
+  const events=b.enter();
+  r.team[r.active].fighter=b.player;
+  r.fight!.foes[0]=b.enemy;
+  return events;
 }
 
 /** Experiencia que da un rival a quien lo vence. */
@@ -332,6 +393,7 @@ export function finishTurn(p:Profile,b:Battle,events:BattleEvent[], choices:Turn
   fight.turn++;
   if(!b.isOver) return 'turn';
   if(b.winner==='player') {
+    addRankPoints(p,b.player.data.id,RANK_RULES.win[fight.kind]??0); // se guardan aunque luego se pierda
     fight.foes.shift();
     const gains = choices.gains!;
     r.team.forEach((m,i)=>gain(m,gains[i]));
@@ -354,6 +416,7 @@ export function finishTurn(p:Profile,b:Battle,events:BattleEvent[], choices:Turn
   for(const m of r.team) m.fighter.stages={attack:0,defense:0,speed:0};
   r.done.push(fight.key);
   r.fight=undefined;
+  refreshRanks(p);
   const lead=r.team[r.active].fighter;
   r.notice='¡Victoria!  '+lead.data.name+' · Nv. '+lead.level+' · '+lead.hp+'/'+lead.maxHp+' PS';
   if(fight.kind==='jefe' || fight.kind==='lider') {
@@ -402,7 +465,10 @@ export function beginFight(p:Profile,key:string,source:Props,rng:Rng=Math.random
     f.hp=f.maxHp;
     return f;
   });
-  for(const m of r.team) delete m.fighter.used; // los usos se recuperan en cada combate
+  for(const {fighter:f} of r.team) { // los usos y las habilidades se recuperan en cada combate
+    delete f.used;
+    delete f.memo;
+  }
   r.fight={key,kind,foes,turn:1};
   see(p,foes[0].data.id);
 }
