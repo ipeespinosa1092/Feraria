@@ -3,7 +3,7 @@ import { challenges, leader } from '../data/trigales';
 import { profile, save } from '../world/guardado';
 import { pool } from '../data/sobres';
 import { prepareWild, wildAt, finalBoss, restAtAlpha, beginFight, camp, openPack, type Run } from '../world/partida';
-import { resolveCopies, packPanel, pausePanel, teamPanel } from '../ui/aventura';
+import { resolveCopies, packPanel, pausePanel } from '../ui/aventura';
 import Phaser from 'phaser';
 import { PLAYER_MARKER, ZONE_MAPS, ZONE_WORLD, type ZoneMapId } from '../data/worldConfig';
 import { DIR_VECTORS, DirectionInput, type Dir } from '../world/DirectionInput';
@@ -421,7 +421,7 @@ export class ZoneScene extends Phaser.Scene {
       if(e.code==='KeyZ') this.running=true;
       if(e.code==='KeyX') this.pauseMenu();
       if (e.code === 'KeyC' || e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') this.hud?.actionPressed();
-      if(e.code==='KeyE') this.team();
+      if(e.code==='KeyE') this.pauseMenu('team');
       if (e.code === 'Escape') this.backToMenu();
       if (e.code === 'KeyG' && this.dev) this.toggleGrid();
     });
@@ -618,7 +618,7 @@ export class ZoneScene extends Phaser.Scene {
     }
   }
 
-  pauseMenu() {
+  pauseMenu(start='main') {
     if(this.modal||this.locked||this.hud.isBusy()) return;
     this.dirInput.clear();
     this.running=false;
@@ -627,15 +627,7 @@ export class ZoneScene extends Phaser.Scene {
       this.modal=false;
       this.dirInput.clear();
       if(maps) this.backToMenu();
-    });
-  }
-
-  team() {
-    if(this.modal||this.locked||this.hud.isBusy()) return;
-    this.dirInput.clear();
-    this.running=false;
-    this.modal=true;
-    teamPanel(this.hud,()=>{this.modal=false;this.dirInput.clear();});
+    },start);
   }
 
   private offer() {

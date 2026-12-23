@@ -74,7 +74,9 @@ function render(grid, palette, who) {
 }
 
 // Fondo blanco que quedó encerrado dentro del dibujo: un punto [x, y] de cada mancha que hay que vaciar.
-const HOLES = { harrowhare: [[58, 59], [55, 61], [51, 64], [70, 74], [74, 104]] };
+const HOLES = {
+  hopkit: [[62, 95], [61, 100], [60, 101]],
+  harrowhare: [[58, 59], [55, 61], [51, 64], [70, 74], [74, 104]] };
 function clearHoles(grid, seeds) {
   const cells = grid.map((row) => [...row]);
   for (const [sx, sy] of seeds) {

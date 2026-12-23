@@ -14,6 +14,12 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (retoques de Equipo y Hopkit)
+- Al tocar una criatura en Equipo, el menú Carta / Ataques / Mover sale junto a ella, sin cambiar de pantalla.
+- Las tarjetas de ataques son más pequeñas al aprender y al elegir ataques.
+- Hopkit ya no tiene fondo blanco entre las orejas y el cuerpo, tampoco en su animación. Revisados los demás sprites: ninguno más lo tiene.
+- La tecla E abre el mismo Equipo que el menú de pausa.
+
 ## 2026-12-23 — Claude (evolución)
 - Hopkit evoluciona a Harrowhare a nivel 14, también a mitad de combate y desde la reserva. Escena propia que se puede saltar, con «Evolucionar» o «Ahora no».
 - La carta de Harrowhare hereda los valores de Hopkit, que se conserva. Hay que asegurarla. Cada copia solo da una. Al completar el mapa salen las evoluciones pendientes.

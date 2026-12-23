@@ -30,18 +30,19 @@
 .collection.adventure footer button[data-go="erase"]{background:#972c35;color:white}
 .collection.adventure footer button[data-go="restart"],.collection.adventure footer button[data-go="zero"]{background:#f7e6e1;color:#852d26}
 
-.collection.adventure .learn{padding:2vh 4vw;align-items:stretch}
+.collection.adventure .learn{display:grid;grid-template-columns:minmax(0,19em) minmax(0,43em);justify-content:center;align-content:safe center;gap:14px;padding:2vh 4vw;overflow:auto;touch-action:pan-y}
 .learn .newMove,.collection .learn button[data-go]{display:flex;flex-direction:column;justify-content:center;gap:.45em;padding:1.6vmin;border-radius:1em;line-height:1.28;text-align:left}
-.learn .newMove{width:29%;background:var(--type);color:var(--ink);padding:2.6vmin}
+.learn .newMove{background:var(--type);color:var(--ink);padding:2.6vmin}
 .learn .newMove strong{text-transform:uppercase;letter-spacing:.1em;font-size:.78em}
-.learn .knownMoves{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5vmin;flex:1;overflow:auto;touch-action:pan-y;padding:5px}
+.learn .knownMoves{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.collection .learn .knownMoves button[data-go]{min-height:96px;padding:10px 14px}
 .learn b{font-size:1.2em}
 .learn span{font-size:.92em}
 .learn small{font-weight:400;font-size:.93em}
 .collection.adventure:has(.learn) header strong{visibility:hidden}
 .collection.adventure:has(.learn) footer button[data-go=skip]{background:#e8e8e6;color:#293545}
 .collection.adventure .teach{padding:1.5vh 4vw;align-items:stretch}
-.adventure .teach .knownMoves{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(min-content,max-content);gap:1.4vmin;flex:1;overflow:auto;touch-action:pan-y;padding:5px}
+.adventure .teach .knownMoves{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(min-content,max-content);gap:10px;flex:0 1 48em;align-content:safe center;overflow:auto;touch-action:pan-y;padding:5px}
 .collection .teach button[data-go]{position:relative;display:flex;flex-direction:column;justify-content:center;gap:.35em;padding:1.4vmin 3.2em 1.4vmin 1.1em;border-radius:1em;line-height:1.28;text-align:left}
 .teach button[aria-pressed=true]:after{content:'✓';position:absolute;right:1em;top:50%;transform:translateY(-50%);font-weight:700;font-size:1.4em}
 /* Los ataques llevan el color de su tipo: suave si está libre y lleno si está elegido. */
@@ -50,7 +51,8 @@
 :is(.teach,.learn) b{display:flex;align-items:center;gap:.45em}
 :is(.teach,.learn) b img{width:1.55em;height:1.55em;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
 @media(orientation:portrait){
- .adventure .teach .knownMoves{grid-template-columns:1fr}
+ .adventure .teach .knownMoves,.collection.adventure .learn{grid-template-columns:minmax(0,1fr)}
+ .learn .newMove{justify-self:stretch}
  .collection.adventure header h2{position:static;transform:none;font-size:18px;text-align:left}
  .collection.adventure header strong{display:none}
 }
@@ -64,15 +66,14 @@
 .adventure .shortcuts svg{width:2.1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 .adventure .shortcuts small{font-weight:500;font-size:.74em}
 
-.adventure section.member-menu{display:flex;align-items:center;justify-content:center;gap:4vw}
-.adventure .member-menu>img{height:min(52cqh,34vw);width:min(52cqh,34vw);object-fit:contain}
-.adventure .member-menu .shortcuts{grid-template-columns:repeat(3,1fr);width:min(56vw,46em)}
-.adventure .member-menu button:disabled{opacity:.5}
-@media(orientation:portrait){
- .adventure section.member-menu{flex-direction:column}
- .adventure .member-menu .shortcuts{width:88vw}
- .adventure section.member-menu button[data-go]{min-height:14vh;padding-inline:.4em}
-}
+.adventure .member-pop{position:absolute;z-index:5;display:flex;gap:6px;padding:7px;background:#19283b;border-radius:16px;box-shadow:0 8px 24px #0b14234d;animation:popIn .14s ease-out}
+@keyframes popIn{from{opacity:0;transform:translateY(-6px)}}
+.collection.adventure .member-pop button[data-go]{display:flex;flex-direction:column;align-items:center;gap:3px;width:78px;padding:8px 4px 7px;border-radius:11px;background:#fff;color:#172a42;font-size:13px;font-weight:700}
+.collection.adventure .member-pop button:enabled:is(:hover,:focus-visible){background:#ffe2a3;filter:none}
+.member-pop svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.collection.adventure section button.pop-shade{position:absolute;inset:0;padding:0;border-radius:0;background:none;filter:none;cursor:default}
+.adventure .squad{position:relative;z-index:1;pointer-events:none}
+.adventure .squad button{pointer-events:auto}
 .adventure .squad{display:flex;align-items:center;justify-content:center;gap:1.6cqw;width:100%}
 .squad .portrait-slot{--full:min(var(--size),64cqh);width:max(var(--full)*.48,min(var(--full),112px));aspect-ratio:1;container-type:inline-size}
 .squad .portrait-slot:first-child{--full:min(calc(var(--size)*1.25),80cqh);width:max(var(--full)*.48,min(var(--full),136px))}
