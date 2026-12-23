@@ -1,6 +1,6 @@
 # Paso 7 — Tokens, tienda, medidor de la mítica y eventos
 
-**Estado: aprobado por Felipe el 23-12-2026 y terminado en el PC. Sin publicar.**
+**Estado: aprobado por Felipe el 23-12-2026 y publicado.**
 Las reglas vigentes están en `docs/REGLAS.md` (secciones 3, 7, 8, 10 y 11b) y los números, en `src/data/economia.ts`. Este documento queda como la propuesta que se aprobó.
 
 ## Objetivo

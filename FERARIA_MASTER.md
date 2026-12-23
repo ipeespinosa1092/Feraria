@@ -19,7 +19,7 @@ Para cambios posteriores, consultar `CHANGELOG.md` y el historial local.
 
 **Desde el 23-12-2026 (paso 6, publicado):** rangos por especie, transformar cartas repetidas, las 36 habilidades en combate y carta full-art en rango S. Reglas en `docs/REGLAS.md`, sección 5. Comprobación: `node tools/run-sim.mjs comprobar-rangos`.
 
-**Desde el 23-12-2026 (paso 7, terminado en el PC, sin publicar):** tokens, venta, tienda, medidor de la mítica, eventos y cura de estados. Números en `src/data/economia.ts`, pantallas en `src/ui/tienda.ts`, dibujo del mercader en `tools/preparar-mercader.mjs`. Comprobación: `node tools/run-sim.mjs comprobar-economia`.
+**Desde el 23-12-2026 (paso 7, publicado):** tokens, venta, tienda, medidor de la mítica, eventos y cura de estados. Números en `src/data/economia.ts`, pantallas en `src/ui/tienda.ts`, dibujo del mercader en `tools/preparar-mercader.mjs`. Comprobación: `node tools/run-sim.mjs comprobar-economia`.
 
 ### Qué puede probar Felipe ahora
 

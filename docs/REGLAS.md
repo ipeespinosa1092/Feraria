@@ -109,6 +109,7 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido 23-12-2026] La carta evolucionada nace con un rango menos que la original (Hopkit A → Harrowhare B). Si después sube el rango de la original, la evolucionada sube sola hasta quedar uno por debajo; para pasar de ahí hay que usarla. [hecho 23-12-2026] Desde el rango D se queda en D.
 - [decidido] Shiny: 1 de cada 200. +10 % en combate, aura y paleta cambiada; no cambia el borde.
 - [decidido] Rango (D → C → B → A → S) por especie: lo comparten todas las copias. Sube combatiendo. En rango S la carta pasa a full-art.
+- [hecho, decidido por Felipe el 23-12-2026] Carta de dos tipos: icono principal normal y el secundario más pequeño, abajo a su derecha. El fondo pasa del color del primer tipo al del segundo. Todas las criaturas ocupan un tamaño parecido en el recuadro.
 - [decidido 23-12-2026] El rango sube las estadísticas: es la mejora que se nota al repetir un mapa. [hecho, en prueba] Un 5 % por rango en las cuatro (S, +20 %).
 - [hecho 23-12-2026, en prueba] Puntos de rango: los gana solo la criatura que está luchando al caer el rival. Salvaje 10; cada criatura del rival o del soldado 15; del entrenador de Fera 20; Alfa 40; Creddie 60. No se pierden al caer derrotado. Totales: C 250, B 800, A 2.000, S 4.500. La mejora se aplica al terminar el combate.
 - [decidido 23-12-2026] El rango se mantiene por especie, compartido por todas sus copias. Por eso subirlo tiene que ser difícil.
