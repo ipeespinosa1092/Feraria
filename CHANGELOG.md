@@ -14,6 +14,12 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (propuesta de criaturas que crecen)
+
+- Solo documentos: el juego sigue igual. Reglas nuevas de Felipe sobre ataques, usos, experiencia, evolución y rangos en docs/REGLAS.md.
+- Propuesta del paso 5 en docs/PASO_05.md, con 72 ataques nuevos, el aprendizaje de cada criatura y los niveles de evolución que faltaban. Tablas en docs/paso_05/.
+- Pendiente: el OK de Felipe para programarlo y decidir si el rango es por especie o por carta.
+
 ## 2026-12-23 — Claude (animación al abrir un sobre)
 
 - Al abrir un sobre se ve primero la rareza, con rayos y temblor más fuertes cuanto más rara es la carta, después el tipo y al final la carta: la criatura en sombra, en color y con sus números. Las shiny llevan un destello extra.

@@ -41,6 +41,7 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido] Máximo 6 criaturas. El líder aparece primero, con su tarjeta un 25 % más grande.
 - [decidido] Al entrar en combate, solo se ve el brazo del protagonista lanzando la carta desde la izquierda y la criatura aparece con efectos de su tipo.
 - [decidido] Sin repetir especie: puedes llevar Sheafy y Sheavole a la vez, pero no dos Sheafy.
+- [decidido 23-12-2026] Una carta evolucionada no puede empezar un mapa si el nivel de salida es menor que su nivel de evolución. En el mapa 1 se sale a nivel 5, así que Harrowhare no se puede elegir.
 
 ## 3. Combate
 - [decidido 20-12-2026] En combate se ven la barra y los puntos de vida actuales y máximos de tu criatura. Del rival solo se ve la barra de vida, sin cifras.
@@ -49,6 +50,7 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [hecho] Cada criatura lleva 4 ataques.
 - [decidido] En tu turno: atacar (uno de los 4) o cambiar de criatura. Cambiar gasta el turno.
 - [decidido] Los ataques tienen usos limitados (PP), que se restablecen al empezar cada combate.
+- [decidido 23-12-2026] Los ataques potentes tienen menos usos que los flojos. [pendiente, propuesta en `docs/PASO_05.md`] Cuántos usos tiene cada uno.
 - [decidido 16-12-2026] Sin PP en los 4 ataques: puede usar un golpe de emergencia, un ataque débil sin tipo que le quita un poco de vida a ella misma. [pendiente] Potencia y cuánto rebote (propuesta: potencia 40, rebote de 1/4 del daño hecho).
 - [decidido] Los objetos solo se usan fuera de combate (curar, revivir…). En combate no los usa nadie, ni tú ni el rival.
 - [hecho] Estados alterados: quemado (pierde 1/12 de vida por turno y pega un 25 % menos), envenenado (pierde 1/8 por turno), paralizado (mitad de velocidad y 1 de cada 4 turnos no se mueve), dormido (1-3 turnos sin actuar).
@@ -80,7 +82,11 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 ## 4. Ataques
 - [hecho] Las especies con aprendizaje por nivel (`datos/aprendizaje.csv`) empiezan con los últimos cuatro ataques disponibles. En la aventura se avisa al aprender uno nuevo. Si ya hay cuatro, eliges cuál olvidar o rechazas el nuevo.
 - [hecho] Discos de ataque (`datos/discos.csv`): enseñan un ataque y no se gastan. Cada criatura puede usar los discos de su tipo y de los tipos que se le asignen.
-- [decidido] Recordador de movimientos gratuito, desde el menú de la criatura: elige cuáles de los ataques aprendidos lleva.
+- [decidido, precisado el 23-12-2026] Recordador de movimientos gratuito, desde Pausa → Equipo: elige cuáles lleva entre todos los que ha podido aprender hasta su nivel actual.
+- [decidido 23-12-2026] Al volver a empezar un mapa a nivel 5, los ataques vuelven a los de ese nivel. No se recuerdan los cuatro con los que acabó: los aprende de nuevo, o no, según decida el jugador.
+- [decidido 23-12-2026] En casi todas las criaturas, los primeros niveles dan ataques Fera y uno flojo de su tipo. Después aprenden ataques mejores, sobre todo de su tipo.
+- [decidido 23-12-2026] Los ataques que suben o bajan mucho las estadísticas y los que curan vida no se aprenden antes del nivel 20, más o menos.
+- [decidido 23-12-2026] Tiene que haber mucha variedad de ataques de cada tipo. [pendiente de aprobar] 72 nuevos en `docs/paso_05/ataques.csv`.
 - [decidido] Dos copias de la misma criatura pueden llevar ataques distintos.
 - [hecho] Los ataques se editan desde la Enciclopedia del juego (botón Cambios → "Copiar cambios para Claude").
 
@@ -96,8 +102,12 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
   - Rango: D 0, C 4, B 8, A 12, S 15. Mientras el rango no suba en el juego, todas cuentan como D.
 - [decidido] Cada carta es individual: las repetidas se guardan (máximo 5 copias por especie) y eliges cuál está activa. Al conseguir la sexta, el juego obliga a vender una. No se puede vender la última copia.
 - [decidido] Al evolucionar ganas una carta nueva (la etapa siguiente) con los mismos valores individuales y conservas la original.
+- [decidido 23-12-2026] La evolución salta al llegar al nivel requerido, también a mitad de un combate si quedan rivales. Al completar un mapa y subir al nivel máximo, se ven las evoluciones que toquen. Tiene su propia animación.
+- [decidido 23-12-2026] La carta evolucionada nace con un rango menos que la original (Hopkit A → Harrowhare B). Si después sube el rango de la original, la evolucionada sube sola hasta quedar uno por debajo; para pasar de ahí hay que usarla. [pendiente, propuesta de Claude] Desde el rango D se queda en D.
 - [decidido] Shiny: 1 de cada 200. +10 % en combate, aura y paleta cambiada; no cambia el borde.
 - [decidido] Rango (D → C → B → A → S) por especie: lo comparten todas las copias. Sube combatiendo. En rango S la carta pasa a full-art.
+- [decidido 23-12-2026] El rango sube las estadísticas: es la mejora que se nota al repetir un mapa. [pendiente] Cuánto sube con cada rango.
+- [en duda, 23-12-2026] Felipe se plantea que el rango sea de cada carta y no de la especie. Si es por especie, subirlo tiene que ser difícil; si es por carta, más fácil. Propuesta de Claude: dejarlo por especie. Se cierra antes de programar los rangos.
 - [decidido 16-12-2026] Para qué sirve una carta repetida: puede tener mejores valores individuales que la que ya tienes, puede ser shiny, se puede **transformar** (se consume y sube el rango de su especie) o **vender** (tokens), y además suma al medidor de la mítica de su mapa. [pendiente] Cuántos puntos de rango da transformar (propuesta anterior: 25).
 - [hecho] Habilidades: cada especie gana una en los rangos C, B, A y S (en D no tiene). Están descritas; su efecto en combate aún no está programado.
 - [decidido 16-12-2026] Las habilidades entran todas desde la primera versión (Claude había propuesto dejarlas para después).
@@ -106,6 +116,7 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 ## 6. Rareza
 - [decidido] Va por línea evolutiva: todas las etapas de una línea tienen la misma rareza.
 - [decidido] Orden: común < rara < épica < mítica < legendaria. Cuanto más rara, más difícil de conseguir y más fuerte: +30-40 % de estadísticas de común a legendaria a igualdad de etapa.
+- [decidido 23-12-2026] Harrowhare tiene 250 puntos de estadísticas. Puede superar a una rara de etapa intermedia porque es una evolución final.
 - [decidido 16-12-2026] Álbum plan v5: 291 cartas en 130 familias (98 comunes, 89 raras, 62 épicas de las que 24 son iniciales, 36 míticas, 6 legendarias). Detalle en claude/album-criaturas.md. Con los iniciales de 3 etapas (17-12-2026): 303 cartas, 74 épicas de las que 36 son iniciales.
 - [decidido 16-12-2026] Pirámide por cartas: común > rara > épica > mítica > legendaria. Las míticas tienen 3 etapas pero solo se consigue la primera (una por mapa); las otras se ganan evolucionando.
 - [decidido] Los 12 iniciales son épicos en todas sus etapas.
@@ -141,6 +152,8 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [pendiente, propuesta de Claude] Ninguna tercera etapa antes del nivel 40. Las familias de dos etapas pueden terminar antes (Hopkit → Harrowhare sigue a nivel 14).
 - [decidido 17-12-2026] Los iniciales evolucionan a nivel 20 (al final del mapa 2, a adolescente) y a nivel 40 (a adulto; con los niveles nuevos, en el mapa 7). Sustituye a «el inicial evoluciona a nivel 30».
 - [decidido] Dentro de una vuelta los niveles suben, pero solo se guardan al superar el mapa.
+- [decidido 23-12-2026] La experiencia se muestra con números grandes y depende del rival: cuanto más nivel, rango y rareza, más da. El ritmo de subida se mantiene parecido. [pendiente, propuesta en `docs/PASO_05.md`] Fórmula. Sustituirá a los puntos de 1 y 0,5 de la sección 1.
+- [pendiente de revisar por Felipe] Niveles de evolución que faltaban, propuestos por Claude en `docs/PASO_05.md`.
 - [decidido] Toda carta nueva (cofre o sobre) llega a nivel 5. Si te pasas un mapa con ella en el equipo, sube al nivel máximo de ese mapa.
 - [decidido] También se puede subir de nivel con caramelos ([pendiente] precio).
 
