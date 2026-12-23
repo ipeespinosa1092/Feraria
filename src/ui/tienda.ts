@@ -10,7 +10,7 @@ import './tienda.css';
 
 const amount = (n: number) => n.toLocaleString('es-ES', { useGrouping: 'always' } as object);
 export const tokens = (n: number) => amount(n) + (n === 1 ? ' token' : ' tokens');
-const coins = (n: number) => `<span class="coins"><i></i>${amount(n)}</span>`;
+export const coins = (n: number) => `<span class="coins"><i></i>${amount(n)}</span>`;
 
 /** El medidor, de décimas a tanto por ciento. */
 export const meterText = (tenths: number) => (Math.floor(tenths) / 10).toLocaleString('es-ES') + ' %';

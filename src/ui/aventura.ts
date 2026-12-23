@@ -12,6 +12,7 @@ import { ABILITY_RANKS, ABILITIES, abilityIds, type Rank } from '../data/abiliti
 import { rankIndex } from '../data/ranks';
 import { face, flip, flipper, openAlbum, rankInfo, stats, valuable, wrapper } from './album';
 import './aventura.css';
+import { moveFocus } from './foco';
 import { playOpening } from './apertura';
 import { evolutionStage, playEvolution } from './evolucion';
 
@@ -38,6 +39,7 @@ export function panel(scene:Phaser.Scene,view:()=>View,click:Click,escape?:strin
     d.remove();
     enable(true);
     scene.events.off('shutdown',close);
+    scene.events.emit('panel-closed');
   }
   scene.events.once('shutdown',close);
   function refresh() {
@@ -53,14 +55,7 @@ export function panel(scene:Phaser.Scene,view:()=>View,click:Click,escape?:strin
     if(e.code==='KeyC') { d.querySelector<HTMLButtonElement>('button:focus')?.click(); return; }
     if (e.repeat && (e.key==='Enter' || e.key===' ')) e.preventDefault();
     if (e.key.startsWith('Arrow')) {
-      const choices = [...(d.querySelector('.member-pop')??d).querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
-      const index = choices.indexOf(document.activeElement as HTMLButtonElement);
-      const step = e.key==='ArrowRight' || e.key==='ArrowDown' ? 1 : -1;
-      const grid=d.querySelectorAll('.shortcuts button');
-      if(grid.length===4 && index>=0){
-        const next=e.key==='ArrowDown' ? [2,3,4,4,0] : e.key==='ArrowUp' ? [4,4,0,1,2] : [1,0,3,2,4];
-        choices[next[index]]?.focus();
-      } else choices[(index+step+choices.length)%choices.length]?.focus();
+      moveFocus(d.querySelector('.member-pop')??d,e.key);
       e.preventDefault();
     }
     if((e.key==='Escape'||e.code==='KeyX') && escape) { e.preventDefault(); click(escape,close,refresh); }
@@ -239,33 +234,18 @@ export function prepare(scene:Phaser.Scene) {
   },'cancel');
 }
 
-// Centro del rostro y ancho de la ilustración en porcentajes de la tarjeta.
-const portraits:Record<string,[number,number,number,string]>={
-  pyrewt:[34,41,151,'#ff994a'], acornet:[43,45,148,'#99c965'],
-  falkryo:[37,42,158,'#81baff'], rakkit:[34,31,135,'#bc9dc9'],
-  chickling:[43,40,156,'#edc157'], glidelon:[37,37,163,'#b5d854'],
-  bouldrino:[30,49,152,'#e1ac88'], axozap:[38,39,156,'#79daed'],
-  cuprynx:[36,47,158,'#feda68'], leafis:[37,43,177,'#9cc96c'],
-  capynap:[30,31,124,'#ffba94'], hopkit:[21,51,170,'#efaa78'], harrowhare:[24,41,205,'#d98a6c'],
-  sheafy:[32,36,187,'#efca98'], tidlet:[32,43,218,'#7bd8ef'], creddie:[36,21,169,'#96abe0'],
-};
-
-/** El equipo, con el líder primero. Con `moving` se elige con quién cambia de sitio esa criatura. */
-function portraitsPanel(r:Run,moving?:number,picked?:number) {
-  const size=Math.min(32, (93-(r.team.length-1)*1.6)/(r.team.length+.25));
-  return '<div class="squad" style="--size:'+size+'cqw">'+teamOrder(r).map(i=>{
+/** Las cartas del equipo en fila, con la líder primero. Con `moving` se elige con quién cambia de sitio esa criatura. */
+function deckPanel(r:Run,moving?:number,picked?:number) {
+  const n=r.team.length;
+  return '<div class="deck" style="--n:'+Math.max(n,3)+';--cols:'+(n>4?3:2)+'">'+teamOrder(r).map(i=>{
     const {fighter:f,copy}=r.team[i];
-    const lead=i===r.active;
-    const [x,y,width,color]=portraits[f.data.id]??[45,38,120,'#96abe0'];
     const hp=f.hp/f.maxHp;
-    const mark=f.status?BATTLE_UI.statusBadges[f.status].label:'';
-    const paper=['axozap','cuprynx','glidelon','bouldrino','leafis','sheafy','tidlet','creddie'].includes(f.data.id);
+    const mark=f.status?' <i>'+BATTLE_UI.statusBadges[f.status].label+'</i>':'';
     const off=moving!==undefined && !canSwap(r,moving,i);
-    return '<div class="portrait-slot"><button data-go="'+i+'" class="portrait-card'+(lead?' lead':'')+(f.hp?'':' fallen')+(i===moving||i===picked?' moving':'')+'" style="--tone:'+color+'" '+(off?'disabled':'')+'>'+
-      '<span class="crop"><img alt="" class="'+(paper?'paper ':'')+(copy.shiny?'shiny':'')+'" src="assets/ilustraciones/'+f.data.id+'.png" style="width:'+width+'%;transform:translate(-'+x+'%,-'+y+'%)"></span>'+
-      '<b>'+f.data.name+'</b><small>Nv. '+f.level+'</small>'+
-      (lead?'<em>Líder</em>':'')+(mark?'<i>'+mark+'</i>':'')+
-      '<strong>'+f.hp+'/'+f.maxHp+' PS</strong><span class="life"><span style="width:'+100*hp+'%;background:'+(hp>.5?'#38a962':hp>.2?'#e9a225':'#dc5341')+'"></span></span></button></div>';
+    return '<div class="slot">'+(i===r.active?'<em>Líder</em>':'')+
+      '<button data-go="'+i+'" class="deck-card'+(f.hp?'':' fallen')+(i===moving||i===picked?' moving':'')+'" '+(off?'disabled':'')+'>'+
+      face(byId.get(f.data.id)!,{...copy,id:f.data.id,level:f.level},f.moves,f.rank)+'</button>'+
+      '<span class="health"><span class="life"><span style="width:'+100*hp+'%;background:'+(hp>.5?'#38a962':hp>.2?'#e9a225':'#dc5341')+'"></span></span>'+f.hp+'/'+f.maxHp+' PS'+mark+'</span></div>';
   }).join('')+'</div>';
 }
 
@@ -284,7 +264,7 @@ const memberMenu=(r:Run)=>button('shut','').replace('<button','<button class="po
 function placeMenu(index:number) {
   const section=document.querySelector<HTMLElement>('dialog.adventure section')!;
   const pop=section.querySelector<HTMLElement>('.member-pop')!;
-  const card=section.querySelector<HTMLElement>('.portrait-card[data-go="'+index+'"]')!;
+  const card=section.querySelector<HTMLElement>('.deck-card[data-go="'+index+'"]')!;
   const place=()=>{
     const s=section.getBoundingClientRect(),c=card.getBoundingClientRect();
     const left=c.left-s.left+(c.width-pop.offsetWidth)/2;
@@ -452,7 +432,7 @@ export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void,start='m
   let moving=false;
   const focusTeam=(index:number)=>{
     if(picked!==undefined && !moving) placeMenu(picked);
-    document.querySelector<HTMLButtonElement>(picked!==undefined && !moving?'dialog.adventure .member-pop button':'dialog.adventure .portrait-card[data-go="'+index+'"]:enabled')?.focus({preventScroll:true});
+    document.querySelector<HTMLButtonElement>(picked!==undefined && !moving?'dialog.adventure .member-pop button':'dialog.adventure .deck-card[data-go="'+index+'"]:enabled')?.focus({preventScroll:true});
   };
   panel(scene,():View=>{
     const foot=button('back',page==='main'?'Continuar':'Volver');
@@ -469,9 +449,9 @@ export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void,start='m
       const {copy,fighter:f}=r.team[picked!];
       return {title:f.data.name,style:'kept',body:flipper(face(byId.get(f.data.id)!,{...copy,id:f.data.id,level:f.level},f.moves,f.rank))+rankInfo(f.data.id,profile().ranks[f.data.id]??0),foot:foot+button('flip','Girar')};
     }
-    if(page==='team' && moving) return {title:'Mover a '+r.team[picked!].fighter.data.name,body:portraitsPanel(r,picked),
+    if(page==='team' && moving) return {title:'Mover a '+r.team[picked!].fighter.data.name,body:deckPanel(r,picked),
       foot:button('back','Cancelar')+'Elige con quién cambia de sitio. La primera es la líder'};
-    if(page==='team') return {title:'Equipo',body:portraitsPanel(r,undefined,picked)+(picked===undefined?'':memberMenu(r)),
+    if(page==='team') return {title:'Equipo',body:deckPanel(r,undefined,picked)+(picked===undefined?'':memberMenu(r)),
       foot:'Toca una criatura '+button('main','Volver'),hint:r.pending.length+' sin asegurar'};
     return {title:page==='pocion'?'Elige a quién curar':page==='cura'?'Elige a quién quitar el estado':'Elige a quién revivir',
       body:members(r,page),foot,hint:r.pending.length+' sin asegurar'};

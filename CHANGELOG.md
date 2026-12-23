@@ -14,6 +14,13 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (pantalla principal, equipo con cartas, cruceta y mercader)
+A petición de Felipe, después de probar el paso 7:
+- El menú de mapas pasa a ser la pantalla principal: paisaje de fondo, tu equipo en el prado, un botón grande para jugar, y Tienda y Álbum al lado. Copia de seguridad, reinicios y pruebas están en Opciones. Ya no hay teclas de número: se usa la cruceta.
+- Equipo enseña las cartas enteras, rectas y en fila, con la vida debajo.
+- La cruceta va al botón que está en esa dirección en todos los paneles y en el álbum (`src/ui/foco.ts`).
+- El mercader mide lo mismo que los demás personajes y respira como ellos. La persona está en `mercader_persona.png`, aparte del carro.
+
 ## 2026-12-23 — Claude (paso 7: tokens, tienda, medidor y eventos)
 - Cada combate ganado da tokens. Se conservan al perder y se ven en el menú de mapas, la pausa y la tienda.
 - Las cartas repetidas se venden desde el álbum o al pasar de cinco copias. Las que ya estaban apartadas se cobran solas, con un aviso.

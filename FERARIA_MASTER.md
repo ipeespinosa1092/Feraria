@@ -184,7 +184,7 @@ Lógica pura del combate (sin pantallas): crear luchador, calcular daño, orden 
 | Pantalla | Qué hace |
 |---|---|
 | `TitleScene` | Título «Feraria» y botón Empezar (Enter/Espacio también). |
-| `MapMenuScene` | Menú: Mapa 1, Mapa de prueba, Combate de prueba, Enciclopedia (teclas 1-4) y Sobres y álbum (5). |
+| `MapMenuScene` | Pantalla principal (`src/ui/inicio.ts`): seguir jugando, Tienda, Álbum, Enciclopedia y Opciones. Las pruebas están en Opciones → Zona de pruebas. |
 | `SelectScene` | Selección de prueba: tu criatura, la rival (botón «Aleatoria», que también sortea el fondo) y el fondo de combate. |
 | `BattleScene` | Combate de prueba y de aventura, presentación de carta, turnos, experiencia, relevos y decisiones de aprendizaje. |
 | `ResultScene` | «¡Has ganado!» / «Has perdido» y volver. |

@@ -128,7 +128,7 @@ export class ZoneScene extends Phaser.Scene {
     const base = this.cfg.base;
     if(!this.textures.exists('criaturas')) {
       this.load.spritesheet('criaturas',base+'tilesets/criaturas.png',{frameWidth:108,frameHeight:108});
-      for(const key of ['barrera_ancha','barrera_alta','mercader']) this.load.image(key,base+'tilesets/'+key+'.png');
+      for(const key of ['barrera_ancha','barrera_alta','mercader','mercader_persona']) this.load.image(key,base+'tilesets/'+key+'.png');
     }
     const mapKey = `zmapa-${this.mapId}`;
     const queuedImages = new Set<string>();
@@ -372,8 +372,12 @@ export class ZoneScene extends Phaser.Scene {
     const props={tipo:e.kind,nivel:spot.level};
     const cells=e.kind==='mercader'?[0,1,2]:[1];
     let sprite:Phaser.GameObjects.Sprite;
-    if(e.kind==='mercader') sprite=this.add.sprite(x,by+3,'mercader').setDisplaySize(3*T,3*T*168/288);
-    else if(e.kind==='cofre') {
+    if(e.kind==='mercader') {
+      const cart=this.add.image(spot.x*T+1,by+2,'mercader').setOrigin(0,1).setDisplaySize(2*T,2*T*160/192).setDepth(depth-0.0001);
+      cart.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+      this.zoneStuff.push(cart);
+      sprite=this.add.sprite(x+T,by,'mercader_persona').setDisplaySize(1.5*T,1.5*T); // como los demás personajes
+    } else if(e.kind==='cofre') {
       sprite=this.add.sprite(x,by,this.tilesetKey('trigales'),212).setDisplaySize(T,T); // 212: el cofre morado
     } else {
       this.zoneStuff.push(this.add.ellipse(x,by-1,34,8,0x321f20,0.32).setDepth(depth-0.0001));
@@ -383,7 +387,7 @@ export class ZoneScene extends Phaser.Scene {
     sprite.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.zoneStuff.push(sprite);
     if(e.kind!=='mercader') this.sparkle(x,by-T/2,depth+0.0002);
-    if(e.kind==='raro') this.tweens.add({targets:sprite,scaleY:sprite.scaleY*0.95,duration:700,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
+    if(e.kind!=='cofre') this.tweens.add({targets:sprite,scaleY:sprite.scaleY*0.95,duration:700,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
     for(const i of cells) {
       this.solids.add((spot.x+i)+','+spot.y);
       this.things.push({name:'evento_'+e.kind,tile:{x:spot.x+i,y:spot.y},props,sprite});

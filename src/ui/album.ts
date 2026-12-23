@@ -13,6 +13,7 @@ import { nextRank, RANK_RULES, rankIndex, rankMul, rankOf } from '../data/ranks'
 import { isFreed, rankFor, sell, sellValue, transform, transformValue, type Profile } from '../world/partida';
 import { METER } from '../data/economia';
 import './album.css';
+import { moveFocus } from './foco';
 import { playOpening } from './apertura';
 
 const storage = 'feraria.sobres.prueba.v1';
@@ -352,6 +353,10 @@ export function openAlbum(onClose: () => void, adventureProfile?: Profile) {
     if(e.repeat && (e.code==='KeyC'||e.code==='KeyX')) return;
     if(e.code==='KeyC') { (document.activeElement as HTMLElement)?.click(); return; }
     if (e.code==='KeyX' || e.key === 'Escape') { e.preventDefault(); back(); }
+    if (e.key.startsWith('Arrow') && (screen !== 'book' || e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault();
+      moveFocus(dialog, e.key);
+    }
     if (screen === 'book' && ['ArrowLeft','ArrowRight'].includes(e.key)) {
       e.preventDefault();
       turn(e.key === 'ArrowLeft' ? -1 : 1);

@@ -1,0 +1,62 @@
+/* Pantalla principal: el paisaje de fondo, tu equipo en el prado y los accesos en grande. */
+.collection.adventure:has(>.home){background:linear-gradient(#0d1c3099,#0d1c3000 22%,#0d1c3000 62%,#0d1c3066),url('/assets/fondos/TrigalMolino.png') 40% 70%/cover;font-size:clamp(12px,2.3vh,21px)}
+.collection:has(>.home) :is(header,footer){background:none;border:0}
+.collection:has(>.home) header strong{display:none}
+.collection.adventure:has(>.home) header h2{position:static;transform:none;color:#fff;font-size:clamp(24px,6vh,56px);letter-spacing:-.02em;text-shadow:0 .06em .3em #0d1c30b0}
+.collection:has(>.home) header .coins{font-size:1.15em;background:#19283be0;color:#fff;border-radius:3em;padding:.35em .9em}
+.collection:has(>.home) footer{justify-content:flex-end;padding:0 3vw}
+.collection.adventure:has(>.home) footer button[data-go]{background:#19283be0;color:#fff;font-size:1em;padding:.5em 1.2em}
+.collection.adventure section.home{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:2.5vw;padding:0 3vw;align-items:end}
+.collection.adventure section.home:not(:has(.tiles)){grid-template-columns:minmax(0,1fr)}
+.home .play{display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0;gap:1.5cqh}
+.home .party{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:1cqw}
+.home .party img{flex:0 1 auto;min-width:0;height:min(36cqh,20cqw);object-fit:contain;object-position:bottom;image-rendering:pixelated;filter:drop-shadow(0 .5cqh .4cqh #1b2b1a80)}
+.home .party img:first-child{height:min(48cqh,27cqw)}
+.home .party img.shiny{filter:hue-rotate(70deg) drop-shadow(0 .5cqh .4cqh #1b2b1a80)}
+.home .map{display:flex;align-items:center;justify-content:space-between;gap:1.5em;background:#19283bed;color:#fff;border-radius:1.4em;padding:1.1em 1.4em;box-shadow:0 .5em 1.6em #0d1c3059}
+.home .map h3{margin:0;font-size:1.75em;line-height:1.15}
+.home .map p{margin:.3em 0 0;font-weight:400}
+.home .map .mythic{display:flex;align-items:center;gap:.6em;font-weight:600;color:#dcc2ff}
+.home .map progress{appearance:none;width:clamp(70px,13cqw,220px);height:.6em;border:0;border-radius:1em;overflow:hidden;background:#ffffff33}
+.home .map progress::-webkit-progress-bar{background:#ffffff33}
+.home .map progress::-webkit-progress-value{background:#b27bff;border-radius:1em}
+.home .map progress::-moz-progress-bar{background:#b27bff;border-radius:1em}
+.collection.adventure .home button[data-go=play]{flex:none;background:#ffc95c;color:#19283b;font-size:1.35em;font-weight:700;border-radius:.9em;padding:.8em 1.3em}
+.home .tiles{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:2.5cqh;height:min(100%,36em)}
+.collection.adventure .home .tiles button[data-go]{position:relative;display:flex;align-items:center;justify-content:space-between;gap:.5em;overflow:hidden;text-align:left;background:#fffdf6;border-radius:1.4em;padding:0 0 0 1.4em;box-shadow:0 .5em 1.6em #0d1c3059;container-type:size}
+.home .words b{display:block;font-size:1.6em;line-height:1.2}
+.home .words small{font-weight:500;color:#4d5564}
+.home .words{flex:1 1 7.5em;min-width:0}
+.home .art{position:relative;flex:0 0 46cqw;height:100%}
+.home .art .foil{position:absolute;right:16%;top:max(12%,calc(50% - 32cqw));height:min(112cqh,60cqw);transform:rotate(8deg)}
+.home .art .card{position:absolute;top:max(14%,calc(50% - 26cqw));right:8%;height:min(100cqh,48cqw);transform:rotate(9deg)}
+.home .art .card:nth-last-child(2){right:26%;transform:rotate(-1deg)}
+.home .art .card:nth-last-child(3){right:44%;transform:rotate(-10deg)}
+@media(orientation:portrait){
+ .collection.adventure section.home{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:2vh}
+ .home .tiles{grid-template:minmax(0,1fr)/repeat(2,minmax(0,1fr));height:22vh}
+ .collection.adventure .home .tiles button[data-go]{flex-direction:column;align-items:stretch;padding:.8em 0 0 .9em}
+ .home .words{flex:none}
+ .home .art{flex:1 1 0;min-height:0}
+ .home .art .foil,.home .art .card{top:8%;height:56cqw}
+ .home .map{flex-direction:column;align-items:stretch;gap:.9em}
+}
+
+/* Equipo: las cartas enteras, rectas y en fila, con la vida debajo. */
+.adventure .deck{position:relative;z-index:1;pointer-events:none;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:1.2cqw;width:100%;--h:min(74cqh,calc((97cqw - 1.2cqw*var(--n))/var(--n)/.726))}
+.deck .slot{position:relative;width:calc(var(--h)*.726);font-size:clamp(11px,calc(var(--h)*.065),21px)}
+.collection.adventure .deck button[data-go]{pointer-events:auto;display:block;width:100%;height:var(--h);padding:0;border-radius:calc(var(--h)*.036);background:none;opacity:1;transition:transform .14s}
+.collection.adventure .deck button[data-go]:enabled:is(:hover,:focus-visible,.moving){transform:translateY(-1.5cqh);filter:none}
+.deck button.moving{outline:4px solid #2775b0;outline-offset:2px}
+.collection.adventure .deck button:disabled:not(.moving) .card{filter:brightness(.6)}
+.collection.adventure .deck .fallen .card{filter:grayscale(1) brightness(.75)}
+.deck em{position:absolute;z-index:2;top:-.8em;left:50%;transform:translateX(-50%);pointer-events:none;background:#ffcf61;color:#38260c;font-style:normal;font-weight:700;line-height:1.5;border-radius:2em;padding:0 .9em;box-shadow:0 .1em .4em #0004}
+.deck .health{display:block;padding-top:.45em;text-align:center;line-height:1.35}
+.deck .health i{font-style:normal;background:#83486e;color:#fff;border-radius:1em;padding:0 .6em}
+.deck .life{display:block;height:.55em;border-radius:1em;background:#d9dcd8;overflow:hidden}
+.deck .life span{display:block;height:100%}
+@container (max-aspect-ratio:1/1){
+ .adventure .deck{gap:3cqh 2cqw;--h:min(37cqh,calc((94cqw - 2cqw*var(--cols))/var(--cols)/.726))}
+}
+.deck em{transition:transform .14s}
+.deck .slot:has(button:enabled:is(:hover,:focus-visible,.moving)) em{transform:translate(-50%,-1.5cqh)}
