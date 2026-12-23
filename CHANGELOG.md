@@ -14,6 +14,9 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (contorno de la familia de Falkryo)
+- Afinado el borde exterior de Falkryo, Kryotalon y Gyrkryon, que era más grueso que el de las demás. Las imágenes de `recursos/originales/Falkryo/` siguen como las entregó Felipe.
+
 ## 2026-12-23 — Claude (ilustraciones nuevas de la familia de Falkryo)
 - Falkryo, Kryotalon y Gyrkryon usan las ilustraciones nuevas de Felipe, con el contorno grueso y los colores planos de las demás. Las grandes están en `recursos/originales/Falkryo/`. Encuadre medido de nuevo.
 - Los sprites de combate no cambian.
