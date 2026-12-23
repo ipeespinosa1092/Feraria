@@ -6,7 +6,7 @@ import { ratingFor } from '../data/rating';
 import { adventure } from '../data/trigales';
 import { BATTLE } from '../data/battleConfig';
 import { knownMovesAt } from '../data/learnsets';
-import { getMove } from '../data/moves';
+import { getMove, type MoveData } from '../data/moves';
 import { CREATURES } from '../data/creatures';
 import './album.css';
 import { playOpening } from './apertura';
@@ -30,7 +30,7 @@ const statTiles = [
 const playable = (id: string) => adventure.find(p => p.id === id) ?? CREATURES.find(p => p.id === (id === 'pyrewt' ? 'magmanis' : id));
 
 /** La carta: delante, el Rating y las estadísticas; detrás, los ataques que sabe a su nivel. */
-export function face(c: Card, copy?: Copy) {
+export function face(c: Card, copy?: Copy, carried?: MoveData[]) {
   const color = '#' + TYPES[c.types[0] as TypeId].color.toString(16).padStart(6,'0');
   const level = copy?.level ?? BATTLE.level;
   const data = playable(c.id);
@@ -44,7 +44,7 @@ export function face(c: Card, copy?: Copy) {
   }
   const tiles = statTiles.map(s => `<span class="stat stat-${s.key}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${s.path}"/></svg></i>
     <b>${s.label}</b><strong>${shown?.[s.key] ?? '—'}</strong></span>`).join('');
-  const known = data ? knownMovesAt(c.id, level).map(getMove).map(m => ({ name:m.name, info:m.description, power:m.power, type:m.type as string })) : [];
+  const known = data ? (carried ?? knownMovesAt(c.id, level).map(getMove)).map(m => ({ name:m.name, info:m.description, power:m.power, type:m.type as string })) : [];
   const moves = (known.length ? known : c.moves).map(m => `<span class="attack">${icon(m.type)}
     <span><b>${escape(m.name || 'Por definir')}</b><small>${escape(m.info)}</small></span><strong>${m.power || '—'}</strong></span>`).join('');
   const identity = `<span class="identity"><b>${rating}<small>Nv. ${level}</small></b>
@@ -55,7 +55,7 @@ export function face(c: Card, copy?: Copy) {
     <span class="face back">${identity}<span class="attacks">${moves}</span>${foot}</span></span>`;
 }
 
-const flipper = (card: string) => `<button class="flipper" data-flip aria-label="Girar la carta">${card}</button>`;
+export const flipper = (card: string) => `<button class="flipper" data-flip aria-label="Girar la carta">${card}</button>`;
 
 /** Gira las cartas que hay dentro de `root`: de las estadísticas a los ataques y al revés. */
 export function flip(root: ParentNode) {

@@ -6,7 +6,7 @@ import { starters, levelAt } from '../src/data/trigales';
 import { pool, drawPack, freed } from '../src/data/sobres';
 import { isDamaging } from '../src/data/moves';
 import { createFighter } from "../src/battle/Battle";
-import { wildAt, growth, finishTurn as settle, teach, teachable, reward, upgrade, abandonRun, emptyProfile, startRun, recruit, species, camp, chooseCard, beginFight,
+import { wildAt, growth, finishTurn as settle, teach, teachable, swapPlaces, reward, upgrade, abandonRun, emptyProfile, startRun, recruit, species, camp, chooseCard, beginFight,
    openPack, battleFor, switchTo, useItem, restAtAlpha, reserveSale, excess } from '../src/world/partida';
 
 const rng=()=>.42;
@@ -145,6 +145,23 @@ for (const accept of [true,false]) {
   r.done=[];
   beginFight(p,'Z4/rival',{tipo:'rival',niveles:'8,9'},rng);
   assert.equal(r.team[0].fighter.used,undefined);
+}
+// Mover: intercambia sitios, la primera es la líder y nunca queda delante una sin vida.
+{
+  const p=emptyProfile();
+  startRun(p,'pyrewt',[first,{...first,id:'falkryo'}],rng);
+  const r=p.run!;
+  const names=()=>r.team.map(m=>m.fighter.data.id);
+  const [a,b,c]=names();
+  switchTo(r,1);
+  assert(swapPlaces(r,1,2));
+  assert.deepEqual(names(),[c,a,b]);
+  assert.equal(r.active,0);
+  r.team[2].fighter.hp=0;
+  assert(!swapPlaces(r,0,2));
+  assert(!swapPlaces(r,2,0));
+  assert(swapPlaces(r,1,2));
+  assert.deepEqual(names(),[c,b,a]);
 }
 console.log('OK · Enseñar ataques, usos por combate y golpe de emergencia.');
 // Experiencia según el rival, y vueltas empezadas con la escala antigua.

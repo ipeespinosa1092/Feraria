@@ -14,6 +14,12 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (menú de Equipo)
+
+- Al pulsar una criatura en Pausa → Equipo salen Carta, Ataques y Mover. Mover cambia su sitio con otra, y la primera es la líder.
+- Los ataques se ven con el color y el icono de su tipo, también al aprender uno nuevo.
+- Archivos: src/ui/aventura.ts, src/ui/aventura.css, src/world/partida.ts.
+
 ## 2026-12-23 — Claude (paso 5, parte 3: experiencia)
 
 - La experiencia depende del rival: cuanto más nivel y más raro, más da, y el Alfa da un 50 % extra. Un Sheafy de nivel 5 da 200 puntos y el Alfa, 840. El resto del equipo se lleva la mitad.

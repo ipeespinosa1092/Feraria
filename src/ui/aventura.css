@@ -31,11 +31,9 @@
 
 .collection.adventure .learn{padding:2vh 4vw;align-items:stretch}
 .learn .newMove,.collection .learn button[data-go]{display:flex;flex-direction:column;justify-content:center;gap:.45em;padding:1.6vmin;border-radius:1em;line-height:1.28;text-align:left}
-.learn .newMove{width:29%;background:#172a42;color:white;padding:2.6vmin}
-.learn .newMove strong{color:#8edfff;text-transform:uppercase;letter-spacing:.1em;font-size:.78em}
+.learn .newMove{width:29%;background:var(--type);color:var(--ink);padding:2.6vmin}
+.learn .newMove strong{text-transform:uppercase;letter-spacing:.1em;font-size:.78em}
 .learn .knownMoves{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5vmin;flex:1;overflow:auto;touch-action:pan-y;padding:5px}
-.collection .learn button[data-go]{background:#fff;border:2px solid #dfded9}
-.collection .learn button[aria-pressed=true]{border-color:#2775b0;background:#e6f4ff}
 .learn b{font-size:1.2em}
 .learn span{font-size:.92em}
 .learn small{font-weight:400;font-size:.93em}
@@ -43,13 +41,17 @@
 .collection.adventure:has(.learn) footer button[data-go=skip]{background:#e8e8e6;color:#293545}
 .collection.adventure .teach{padding:1.5vh 4vw;align-items:stretch}
 .adventure .teach .knownMoves{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(min-content,max-content);gap:1.4vmin;flex:1;overflow:auto;touch-action:pan-y;padding:5px}
-.collection .teach button[data-go]{position:relative;display:flex;flex-direction:column;justify-content:center;gap:.35em;padding:1.4vmin 3.2em 1.4vmin 1.1em;border-radius:1em;line-height:1.28;text-align:left;background:#fff;border:2px solid #dfded9}
-.collection .teach button[aria-pressed=true]{border-color:#2775b0;background:#e6f4ff}
-.teach button[aria-pressed=true]:after{content:'✓';position:absolute;right:1em;top:50%;transform:translateY(-50%);font-weight:700;font-size:1.2em;color:#2775b0}
+.collection .teach button[data-go]{position:relative;display:flex;flex-direction:column;justify-content:center;gap:.35em;padding:1.4vmin 3.2em 1.4vmin 1.1em;border-radius:1em;line-height:1.28;text-align:left}
+.teach button[aria-pressed=true]:after{content:'✓';position:absolute;right:1em;top:50%;transform:translateY(-50%);font-weight:700;font-size:1.4em}
+/* Los ataques llevan el color de su tipo: suave si está libre y lleno si está elegido. */
+.collection :is(.teach,.learn) button[data-go]{background:color-mix(in srgb,var(--type) 26%,white);border:2px solid var(--type);color:#172a42}
+.collection :is(.teach,.learn) button[aria-pressed=true]{background:var(--type);color:var(--ink);border-color:#172a42}
+:is(.teach,.learn) b{display:flex;align-items:center;gap:.45em}
+:is(.teach,.learn) b img{width:1.55em;height:1.55em;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
 @media(orientation:portrait){
  .adventure .teach .knownMoves{grid-template-columns:1fr}
- .collection.adventure:has(.teach) header h2{position:static;transform:none;font-size:18px;text-align:left}
- .collection.adventure:has(.teach) header strong{display:none}
+ .collection.adventure:has(.teach,.squad,.member-menu,.kept) header h2{position:static;transform:none;font-size:18px;text-align:left}
+ .collection.adventure:has(.teach,.squad,.member-menu,.kept) header strong{display:none}
 }
 .teach small{font-weight:400;font-size:.93em}
 .teach span{font-size:.92em}
@@ -61,14 +63,23 @@
 .adventure .shortcuts svg{width:2.1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 .adventure .shortcuts small{font-weight:500;font-size:.74em}
 
+.adventure section.member-menu{display:flex;align-items:center;justify-content:center;gap:4vw}
+.adventure .member-menu>img{height:min(52cqh,34vw);width:min(52cqh,34vw);object-fit:contain}
+.adventure .member-menu .shortcuts{grid-template-columns:repeat(3,1fr);width:min(56vw,46em)}
+.adventure .member-menu button:disabled{opacity:.5}
+@media(orientation:portrait){
+ .adventure section.member-menu{flex-direction:column}
+ .adventure .member-menu .shortcuts{width:88vw}
+ .adventure section.member-menu button[data-go]{min-height:14vh;padding-inline:.4em}
+}
 .adventure .squad{display:flex;align-items:center;justify-content:center;gap:1.6cqw;width:100%}
-.squad .portrait-slot{position:relative;margin-bottom:46px}
-.adventure .squad button.teach{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);min-height:36px;padding:0 1em;border-radius:1em;background:#19293e;color:#fff;font-size:12px;font-weight:700}
-.squad .portrait-slot{--full:min(var(--size),56cqh);width:max(var(--full)*.48,min(var(--full),112px));aspect-ratio:1;container-type:inline-size}
-.squad .portrait-slot:first-child{--full:min(calc(var(--size)*1.25),70cqh);width:max(var(--full)*.48,min(var(--full),136px))}
+.squad .portrait-slot{--full:min(var(--size),64cqh);width:max(var(--full)*.48,min(var(--full),112px));aspect-ratio:1;container-type:inline-size}
+.squad .portrait-slot:first-child{--full:min(calc(var(--size)*1.25),80cqh);width:max(var(--full)*.48,min(var(--full),136px))}
 .adventure .squad button.portrait-card{position:relative;display:block;width:100%;height:100%;padding:0;text-align:left;overflow:hidden;border-radius:9cqw;background:linear-gradient(112deg,white 45%,color-mix(in srgb,var(--tone) 23%,white) 45%,var(--tone));box-shadow:0 3cqw 6cqw #39332124;isolation:isolate;line-height:1.2}
-.squad .portrait-card:disabled{opacity:1;filter:grayscale(1);cursor:default}
-.squad button[aria-pressed=true]:disabled{filter:none;outline:1.5cqw solid #e8a22a;outline-offset:1cqw}
+.adventure .squad button.portrait-card:disabled{opacity:.55;cursor:default}
+.squad .portrait-card.fallen{filter:grayscale(1)}
+.adventure .squad button.portrait-card.moving{opacity:1;outline:3cqw solid #2775b0;outline-offset:1cqw}
+.squad .portrait-card.lead{outline:1.5cqw solid #e8a22a;outline-offset:1cqw}
 .squad .portrait-card .crop,.squad .portrait-card:after{position:absolute;inset:0;z-index:-1}
 .squad .crop img{position:absolute;left:72%;top:48%;max-width:none;pointer-events:none}
 .squad .crop .paper{mix-blend-mode:multiply}

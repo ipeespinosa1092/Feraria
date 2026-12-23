@@ -33,12 +33,13 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 
 ### Ajustes de prueba del mapa 1 · 20-12-2026
 - [decidido para probar] Las criaturas salvajes comunes tienen la mitad de vida. Poción recupera media vida y Revivir devuelve la mitad. La primera entrada al Pastizal del Alfa recupera al equipo una vez sin asegurar cartas.
-- [en prueba] Cada enemigo derrotado aporta 1 punto a la criatura activa y 0,5 al resto. Los niveles 6 a 15 se alcanzan con 1 · 2 · 3 · 3,5 · 4 · 5 · 9 · 12 · 14 · 16 puntos, respectivamente. El Alfa tiene un 55 % más de vida y un 15 % más en el resto. Creddie tiene un 52 % más de vida, un 6 % más de ataque y un 15 % más de defensa y velocidad. Los equipos y ataques son provisionales. El Alfa y Creddie pueden usar su curación una vez cada uno.
+- [en prueba] Los niveles 6 a 15 se alcanzan con 200 · 440 · 720 · 880 · 1.040 · 1.360 · 2.840 · 4.040 · 5.040 · 5.960 puntos de experiencia, respectivamente. El Alfa tiene un 55 % más de vida y un 15 % más en el resto. Creddie tiene un 52 % más de vida, un 6 % más de ataque y un 15 % más de defensa y velocidad. Los equipos y ataques son provisionales. El Alfa y Creddie pueden usar su curación una vez cada uno.
 - [decidido para probar] Sobres con cuatro comunes y tres raras, pesos 70 y 25 por especie, y Capynap al 0,27 % por sobre. Falta la épica. Al superar cinco copias se elige cuál apartar, sin cobrar hasta definir el precio.
 - [decidido] Partida nueva permite borrar toda la aventura local y volver a elegir inicial. Reiniciar vuelta conserva las cartas aseguradas y el inicial.
 
 ## 2. Equipo
 - [decidido] Máximo 6 criaturas. El líder aparece primero, con su tarjeta un 25 % más grande.
+- [hecho, 23-12-2026] En Pausa → Equipo, al pulsar una criatura salen tres opciones: **Carta** (verla), **Ataques** (elegir cuáles lleva, con el color y el icono de su tipo) y **Mover** (cambia de sitio con otra). La que queda la primera es la líder y necesita tener vida.
 - [decidido] Al entrar en combate, solo se ve el brazo del protagonista lanzando la carta desde la izquierda y la criatura aparece con efectos de su tipo.
 - [decidido] Sin repetir especie: puedes llevar Sheafy y Sheavole a la vez, pero no dos Sheafy.
 - [decidido 23-12-2026] Una carta evolucionada no puede empezar un mapa si el nivel de salida es menor que su nivel de evolución. En el mapa 1 se sale a nivel 5, así que Harrowhare no se puede elegir.
@@ -153,7 +154,7 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [pendiente, propuesta de Claude] Ninguna tercera etapa antes del nivel 40. Las familias de dos etapas pueden terminar antes (Hopkit → Harrowhare sigue a nivel 14).
 - [decidido 17-12-2026] Los iniciales evolucionan a nivel 20 (al final del mapa 2, a adolescente) y a nivel 40 (a adulto; con los niveles nuevos, en el mapa 7). Sustituye a «el inicial evoluciona a nivel 30».
 - [decidido] Dentro de una vuelta los niveles suben, pero solo se guardan al superar el mapa.
-- [decidido 23-12-2026] La experiencia se muestra con números grandes y depende del rival: cuanto más nivel, rango y rareza, más da. El ritmo de subida se mantiene parecido. [pendiente, propuesta en `docs/PASO_05.md`] Fórmula. Sustituirá a los puntos de 1 y 0,5 de la sección 1.
+- [hecho, 23-12-2026] La experiencia se muestra con números grandes y depende del rival: cuanto más nivel, rango y rareza, más da. El ritmo de subida se mantiene parecido. Fórmula en prueba: 40 × nivel del rival × rareza (1 / 1,1 / 1,2 / 1,5) × rango (de 1 a 1,4) × 1,5 si es el Alfa.
 - [decidido 23-12-2026] Se retrasan estas terceras etapas: Quercolossus y Granarat a nivel 38; Capyzen, Gallantor, Frondraco y Credator a nivel 40.
 - [pendiente de revisar por Felipe] Niveles de evolución que faltaban, propuestos por Claude en `docs/PASO_05.md`.
 - [decidido] Toda carta nueva (cofre o sobre) llega a nivel 5. Si te pasas un mapa con ella en el equipo, sube al nivel máximo de ese mapa.

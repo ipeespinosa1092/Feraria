@@ -208,6 +208,24 @@ export function growth(team: Member[], active: number, won: number) {
   });
 }
 
+/** Orden en pantalla: el líder primero y detrás los demás. */
+export function teamOrder(r:Run) {
+  return [r.active,...r.team.map((_,i)=>i).filter(i=>i!==r.active)];
+}
+
+/** Fuera de combate, dos criaturas intercambian su sitio. La primera es la líder y necesita tener vida. */
+export function canSwap(r:Run,a:number,b:number) {
+  if(r.fight || a===b || !r.team[a] || !r.team[b]) return false;
+  const first=a===r.active?b:b===r.active?a:r.active;
+  return r.team[first].fighter.hp>0;
+}
+export function swapPlaces(r:Run,a:number,b:number) {
+  if(!canSwap(r,a,b)) return false;
+  r.team=teamOrder(r).map(i=>r.team[i===a?b:i===b?a:i]);
+  r.active=0;
+  return true;
+}
+
 /** Todo lo que puede llevar ahora: lo que ha podido aprender hasta su nivel y lo que ya sabe. */
 export function teachable(f:Fighter):MoveData[] {
   return [...new Set([...learnableAt(f.data.id,f.level),...f.moves.map(m=>m.id)])].map(getMove);

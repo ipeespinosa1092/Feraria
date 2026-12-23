@@ -2,12 +2,13 @@ import type Phaser from 'phaser';
 import { byId, maxCopies, type Copy } from '../data/sobres';
 import { starters, squadLimit } from '../data/trigales';
 import { getMove, isDamaging, type MoveData } from '../data/moves';
+import { TYPES } from '../data/types';
 import { LEARN_RULES } from '../data/learnsets';
 import { BATTLE_UI } from '../data/battleConfig';
-import { isFreed, canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, switchTo, teach, teachable, type Profile, type Run } from '../world/partida';
+import { isFreed, canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, teach, teachable, canSwap, swapPlaces, teamOrder, type Profile, type Run } from '../world/partida';
 import { profile, save, resetAdventure, loadCopy, previousCopy } from '../world/guardado';
 import { readCopy, writeCopy, type Backup } from '../world/copia';
-import { face, flip, openAlbum, stats, wrapper } from './album';
+import { face, flip, flipper, openAlbum, stats, wrapper } from './album';
 import './aventura.css';
 import { playOpening } from './apertura';
 
@@ -63,6 +64,7 @@ function panel(scene:Phaser.Scene,view:()=>View,click:Click,escape?:string) {
   };
   d.onclick=e=>{
     const b=(e.target as Element).closest('button');
+    if(b?.dataset.flip!==undefined) flip(d);
     if(b?.dataset.go) click(b.dataset.go,close,refresh);
   };
   d.showModal();
@@ -244,25 +246,64 @@ const portraits:Record<string,[number,number,number,string]>={
   sheafy:[32,36,187,'#efca98'], tidlet:[32,43,218,'#7bd8ef'], creddie:[36,21,169,'#96abe0'],
 };
 
-function portraitsPanel(r:Run) {
+/** El equipo, con el líder primero. Con `moving` se elige con quién cambia de sitio esa criatura. */
+function portraitsPanel(r:Run,moving?:number) {
   const size=Math.min(32, (93-(r.team.length-1)*1.6)/(r.team.length+.25));
-  const order=r.team.map((_,i)=>i);
-  order.unshift(...order.splice(r.active,1));
-  return '<div class="squad" style="--size:'+size+'cqw">'+order.map(i=>{
+  return '<div class="squad" style="--size:'+size+'cqw">'+teamOrder(r).map(i=>{
     const {fighter:f,copy}=r.team[i];
     const lead=i===r.active;
     const [x,y,width,color]=portraits[f.data.id]??[45,38,120,'#96abe0'];
     const hp=f.hp/f.maxHp;
     const mark=f.status?BATTLE_UI.statusBadges[f.status].label:'';
     const paper=['axozap','cuprynx','glidelon','bouldrino','leafis','sheafy','tidlet','creddie'].includes(f.data.id);
-    return '<div class="portrait-slot"><button data-go="'+i+'" class="portrait-card" style="--tone:'+color+'" '+
-      (lead?'aria-pressed="true" ':'')+(!f.hp||lead?'disabled':'')+'>'+
+    const off=moving!==undefined && !canSwap(r,moving,i);
+    return '<div class="portrait-slot"><button data-go="'+i+'" class="portrait-card'+(lead?' lead':'')+(f.hp?'':' fallen')+(i===moving?' moving':'')+'" style="--tone:'+color+'" '+(off?'disabled':'')+'>'+
       '<span class="crop"><img alt="" class="'+(paper?'paper ':'')+(copy.shiny?'shiny':'')+'" src="assets/ilustraciones/'+f.data.id+'.png" style="width:'+width+'%;transform:translate(-'+x+'%,-'+y+'%)"></span>'+
       '<b>'+f.data.name+'</b><small>Nv. '+f.level+'</small>'+
       (lead?'<em>Líder</em>':'')+(mark?'<i>'+mark+'</i>':'')+
-      '<strong>'+f.hp+'/'+f.maxHp+' PS</strong><span class="life"><span style="width:'+100*hp+'%;background:'+(hp>.5?'#38a962':hp>.2?'#e9a225':'#dc5341')+'"></span></span></button>'+
-      '<button data-go="moves'+i+'" class="teach" aria-label="Ataques de '+f.data.name+'">Ataques</button></div>';
+      '<strong>'+f.hp+'/'+f.maxHp+' PS</strong><span class="life"><span style="width:'+100*hp+'%;background:'+(hp>.5?'#38a962':hp>.2?'#e9a225':'#dc5341')+'"></span></span></button></div>';
   }).join('')+'</div>';
+}
+
+/** Lo que se puede hacer con una criatura del equipo: ver su carta, cambiar sus ataques o moverla. */
+function memberPanel(scene:Phaser.Scene,r:Run,index:number,done:()=>void) {
+  const {copy,fighter:f}=r.team[index];
+  const again=()=>memberPanel(scene,r,index,done);
+  const choices=[
+    ['card','Carta','M6 3h12q1.500 0 1.500 1.500v15Q19.500 21 18 21H6q-1.500 0-1.500-1.500v-15Q4.500 3 6 3z M7.500 6h9v7h-9z M7.500 16h9M7.500 18.500h5'],
+    ['moves','Ataques','M13.500 2L5 13.500h6L9.500 22 19 9.500h-6.500z'],
+    ['move','Mover','M4 8h14M14.500 4.500L18 8l-3.500 3.500 M20 16H6M9.500 12.500L6 16l3.500 3.500'],
+  ];
+  let card=false;
+  panel(scene,()=>card?{title:f.data.name,style:'kept',body:flipper(face(byId.get(copy.id)!,{...copy,level:f.level},f.moves)),
+    foot:button('back','Volver')+button('flip','Girar')}:
+    {title:f.data.name,style:'pause member-menu',hint:'Nv. '+f.level+' · '+f.hp+'/'+f.maxHp+' PS',foot:button('back','Volver'),
+      body:picture(f.data.id)+'<div class="shortcuts">'+choices.map(([key,label,path])=>button(key,
+        '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'+label,key==='move'&&r.team.length<2)).join('')+'</div>'},
+  (id,close,refresh)=>{
+    if(id==='flip') { flip(document.querySelector('.adventure')!); return; }
+    if(id==='card' || (id==='back' && card)) {
+      card=!card;
+      refresh();
+      return;
+    }
+    close();
+    if(id==='moves') teachPanel(scene,r,index,again);
+    else if(id==='move') movePanel(scene,r,index,done,again);
+    else done();
+  },'back');
+}
+
+function movePanel(scene:Phaser.Scene,r:Run,index:number,done:()=>void,cancel:()=>void) {
+  panel(scene,()=>({title:'Mover a '+r.team[index].fighter.data.name,body:portraitsPanel(r,index),
+    foot:button('back','Cancelar')+'Elige con quién cambia de sitio. La primera es la líder'}),
+  (id,close)=>{
+    if(id==='back') { close(); cancel(); return; }
+    if(!swapPlaces(r,index,Number(id))) return;
+    save();
+    close();
+    done();
+  },'back');
 }
 
 /** Elegir los ataques de una criatura entre todos los que ha podido aprender. */
@@ -274,7 +315,7 @@ function teachPanel(scene:Phaser.Scene,r:Run,index:number,done:()=>void) {
   panel(scene,()=>{
     const harmless=!picked.some(id=>isDamaging(getMove(id)));
     return {title:'Ataques de '+f.data.name,style:'teach',hint:'Nv. '+f.level+' · '+picked.length+' / '+max,
-      body:'<div class="knownMoves">'+teachable(f).map(m=>'<button data-go="'+m.id+'" aria-pressed="'+picked.includes(m.id)+'">'+moveSummary(m)+'</button>').join('')+'</div>',
+      body:'<div class="knownMoves">'+teachable(f).map(m=>'<button data-go="'+m.id+'" '+typed(m)+' aria-pressed="'+picked.includes(m.id)+'">'+moveSummary(m)+'</button>').join('')+'</div>',
       foot:button('back','Cancelar')+'<span role="status">'+(harmless?'Necesita uno que haga daño':full?'Ya lleva '+max+'. Quita uno antes':'Elige hasta '+max)+'</span>'+button('save','Guardar',harmless)};
   },(id,close,refresh)=>{
     if(id==='back' || id==='save') {
@@ -320,9 +361,12 @@ export function pickReplacement(scene: Phaser.Scene, run: Run): Promise<number> 
   });
 }
 
+/** Color del tipo de un ataque, para el fondo de su recuadro. */
+const typed = (move: MoveData) => 'style="--type:#'+TYPES[move.type].color.toString(16).padStart(6,'0')+';--ink:'+TYPES[move.type].textColor+'"';
+
 function moveSummary(move: MoveData) {
   const clean = (text: string) => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-  return '<b>'+clean(move.name)+'</b><span>'+move.type+' · Pot. '+(move.power || '—')+' · Prec. '+move.accuracy+'% · '+move.uses+' usos</span><small>'+clean(move.description)+'</small>';
+  return '<b><img alt="" src="assets/tipos/'+move.type+'.png">'+clean(move.name)+'</b><span>'+move.type+' · Pot. '+(move.power || '—')+' · Prec. '+move.accuracy+'% · '+move.uses+' usos</span><small>'+clean(move.description)+'</small>';
 }
 
 export function learnPanel(scene: Phaser.Scene, name: string, moves: MoveData[], next: MoveData): Promise<number | null> {
@@ -331,9 +375,9 @@ export function learnPanel(scene: Phaser.Scene, name: string, moves: MoveData[],
     panel(scene, () => ({
       title: name+' quiere aprender '+next.name,
       style: 'learn',
-      body: '<div class="newMove"><strong>Nuevo ataque</strong>'+moveSummary(next)+'</div>'+
+      body: '<div class="newMove" '+typed(next)+'><strong>Nuevo ataque</strong>'+moveSummary(next)+'</div>'+
         '<div class="knownMoves">'+moves.map((move,i) =>
-          '<button data-go="'+i+'" aria-pressed="'+(choice===i)+'">'+moveSummary(move)+'</button>').join('')+'</div>',
+          '<button data-go="'+i+'" '+typed(move)+' aria-pressed="'+(choice===i)+'">'+moveSummary(move)+'</button>').join('')+'</div>',
       foot: button('skip','No aprender') + (choice < 0 ? 'Elige qué ataque olvidar' : button('learn','Olvidar '+moves[choice].name)),
     }), (id,close,refresh) => {
       if (id==='skip' || id==='learn') {
@@ -368,12 +412,12 @@ export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void,start='m
       button('pocion','Poción ×'+r.items.pocion+'<small>Recupera el 50 % de los PS</small>',!r.items.pocion)+
       button('revivir','Revivir ×'+r.items.revivir+'<small>Revive con el 50 % de los PS</small>',!r.items.revivir)+'</div>'};
     return {title:page==='team'?'Equipo':page==='pocion'?'Elige a quién curar':'Elige a quién revivir',
-      body:page==='team'?portraitsPanel(r):members(r,page),foot:page==='team'?'Elige a tu líder '+foot:foot,hint:r.pending.length+' sin asegurar'};
+      body:page==='team'?portraitsPanel(r):members(r,page),foot:page==='team'?'Toca una criatura '+foot:foot,hint:r.pending.length+' sin asegurar'};
   },(id,close,refresh)=>{
     if(id==='album') return showCollection(refresh);
-    if(id.startsWith('moves')) {
+    if(page==='team' && /^\d+$/.test(id)) {
       close();
-      return teachPanel(scene,r,Number(id.slice(5)),()=>pausePanel(scene,done,'team'));
+      return memberPanel(scene,r,Number(id),()=>pausePanel(scene,done,'team'));
     }
     if(id==='maps'||(id==='back'&&page==='main')) {close();done(id==='maps');return;}
     if(id==='restart'||id==='new'||id==='copy') {
@@ -383,8 +427,7 @@ export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void,start='m
     }
     if(id==='back') page=['pocion','revivir'].includes(page)?'bag':'main';
     else if(/^\d+$/.test(id)) {
-      if(page==='team') switchTo(r,Number(id));
-      else if(page==='pocion'||page==='revivir') {
+      if(page==='pocion'||page==='revivir') {
         if(useItem(r,page,Number(id))) page='bag';
       }
       save();
@@ -401,21 +444,18 @@ export function teamPanel(scene:Phaser.Scene,done:()=>void,swap?:(index:number)=
     hint:swap?'':r.pending.length+' sin asegurar',
     body:!swap&&mode==='team'?portraitsPanel(r):members(r,mode),
     foot:button('back','Volver')+(swap?'Elige un relevo':button('album','Álbum')+button('pocion','Poción ×'+r.items.pocion,!r.items.pocion)+
-      button('revivir','Revivir ×'+r.items.revivir,!r.items.revivir)+button('team','Cambiar líder')+button('restart','Reiniciar vuelta')),
+      button('revivir','Revivir ×'+r.items.revivir,!r.items.revivir)+button('team','Equipo')+button('restart','Reiniciar vuelta')),
   }),(id,close,refresh)=>{
     if(id==='back'){close();done();return;}
     if(id==='restart'){close();restartPanel(scene,()=>teamPanel(scene,done,swap));return;}
     if(id==='album') return showCollection(refresh);
-    if(id.startsWith('moves')) {close();teachPanel(scene,r,Number(id.slice(5)),()=>teamPanel(scene,done));return;}
+    if(!swap && mode==='team' && /^\d+$/.test(id)) {close();memberPanel(scene,r,Number(id),()=>teamPanel(scene,done));return;}
     if(['team','pocion','revivir'].includes(id)) mode=id;
     else {
       const i=Number(id);
       if(swap){close();swap(i);return;}
-      if(mode==='team') switchTo(r,i);
-      else {
-        useItem(r,mode==='pocion'?'pocion':'revivir',i);
-        mode='team';
-      }
+      useItem(r,mode==='pocion'?'pocion':'revivir',i);
+      mode='team';
       save();
     }
     refresh();
