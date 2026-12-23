@@ -14,6 +14,9 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (propuesta del paso 6)
+- `docs/PASO_06.md`: propuesta de rangos y habilidades. Sin programar, a la espera del OK de Felipe.
+
 ## 2026-12-23 — Claude (retoques de Equipo y Hopkit)
 - Al tocar una criatura en Equipo, el menú Carta / Ataques / Mover sale junto a ella, sin cambiar de pantalla.
 - Las tarjetas de ataques son más pequeñas al aprender y al elegir ataques.

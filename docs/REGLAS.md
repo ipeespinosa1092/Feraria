@@ -109,9 +109,9 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido 23-12-2026] La carta evolucionada nace con un rango menos que la original (Hopkit A → Harrowhare B). Si después sube el rango de la original, la evolucionada sube sola hasta quedar uno por debajo; para pasar de ahí hay que usarla. [pendiente, propuesta de Claude] Desde el rango D se queda en D.
 - [decidido] Shiny: 1 de cada 200. +10 % en combate, aura y paleta cambiada; no cambia el borde.
 - [decidido] Rango (D → C → B → A → S) por especie: lo comparten todas las copias. Sube combatiendo. En rango S la carta pasa a full-art.
-- [decidido 23-12-2026] El rango sube las estadísticas: es la mejora que se nota al repetir un mapa. [pendiente] Cuánto sube con cada rango.
+- [decidido 23-12-2026] El rango sube las estadísticas: es la mejora que se nota al repetir un mapa. [pendiente] Cuánto sube con cada rango (propuesta en `docs/PASO_06.md`).
 - [decidido 23-12-2026] El rango se mantiene por especie, compartido por todas sus copias. Por eso subirlo tiene que ser difícil.
-- [decidido 16-12-2026] Para qué sirve una carta repetida: puede tener mejores valores individuales que la que ya tienes, puede ser shiny, se puede **transformar** (se consume y sube el rango de su especie) o **vender** (tokens), y además suma al medidor de la mítica de su mapa. [pendiente] Cuántos puntos de rango da transformar (propuesta anterior: 25).
+- [decidido 16-12-2026] Para qué sirve una carta repetida: puede tener mejores valores individuales que la que ya tienes, puede ser shiny, se puede **transformar** (se consume y sube el rango de su especie) o **vender** (tokens), y además suma al medidor de la mítica de su mapa. [pendiente] Cuántos puntos de rango da transformar (propuesta en `docs/PASO_06.md`).
 - [hecho] Habilidades: cada especie gana una en los rangos C, B, A y S (en D no tiene). Están descritas; su efecto en combate aún no está programado.
 - [decidido 16-12-2026] Las habilidades entran todas desde la primera versión (Claude había propuesto dejarlas para después).
 - [decidido] Rol: atacante, defensivo o equilibrado (sin sanador).
