@@ -14,6 +14,10 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (ilustraciones nuevas de la familia de Falkryo)
+- Falkryo, Kryotalon y Gyrkryon usan las ilustraciones nuevas de Felipe, con el contorno grueso y los colores planos de las demás. Las grandes están en `recursos/originales/Falkryo/`. Encuadre medido de nuevo.
+- Los sprites de combate no cambian.
+
 ## 2026-12-23 — Claude (cartas: tamaño del dibujo y doble tipo)
 A petición de Felipe:
 - Todas las criaturas se ven a un tamaño parecido y centradas en el recuadro de su carta. `tools/encuadrar-ilustraciones.mjs` mide los dibujos y escribe `src/data/encuadre.json`; hay que repetirlo al añadir o cambiar una ilustración.

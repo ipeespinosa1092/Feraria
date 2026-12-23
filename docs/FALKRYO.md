@@ -1,5 +1,7 @@
 # Redibujar la familia de Falkryo (23-12-2026)
 
+**Hecho el 23-12-2026:** las tres ilustraciones nuevas ya están en el juego. Lo de abajo queda como modelo para otras criaturas.
+
 Falkryo, Kryotalon y Gyrkryon están pintados con degradados, brillos y un contorno azul fino. Las demás criaturas tienen contorno oscuro grueso y colores planos. Estos textos piden el mismo dibujo con el estilo común.
 
 ## Cómo hacerlo
