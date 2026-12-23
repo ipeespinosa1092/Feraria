@@ -12,7 +12,6 @@ import './inicio.css';
 /** Pantalla principal: seguir jugando en grande, tienda y álbum al lado, y lo demás en Opciones. */
 export function homePanel(scene: Phaser.Scene) {
   let page = 'main';
-  let redraw = () => {};
   const foil = wrapper(1).replace(/<button[^>]*>/, '<span class="foil">').replace('</button>', '</span>');
   const row = (list: [string, string, string][]) => '<div class="shortcuts">' + list.map(([id, name, info]) => button(id, name + '<small>' + info + '</small>')).join('') + '</div>';
 
@@ -39,7 +38,7 @@ export function homePanel(scene: Phaser.Scene) {
     };
   }
 
-  panel(scene, () => {
+  const redraw = panel(scene, () => {
     const p = profile();
     const foot = button('back', 'Volver');
     if (page === 'options') return { title: 'Opciones', style: 'pause', foot, body: row([
@@ -55,7 +54,6 @@ export function homePanel(scene: Phaser.Scene) {
     ]) };
     return main();
   }, (id, _close, refresh) => {
-    redraw = refresh;
     if (id === 'play') return prepare(scene);
     if (id === 'shop') return shopPanel(scene, () => {});
     if (id === 'album') return openAlbum(() => { save(); again(); }, profile());

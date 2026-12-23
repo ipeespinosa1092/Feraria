@@ -67,6 +67,7 @@ export function panel(scene:Phaser.Scene,view:()=>View,click:Click,escape?:strin
   };
   d.showModal();
   refresh();
+  return refresh;
 }
 
 function showCollection(refresh:()=>void) {
