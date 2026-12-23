@@ -22,6 +22,8 @@
 @media(orientation:portrait){
  .collection.adventure .bought.three{flex-wrap:wrap;align-content:center}
  .adventure .bought.three .choice{height:min(46cqh,64vw)}
+ .collection.adventure .bought.three .choice>small{font-size:clamp(9px,2.6vw,16px);white-space:nowrap}
+ .collection.adventure .bought.three .choice>b{font-size:clamp(10px,3vw,18px)}
  .adventure .packs-list{grid-template-columns:repeat(2,1fr)}
  .collection.adventure .packs-list .offer{min-height:clamp(110px,15vh,180px)}
 }
