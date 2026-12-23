@@ -1,6 +1,6 @@
 # Paso 6 — Rangos y habilidades
 
-**Estado: aprobado por Felipe el 23-12-2026 y terminado en el PC. Sin publicar.**
+**Estado: aprobado por Felipe el 23-12-2026 y publicado.**
 Las reglas vigentes están en `docs/REGLAS.md` (sección 5) y los números, en `src/data/ranks.ts` y `src/data/abilities.ts`. Este documento queda como la propuesta que se aprobó.
 
 ## Objetivo

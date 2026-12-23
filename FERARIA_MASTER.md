@@ -17,7 +17,7 @@ Para cambios posteriores, consultar `CHANGELOG.md` y el historial local.
 
 **Desde el 23-12-2026 (paso 5, publicado):** 144 ataques con usos por combate, menú de Equipo con Carta, Ataques y Mover, experiencia según el rival y evolución de Hopkit a Harrowhare. Detalle en `CHANGELOG.md`. 
 
-**Desde el 23-12-2026 (paso 6, terminado en el PC, sin publicar):** rangos por especie, transformar cartas repetidas, las 36 habilidades en combate y carta full-art en rango S. Reglas en `docs/REGLAS.md`, sección 5. Comprobación: `node tools/run-sim.mjs comprobar-rangos`.
+**Desde el 23-12-2026 (paso 6, publicado):** rangos por especie, transformar cartas repetidas, las 36 habilidades en combate y carta full-art en rango S. Reglas en `docs/REGLAS.md`, sección 5. Comprobación: `node tools/run-sim.mjs comprobar-rangos`.
 
 ### Qué puede probar Felipe ahora
 

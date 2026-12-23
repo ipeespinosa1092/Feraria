@@ -23,7 +23,7 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 - Enciclopedia → Habilidades: se pueden cambiar las de las criaturas del mapa 1.
 - Partidas y copias anteriores: se abren igual, con todo en rango D.
 - Pruebas: `tools/comprobar-rangos.ts`. Ensayos: `?dev=1&combate=rangos` y `?dev=1&combate=paseo&rango=S`.
-- Pendiente: publicar. El fondo de la carta full-art será el de cada mapa cuando haya más mapas.
+- Publicado. Pendiente: el fondo de la carta full-art será el de cada mapa cuando haya más mapas.
 
 ## 2026-12-23 — Claude (propuesta del paso 6)
 - `docs/PASO_06.md`: propuesta de rangos y habilidades. Sin programar, a la espera del OK de Felipe.
