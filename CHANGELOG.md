@@ -19,6 +19,7 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 - Las tarjetas de ataques son más pequeñas al aprender y al elegir ataques.
 - Hopkit ya no tiene fondo blanco entre las orejas y el cuerpo, tampoco en su animación. Revisados los demás sprites: ninguno más lo tiene.
 - La tecla E abre el mismo Equipo que el menú de pausa.
+- Tarjetas de Equipo y su menú más grandes en PC y tablet.
 
 ## 2026-12-23 — Claude (evolución)
 - Hopkit evoluciona a Harrowhare a nivel 14, también a mitad de combate y desde la reserva. Escena propia que se puede saltar, con «Evolucionar» o «Ahora no».

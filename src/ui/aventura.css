@@ -66,21 +66,21 @@
 .adventure .shortcuts svg{width:2.1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 .adventure .shortcuts small{font-weight:500;font-size:.74em}
 
-.adventure .member-pop{position:absolute;z-index:5;display:flex;gap:6px;padding:7px;background:#19283b;border-radius:16px;box-shadow:0 8px 24px #0b14234d;animation:popIn .14s ease-out}
+.adventure .member-pop{position:absolute;z-index:5;display:flex;gap:.45em;padding:.5em;font-size:clamp(13px,1.1vw,21px);background:#19283b;border-radius:1.2em;box-shadow:0 8px 24px #0b14234d;animation:popIn .14s ease-out}
 @keyframes popIn{from{opacity:0;transform:translateY(-6px)}}
-.collection.adventure .member-pop button[data-go]{display:flex;flex-direction:column;align-items:center;gap:3px;width:78px;padding:8px 4px 7px;border-radius:11px;background:#fff;color:#172a42;font-size:13px;font-weight:700}
+.collection.adventure .member-pop button[data-go]{display:flex;flex-direction:column;align-items:center;gap:.25em;width:6em;padding:.6em .3em .5em;border-radius:.85em;background:#fff;color:#172a42;font-size:1em;font-weight:700}
 .collection.adventure .member-pop button:enabled:is(:hover,:focus-visible){background:#ffe2a3;filter:none}
-.member-pop svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.member-pop svg{width:1.8em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .collection.adventure section button.pop-shade{position:absolute;inset:0;padding:0;border-radius:0;background:none;filter:none;cursor:default}
 .adventure .squad{position:relative;z-index:1;pointer-events:none}
 .adventure .squad button{pointer-events:auto}
 .adventure .squad{display:flex;align-items:center;justify-content:center;gap:1.6cqw;width:100%}
-.squad .portrait-slot{--full:min(var(--size),64cqh);width:max(var(--full)*.48,min(var(--full),112px));aspect-ratio:1;container-type:inline-size}
-.squad .portrait-slot:first-child{--full:min(calc(var(--size)*1.25),80cqh);width:max(var(--full)*.48,min(var(--full),136px))}
+.squad .portrait-slot{--full:min(var(--size),64cqh);width:max(var(--full)*.86,min(var(--full),112px));max-width:260px;aspect-ratio:1;container-type:inline-size}
+.squad .portrait-slot:first-child{--full:min(calc(var(--size)*1.25),80cqh);width:max(var(--full)*.86,min(var(--full),136px));max-width:320px}
 .adventure .squad button.portrait-card{position:relative;display:block;width:100%;height:100%;padding:0;text-align:left;overflow:hidden;border-radius:9cqw;background:linear-gradient(112deg,white 45%,color-mix(in srgb,var(--tone) 23%,white) 45%,var(--tone));box-shadow:0 3cqw 6cqw #39332124;isolation:isolate;line-height:1.2}
 .adventure .squad button.portrait-card:disabled{opacity:.55;cursor:default}
 .squad .portrait-card.fallen{filter:grayscale(1)}
-.adventure .squad button.portrait-card.moving{opacity:1;outline:3cqw solid #2775b0;outline-offset:1cqw}
+.adventure .squad button.portrait-card.moving{opacity:1;outline:min(3cqw,5px) solid #2775b0;outline-offset:1cqw}
 .squad .portrait-card.lead{outline:1.5cqw solid #e8a22a;outline-offset:1cqw}
 .squad .portrait-card .crop,.squad .portrait-card:after{position:absolute;inset:0;z-index:-1}
 .squad .crop img{position:absolute;left:72%;top:48%;max-width:none;pointer-events:none}
