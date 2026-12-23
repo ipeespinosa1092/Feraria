@@ -1,6 +1,6 @@
 import { preloadEntrance, summon } from '../ui/CardEntrance';
 import { shadowFrame } from '../ui/estirpe';
-import { battleFor, finishTurn, growth, switchTo, species, type TurnChoices, type Run } from '../world/partida';
+import { battleFor, finishTurn, growth, reward, switchTo, species, type TurnChoices, type Run } from '../world/partida';
 import { profile, save } from '../world/guardado';
 import { LEARN_RULES } from '../data/learnsets';
 import { teamPanel, learnPanel, pickReplacement } from '../ui/aventura';
@@ -406,11 +406,11 @@ export class BattleScene extends Phaser.Scene {
     const choices: TurnChoices = {};
     if (!this.battle.isOver) return choices;
     if (this.battle.winner === 'player') {
-      const gains = choices.gains = growth(run.team, run.active);
+      const gains = choices.gains = growth(run.team, run.active, reward(this.battle.enemy, run.fight!.kind));
       const lead = run.team[run.active];
       const active = gains[run.active];
       this.showRecipient('player');
-      this.setMessage(lead.fighter.data.name+' gana 1 EXP.' + (run.team.length > 1 ? ' Cada compañero gana 0,5 EXP.' : ''));
+      this.setMessage(lead.fighter.data.name+' gana '+points(active.amount)+' EXP.' + (run.team.length > 1 ? ' Cada compañero, '+points(gains.find(g => g !== active)!.amount)+'.' : ''));
       await this.panels.player.awardXp(lead.xp,active.xp);
       await this.waitTap();
       const upgrades = gains.flatMap((g,i) => g.level > run.team[i].fighter.level ?
@@ -893,6 +893,9 @@ function moveAnimFor(move: MoveData) {
   const twin = ALL_MOVES.find((m) => m.type === move.type && isDamaging(m) === isDamaging(move) && MOVE_ANIMS[m.id]);
   return twin ? MOVE_ANIMS[twin.id] : undefined;
 }
+
+/** Número con punto de millar: 1.040. */
+const points = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 
 /** Rellena los huecos {n}, {s}… de un texto. */
 function fill(text: string, vars: Record<string, string>): string {

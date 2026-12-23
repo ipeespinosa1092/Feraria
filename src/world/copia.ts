@@ -8,7 +8,7 @@ import type { Copy } from '../data/sobres';
 
 const brand = 'feraria-aventura';
 /** Subir este número si cambia la forma del guardado y añadir la conversión en readCopy. */
-export const copyVersion = 1;
+export const copyVersion = 2; // 2: ataques con usos y experiencia según el rival
 export type Backup = { profile: Profile; date: string };
 
 export function writeCopy(profile: Profile, date = new Date().toISOString()): string {
@@ -77,6 +77,7 @@ function checkRun(r: Run) {
     need(isObject(r.wildIds), 'salvajes');
     Object.values(r.wildIds).forEach(species);
   }
+  need(r.xpScale === undefined || r.xpScale === 2, 'escala de experiencia');
   need(r.notice === undefined || typeof r.notice === 'string', 'aviso');
   if (r.fight) checkFight(r.fight);
 }
@@ -107,7 +108,7 @@ export function readCopy(text: string): Backup | string {
     const raw = JSON.parse(text.replace(/^\uFEFF/, ''));
     if (raw?.juego !== brand) return 'Este archivo no es una copia de Feraria.';
     if (raw.version > copyVersion) return 'La copia es de una versión más nueva del juego. Actualiza la página y vuelve a probar.';
-    need(raw.version === copyVersion && typeof raw.fecha === 'string' && !Number.isNaN(Date.parse(raw.fecha)), 'cabecera');
+    need((raw.version === 1 || raw.version === copyVersion) && typeof raw.fecha === 'string' && !Number.isNaN(Date.parse(raw.fecha)), 'cabecera');
     // Los menús escriben algunos textos de la partida como página: aquí nunca hay etiquetas.
     need(!/[<>]/.test(JSON.stringify(raw.partida)), 'texto');
     checkProfile(raw.partida);

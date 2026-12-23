@@ -2,7 +2,18 @@ import teams from './encuentros.json';
 import type { CreatureData } from './creatures';
 
 export const starters = ['glidelon','pyrewt','axozap','bouldrino','falkryo','cuprynx'];
-export const thresholds = [1,2,3,3.5,4,5,9,12,14,16];
+/** Experiencia total para llegar a los niveles 6 a 15. */
+export const thresholds = [200,440,720,880,1040,1360,2840,4040,5040,5960];
+
+/** Lo que da cada rival: base × nivel × rareza × rango, y más si es el Alfa. */
+export const xpRules = {
+  base: 40,
+  rarity: { comun: 1, rara: 1.1, epica: 1.2, mitica: 1.5 } as Record<string, number>,
+  rank: { D: 1, C: 1.1, B: 1.2, A: 1.3, S: 1.4 }, // hoy todos los rivales son D
+  alpha: 1.5,
+  team: 0.5, // parte que se lleva el resto del equipo
+};
+
 export const levelAt = (xp: number) => 5 + thresholds.filter(n => n <= xp).length;
 export function xpFraction(xp: number) {
   const index = thresholds.findIndex(t => t > xp);

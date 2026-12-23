@@ -5,7 +5,7 @@ import { Battle, calcDamage, usesLeft, type Fighter } from '../src/battle/Battle
 import { isDamaging, type MoveData } from '../src/data/moves';
 import { LEARN_RULES } from '../src/data/learnsets';
 import { tiledProps, doorsOf, type ZoneMapData } from '../src/world/zoneMap';
-import { battleFor, beginFight, camp, chooseCard, finishTurn, growth, openPack, restAtAlpha,
+import { battleFor, beginFight, camp, chooseCard, finishTurn, growth, reward, openPack, restAtAlpha,
   switchTo, useItem, type Profile, type Props, type Run } from '../src/world/partida';
 
 export type Style = 'prudente' | 'directo';
@@ -115,7 +115,7 @@ export function playFight(p: Profile, rng: Rng, style: Style) {
     }
     const b = battleFor(r, rng);
     const events = entering ? b.afterSwitch() : b.playTurn(pickMove(b.player, b.enemy, style));
-    const gains = b.winner === 'player' ? growth(r.team, r.active) : undefined;
+    const gains = b.winner === 'player' ? growth(r.team, r.active, reward(b.enemy, r.fight.kind)) : undefined;
     for (const g of gains ?? []) g.moves = [...g.moves, ...g.learned].slice(-LEARN_RULES.maxKnown);
     let replacement = r.team.findIndex((m, i) => i !== r.active && m.fighter.hp > 0);
     if (style === 'prudente' && b.player.hp <= 0 && b.enemy.hp > 0 && replacement >= 0) {

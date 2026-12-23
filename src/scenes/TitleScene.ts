@@ -43,7 +43,7 @@ export class TitleScene extends Phaser.Scene {
       const run=p.run!;
       const lead=run.team[0];
       if (demo==='experiencia') {
-        lead.xp=8;
+        lead.xp=2700;
         lead.fighter=createFighter(lead.fighter.data,11,lead.copy.iv);
         run.fight!.foes[0].hp=1;
       } else lead.fighter.hp=1;

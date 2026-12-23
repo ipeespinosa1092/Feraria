@@ -2,11 +2,11 @@ import { simulateTurn as finishTurn } from './simular-turno';
 // node tools/run-sim.mjs comprobar-vuelta
 import assert from 'node:assert/strict';
 import '../src/data/edits';
-import { starters } from '../src/data/trigales';
+import { starters, levelAt } from '../src/data/trigales';
 import { pool, drawPack, freed } from '../src/data/sobres';
 import { isDamaging } from '../src/data/moves';
 import { createFighter } from "../src/battle/Battle";
-import { wildAt, growth, finishTurn as settle, teach, teachable, abandonRun, emptyProfile, startRun, recruit, camp, chooseCard, beginFight,
+import { wildAt, growth, finishTurn as settle, teach, teachable, reward, upgrade, abandonRun, emptyProfile, startRun, recruit, species, camp, chooseCard, beginFight,
    openPack, battleFor, switchTo, useItem, restAtAlpha, reserveSale, excess } from '../src/world/partida';
 
 const rng=()=>.42;
@@ -96,19 +96,20 @@ for (const accept of [true,false]) {
   const team=test.run!.team;
   const lead=team[0];
   lead.fighter=createFighter(lead.fighter.data,11,lead.copy.iv);
-  lead.xp=8;
+  lead.xp=2700;
   const battle=battleFor(test.run!,rng);
   battle.enemy.hp=0;
-  const gains=growth(team,0);
+  const won=reward(battle.enemy,'rival');
+  const gains=growth(team,0,won);
   assert.equal(gains[0].learned[0].name,'Rueda de fuego');
   if (accept) gains[0].moves[2]=gains[0].learned[0];
   assert.equal(settle(test,battle,[],{gains}),'relay');
   const saved=reload(team);
   assert.equal(saved[0].fighter.level,12);
-  assert.equal(saved[0].xp,9);
-  assert.equal(saved[1].xp,0.5);
+  assert.equal(saved[0].xp,2700+won);
+  assert.equal(saved[1].xp,won/2);
   assert.equal(saved[0].fighter.moves.some(m=>m.name==='Rueda de fuego'),accept);
-  assert.deepEqual(growth(saved,0)[0].learned,[]);
+  assert.deepEqual(growth(saved,0,won)[0].learned,[]);
 }
 // Enseñar ataques: entre los aprendidos hasta su nivel, hasta cuatro y con uno que haga daño.
 {
@@ -133,7 +134,7 @@ for (const accept of [true,false]) {
   b.enemy.hp=1;
   const events=b.playTurn(1,0);
   assert.equal(b.player.used!.brasa,1);
-  if(b.isOver) settle(p,b,events,{gains:growth(r.team,0)});
+  if(b.isOver) settle(p,b,events,{gains:growth(r.team,0,100)});
   assert.equal(battleFor(r,rng).player.used!.brasa,1);
   b.player.used={brasa:20,'rueda-fuego':15};
   b.player.hp=b.player.maxHp;
@@ -146,6 +147,25 @@ for (const accept of [true,false]) {
   assert.equal(r.team[0].fighter.used,undefined);
 }
 console.log('OK · Enseñar ataques, usos por combate y golpe de emergencia.');
+// Experiencia según el rival, y vueltas empezadas con la escala antigua.
+const foe=(id:string,level:number)=>createFighter(species(id),level);
+assert.equal(reward(foe('sheafy',5),'borron'),200);
+assert.equal(reward(foe('hopkit',14),'alfa'),840);
+{
+  const old=[1,2,3,3.5,4,5,9,12,14,16];
+  const before=(xp:number)=>5+old.filter(n=>n<=xp).length;
+  for(let xp=0;xp<=30;xp+=.5) {
+    const p=emptyProfile();
+    startRun(p,'pyrewt',[],rng);
+    delete p.run!.xpScale;
+    p.run!.team[0].xp=xp;
+    upgrade(p);
+    const now=p.run!.team[0].xp;
+    assert.equal(levelAt(now),before(xp),'xp '+xp);
+    assert.equal(upgrade(p).run!.team[0].xp,now);
+  }
+}
+console.log('OK · Experiencia por rival y conversión de vueltas anteriores.');
 console.log('OK · Relevo manual, experiencia compartida, aprender y rechazar ataques.');
 
 // Liberar a Creddie: sin carta de regalo, carta en los sobres y entrenador en las vueltas siguientes.

@@ -44,6 +44,19 @@ beginFight(p, 'Z4/rival', { tipo: 'rival', niveles: '8,8' }, rng);
 p = same(p, 'combate');
 playFight(p, rng, 'directo');
 
+// Una copia de la versión 1 se abre con el mismo nivel y la experiencia convertida.
+{
+  const old = emptyProfile();
+  startRun(old, 'glidelon', [], rng);
+  delete old.run!.xpScale;
+  old.run!.team[0].xp = 3.5;
+  const raw = JSON.parse(writeCopy(old));
+  raw.version = 1;
+  const copy = readCopy(JSON.stringify(raw));
+  assert(typeof copy === 'object');
+  assert.equal(copy.profile.run!.team[0].xp, 880);
+}
+
 // Archivos que no valen: aviso y nunca una partida.
 const good = plain(p.starter ? p : emptyProfile());
 startRun(good, 'glidelon', [], rng);
@@ -53,7 +66,7 @@ const bad = (change: (raw: any) => void) => {
   assert.equal(typeof readCopy(JSON.stringify(raw)), 'string', change.toString());
 };
 for (const text of ['', 'hola', 'null', '[]', '{}', writeCopy(good).slice(0, -40)]) assert.equal(typeof readCopy(text), 'string');
-bad((r) => r.version = 2);
+bad((r) => r.version = 3);
 bad((r) => r.version = 0);
 bad((r) => r.fecha = 'ayer');
 bad((r) => delete r.partida);

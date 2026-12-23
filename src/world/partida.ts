@@ -1,10 +1,10 @@
 import { Battle, createFighter, type Fighter, type Rng, type BattleEvent } from '../battle/Battle';
 import { getCreature, type CreatureData } from '../data/creatures';
 import { rollIVs } from '../data/individuals';
-import { maxCopies, drawWild, drawPack, type Collection, type Copy } from '../data/sobres';
+import { byId, maxCopies, drawWild, drawPack, type Collection, type Copy } from '../data/sobres';
 import { learnableAt, LEARN_RULES, movesBetween } from '../data/learnsets';
 import { getMove, isDamaging, MOVES, type MoveData } from '../data/moves';
-import { alphaMoves, bossMoves, adventure, encounters, settings, lineup, bossBoost, levelAt, squadLimit, leader } from '../data/trigales';
+import { alphaMoves, bossMoves, adventure, encounters, settings, lineup, bossBoost, levelAt, thresholds, xpRules, squadLimit, leader } from '../data/trigales';
 import type { Dir } from './DirectionInput';
 
 export type Member = { copy:Copy; xp:number; fighter:Fighter };
@@ -16,6 +16,7 @@ export type Run = {
   items:{pocion:number;revivir:number};
   wildIds?: Record<string,string>;
   fight?: Encounter; notice?:string;
+  xpScale?:2; // sin él, la vuelta es de cuando cada victoria daba 1 punto
 };
 export type Profile = {
   album:Collection; starter?:Copy; run?:Run; wins:number; sales:Copy[];
@@ -34,11 +35,24 @@ export function finalBoss(p:Profile,props:Props):Props {
   return {...props,tipo:'lider',niveles:leader.team.map(([,level])=>level).join(',')};
 }
 
+/** Pasa la experiencia antigua a la nueva: mismo nivel y la misma parte de la barra. */
+function convertXp(xp:number) {
+  const old=[0,1,2,3,3.5,4,5,9,12,14,16];
+  const stops=[0,...thresholds];
+  const i=old.filter(n=>n<=xp).length-1;
+  if(i===old.length-1) return stops[i];
+  return Math.floor(stops[i]+(xp-old[i])/(old[i+1]-old[i])*(stops[i+1]-stops[i]));
+}
+
 /** Pone al día una partida guardada con una versión anterior del juego. */
 export function upgrade(p:Profile):Profile {
   const r=p.run;
   // Los ataques se guardan enteros: se refrescan con los números actuales.
   for(const f of [...r?.team.map(m=>m.fighter)??[],...r?.fight?.foes??[]]) f.moves=f.moves.map(m=>MOVES[m.id]??m);
+  if(r && !r.xpScale) {
+    for(const m of r.team) m.xp=convertXp(m.xp);
+    r.xpScale=2;
+  }
   return p;
 }
 
@@ -70,7 +84,7 @@ export function startRun(p:Profile, id:string, extras:Copy[], rng:Rng=Math.rando
   p.ending=undefined;
   p.secured=0;
   p.lost=0;
-  p.run={wildIds:rollWild(rng),team:copies.map(recruit),active:0,done:[],visited:[],zone:'Z1',pending:[],items:{pocion:0,revivir:0}};
+  p.run={xpScale:2,wildIds:rollWild(rng),team:copies.map(recruit),active:0,done:[],visited:[],zone:'Z1',pending:[],items:{pocion:0,revivir:0}};
 }
 
 function rollWild(rng:Rng) {
@@ -178,9 +192,15 @@ export function battleFor(r:Run,rng:Rng=Math.random) {
   return b;
 }
 
-export function growth(team: Member[], active: number) {
+/** Experiencia que da un rival a quien lo vence. */
+export function reward(foe: Fighter, kind: string, rank: keyof typeof xpRules.rank = 'D') {
+  const rarity = xpRules.rarity[byId.get(foe.data.id)?.rarity ?? 'comun'] ?? 1;
+  return Math.round(xpRules.base * foe.level * rarity * xpRules.rank[rank] * (kind === 'alfa' ? xpRules.alpha : 1));
+}
+
+export function growth(team: Member[], active: number, won: number) {
   return team.map(({fighter, xp}, i) => {
-    const amount = i === active ? 1 : 0.5;
+    const amount = i === active ? won : Math.round(won * xpRules.team);
     const level = levelAt(xp + amount);
     const moves = [...fighter.moves];
     const learned = movesBetween(fighter.data.id, fighter.level, level).map(getMove);

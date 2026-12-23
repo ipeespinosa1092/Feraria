@@ -14,6 +14,12 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (paso 5, parte 3: experiencia)
+
+- La experiencia depende del rival: cuanto más nivel y más raro, más da, y el Alfa da un 50 % extra. Un Sheafy de nivel 5 da 200 puntos y el Alfa, 840. El resto del equipo se lleva la mitad.
+- Las vueltas a medias y las copias anteriores conservan el nivel y la misma parte de la barra. Las copias nuevas ya no se abren en una versión antigua del juego, que avisa.
+- Archivos: src/data/trigales.ts, src/world/partida.ts, src/world/copia.ts.
+
 ## 2026-12-23 — Claude (paso 5, parte 2: enseñar ataques)
 
 - En Pausa → Equipo, cada criatura tiene un botón «Ataques»: eliges gratis hasta cuatro entre todos los que ha podido aprender hasta su nivel, con al menos uno que haga daño. No se puede en combate y no se guarda al terminar la vuelta.
