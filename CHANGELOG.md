@@ -14,6 +14,12 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (cartas: tamaño del dibujo y doble tipo)
+A petición de Felipe:
+- Todas las criaturas se ven a un tamaño parecido y centradas en el recuadro de su carta. `tools/encuadrar-ilustraciones.mjs` mide los dibujos y escribe `src/data/encuadre.json`; hay que repetirlo al añadir o cambiar una ilustración.
+- Cartas de dos tipos: icono principal normal y el secundario más pequeño, abajo a la derecha. El fondo pasa del color del primero al del segundo.
+- Textos para redibujar la familia de Falkryo en `docs/FALKRYO.md`.
+
 ## 2026-12-23 — Claude (pantalla principal, equipo con cartas, cruceta y mercader)
 A petición de Felipe, después de probar el paso 7:
 - El menú de mapas pasa a ser la pantalla principal: paisaje de fondo, tu equipo en el prado, un botón grande para jugar, y Tienda y Álbum al lado. Copia de seguridad, reinicios y pruebas están en Opciones. Ya no hay teclas de número: se usa la cruceta.

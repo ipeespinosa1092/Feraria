@@ -12,6 +12,7 @@ import { ABILITY_RANKS, ABILITIES, abilityIds, type Rank } from '../data/abiliti
 import { nextRank, RANK_RULES, rankIndex, rankMul, rankOf } from '../data/ranks';
 import { isFreed, rankFor, sell, sellValue, transform, transformValue, type Profile } from '../world/partida';
 import { METER } from '../data/economia';
+import encuadre from '../data/encuadre.json';
 import './album.css';
 import { moveFocus } from './foco';
 import { playOpening } from './apertura';
@@ -21,6 +22,11 @@ const art = (id: string) => 'assets/ilustraciones/' + id + '.png';
 /** Ilustraciones con fondo claro: en rango S se usa su recorte (tools/recortar-ilustraciones.mjs). */
 const papers = ['axozap', 'bouldrino', 'creddie', 'cuprynx', 'glidelon', 'leafis', 'sheafy', 'tidlet'];
 const icon = (type: string) => '<img alt="' + type + '" src="assets/tipos/' + type + '.png">';
+/** Tamaño y centro del dibujo en la carta (tools/encuadrar-ilustraciones.mjs). */
+const framing = (id: string) => {
+  const [k, x, y] = (encuadre as unknown as Record<string, number[]>)[id] ?? [1, 0, 0];
+  return `--k:${k};--x:${x}%;--y:${y}%`;
+};
 const number = (c: Card) => '#' + String(catalogue.indexOf(c) + 1).padStart(3, '0');
 const labels: Record<string,string> = { comun:'Común', rara:'Rara', epica:'Épica', mitica:'Mítica', inicial:'Inicial', legendaria:'Legendaria' };
 const escape = (s: string) => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -38,7 +44,7 @@ const playable = (id: string) => adventure.find(p => p.id === id) ?? CREATURES.f
 
 /** La carta: delante, el Rating y las estadísticas; detrás, los ataques que sabe a su nivel. */
 export function face(c: Card, copy?: Copy, carried?: MoveData[], rank: Rank = 'D') {
-  const color = '#' + TYPES[c.types[0] as TypeId].color.toString(16).padStart(6,'0');
+  const [color, second] = c.types.map(t => '#' + TYPES[t as TypeId].color.toString(16).padStart(6,'0'));
   const level = copy?.level ?? BATTLE.level;
   const data = playable(c.id);
   let rating = '—';
@@ -56,10 +62,10 @@ export function face(c: Card, copy?: Copy, carried?: MoveData[], rank: Rank = 'D
   const moves = (known.length ? known : c.moves).map(m => `<span class="attack">${icon(m.type)}
     <span><b>${escape(m.name || 'Por definir')}</b><small>${escape(m.info)}</small></span><strong>${m.power || '—'}</strong></span>`).join('');
   const identity = `<span class="identity"><b>${rating}<small>Nv. ${level}</small></b>
-    <strong>${escape(c.name)}</strong><span>${c.types.map(icon).join('')}<small class="rank" data-rank="${rank}">${rank}</small></span></span>`;
+    <strong>${escape(c.name)}</strong><span><span class="types">${c.types.map(icon).join('')}</span><small class="rank" data-rank="${rank}">${rank}</small></span></span>`;
   const foot = `<span class="foot">${number(c)} <b>${copy?.shiny ? '✦ ' : ''}${labels[c.rarity]}</b> Etapa ${c.stage}/${c.stages}</span>`;
-  return `<span data-rarity="${c.rarity}" class="card ${copy?.shiny ? 'shine' : ''}${rank === 'S' ? ' full' : ''}" style="--type:${color}">
-    <span class="face">${identity}<span class="illustration"><img src="${rank === 'S' && papers.includes(c.id) ? 'assets/recortes/' + c.id + '.png' : art(c.id)}" alt=""></span><span class="stats">${tiles}</span>${foot}</span>
+  return `<span data-rarity="${c.rarity}" class="card ${copy?.shiny ? 'shine' : ''}${rank === 'S' ? ' full' : ''}" style="--type:${color}${second ? ';--fill:linear-gradient(135deg,' + color + ' 30%,' + second + ' 72%)' : ''}">
+    <span class="face">${identity}<span class="illustration"><img src="${rank === 'S' && papers.includes(c.id) ? 'assets/recortes/' + c.id + '.png' : art(c.id)}" alt="" style="${framing(c.id)}"></span><span class="stats">${tiles}</span>${foot}</span>
     <span class="face back">${identity}<span class="attacks">${moves}</span>${foot}</span></span>`;
 }
 
