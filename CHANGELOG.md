@@ -14,6 +14,11 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (equipo más pequeño)
+
+- Los recuadros de la pantalla Equipo miden la mitad en el PC. En el móvil se reducen algo menos para que el nombre y los PS se sigan leyendo.
+- Archivo: src/ui/aventura.css.
+
 ## 2026-12-23 — Claude (carta con estadísticas y Rating)
 
 - La carta enseña delante Vida, Velocidad, Ataque y Defensa, con los valores de cada copia, y arriba a la izquierda un Rating general en lugar de la Vida. La letra del rango queda más separada del tipo.
