@@ -1,9 +1,10 @@
 import type Phaser from 'phaser';
 import { byId, maxCopies, type Copy } from '../data/sobres';
 import { starters, squadLimit } from '../data/trigales';
-import type { MoveData } from '../data/moves';
+import { getMove, isDamaging, type MoveData } from '../data/moves';
+import { LEARN_RULES } from '../data/learnsets';
 import { BATTLE_UI } from '../data/battleConfig';
-import { isFreed, canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, switchTo, type Profile, type Run } from '../world/partida';
+import { isFreed, canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, switchTo, teach, teachable, type Profile, type Run } from '../world/partida';
 import { profile, save, resetAdventure, loadCopy, previousCopy } from '../world/guardado';
 import { readCopy, writeCopy, type Backup } from '../world/copia';
 import { face, flip, openAlbum, stats, wrapper } from './album';
@@ -259,8 +260,38 @@ function portraitsPanel(r:Run) {
       '<span class="crop"><img alt="" class="'+(paper?'paper ':'')+(copy.shiny?'shiny':'')+'" src="assets/ilustraciones/'+f.data.id+'.png" style="width:'+width+'%;transform:translate(-'+x+'%,-'+y+'%)"></span>'+
       '<b>'+f.data.name+'</b><small>Nv. '+f.level+'</small>'+
       (lead?'<em>Líder</em>':'')+(mark?'<i>'+mark+'</i>':'')+
-      '<strong>'+f.hp+'/'+f.maxHp+' PS</strong><span class="life"><span style="width:'+100*hp+'%;background:'+(hp>.5?'#38a962':hp>.2?'#e9a225':'#dc5341')+'"></span></span></button></div>';
+      '<strong>'+f.hp+'/'+f.maxHp+' PS</strong><span class="life"><span style="width:'+100*hp+'%;background:'+(hp>.5?'#38a962':hp>.2?'#e9a225':'#dc5341')+'"></span></span></button>'+
+      '<button data-go="moves'+i+'" class="teach" aria-label="Ataques de '+f.data.name+'">Ataques</button></div>';
   }).join('')+'</div>';
+}
+
+/** Elegir los ataques de una criatura entre todos los que ha podido aprender. */
+function teachPanel(scene:Phaser.Scene,r:Run,index:number,done:()=>void) {
+  const f=r.team[index].fighter;
+  const max=LEARN_RULES.maxKnown;
+  const picked=f.moves.map(m=>m.id);
+  let full=false;
+  panel(scene,()=>{
+    const harmless=!picked.some(id=>isDamaging(getMove(id)));
+    return {title:'Ataques de '+f.data.name,style:'teach',hint:'Nv. '+f.level+' · '+picked.length+' / '+max,
+      body:'<div class="knownMoves">'+teachable(f).map(m=>'<button data-go="'+m.id+'" aria-pressed="'+picked.includes(m.id)+'">'+moveSummary(m)+'</button>').join('')+'</div>',
+      foot:button('back','Cancelar')+'<span role="status">'+(harmless?'Necesita uno que haga daño':full?'Ya lleva '+max+'. Quita uno antes':'Elige hasta '+max)+'</span>'+button('save','Guardar',harmless)};
+  },(id,close,refresh)=>{
+    if(id==='back' || id==='save') {
+      if(id==='save' && teach(r,index,picked)) save();
+      close();
+      done();
+      return;
+    }
+    const at=picked.indexOf(id);
+    full=at<0 && picked.length>=max;
+    if(at>=0) picked.splice(at,1);
+    else if(!full) picked.push(id);
+    const top=document.querySelector('dialog .teach .knownMoves')!.scrollTop;
+    refresh();
+    document.querySelector('dialog .teach .knownMoves')!.scrollTop=top;
+    document.querySelector<HTMLButtonElement>('dialog .teach [data-go="'+id+'"]')?.focus({preventScroll:true});
+  },'back');
 }
 
 function members(r:Run,mode:string) {
@@ -317,7 +348,7 @@ export function learnPanel(scene: Phaser.Scene, name: string, moves: MoveData[],
   });
 }
 
-export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void) {
+export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void,start='main') {
   const r=profile().run!;
   const entries=[
     ['team','Equipo','M6 17Q1 17 2 12L1 7 5 9 7 8M18 17Q23 17 22 12L23 7 19 9 17 8 M8 12C3 1 9 1 11 10L13 10C15 1 21 1 16 12C22 23 2 23 8 12Z M10 15v1M14 15v1 M4.5 12.5v.5M19.5 12.5v.5'],
@@ -325,7 +356,7 @@ export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void) {
     ['bag','Mochila','M5 10a7 7 0 0 1 14 0v9q0 2-2 2H7q-2 0-2-2z M8 21v-7h8v7 M10 8h4'],
     ['options','Opciones','M3 7h6m4 0h8M3 17h10m4 0h4 M9 5h4v4H9z M13 15h4v4h-4z'],
   ];
-  let page='main';
+  let page=start;
   panel(scene,():View=>{
     const foot=button('back',page==='main'?'Continuar':'Volver');
     if(page==='main') return {title:'Pausa',foot,hint:'X · Volver',style:'pause',
@@ -340,6 +371,10 @@ export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void) {
       body:page==='team'?portraitsPanel(r):members(r,page),foot:page==='team'?'Elige a tu líder '+foot:foot,hint:r.pending.length+' sin asegurar'};
   },(id,close,refresh)=>{
     if(id==='album') return showCollection(refresh);
+    if(id.startsWith('moves')) {
+      close();
+      return teachPanel(scene,r,Number(id.slice(5)),()=>pausePanel(scene,done,'team'));
+    }
     if(id==='maps'||(id==='back'&&page==='main')) {close();done(id==='maps');return;}
     if(id==='restart'||id==='new'||id==='copy') {
       close();
@@ -371,6 +406,7 @@ export function teamPanel(scene:Phaser.Scene,done:()=>void,swap?:(index:number)=
     if(id==='back'){close();done();return;}
     if(id==='restart'){close();restartPanel(scene,()=>teamPanel(scene,done,swap));return;}
     if(id==='album') return showCollection(refresh);
+    if(id.startsWith('moves')) {close();teachPanel(scene,r,Number(id.slice(5)),()=>teamPanel(scene,done));return;}
     if(['team','pocion','revivir'].includes(id)) mode=id;
     else {
       const i=Number(id);

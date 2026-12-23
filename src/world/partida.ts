@@ -2,8 +2,8 @@ import { Battle, createFighter, type Fighter, type Rng, type BattleEvent } from 
 import { getCreature, type CreatureData } from '../data/creatures';
 import { rollIVs } from '../data/individuals';
 import { maxCopies, drawWild, drawPack, type Collection, type Copy } from '../data/sobres';
-import { movesBetween } from '../data/learnsets';
-import { getMove, MOVES } from '../data/moves';
+import { learnableAt, LEARN_RULES, movesBetween } from '../data/learnsets';
+import { getMove, isDamaging, MOVES, type MoveData } from '../data/moves';
 import { alphaMoves, bossMoves, adventure, encounters, settings, lineup, bossBoost, levelAt, squadLimit, leader } from '../data/trigales';
 import type { Dir } from './DirectionInput';
 
@@ -186,6 +186,22 @@ export function growth(team: Member[], active: number) {
     const learned = movesBetween(fighter.data.id, fighter.level, level).map(getMove);
     return { amount, xp: xp + amount, level, moves, learned };
   });
+}
+
+/** Todo lo que puede llevar ahora: lo que ha podido aprender hasta su nivel y lo que ya sabe. */
+export function teachable(f:Fighter):MoveData[] {
+  return [...new Set([...learnableAt(f.data.id,f.level),...f.moves.map(m=>m.id)])].map(getMove);
+}
+
+/** Cambia los ataques de una criatura fuera de combate. Hace falta al menos uno que haga daño. */
+export function teach(r:Run,i:number,ids:string[]) {
+  const f=r.team[i]?.fighter;
+  if(!f || r.fight || !ids.length || ids.length>LEARN_RULES.maxKnown || new Set(ids).size!==ids.length) return false;
+  const options=teachable(f);
+  const moves=ids.map(id=>options.find(m=>m.id===id));
+  if(!moves.every(m=>!!m) || !moves.some(m=>isDamaging(m))) return false;
+  f.moves=moves;
+  return true;
 }
 
 export type TurnChoices = { gains?: ReturnType<typeof growth>; replacement?: number };

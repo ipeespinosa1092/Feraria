@@ -82,10 +82,10 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 ## 4. Ataques
 - [hecho] Las especies con aprendizaje por nivel (`datos/aprendizaje.csv`) empiezan con los últimos cuatro ataques disponibles. En la aventura se avisa al aprender uno nuevo. Si ya hay cuatro, eliges cuál olvidar o rechazas el nuevo.
 - [hecho] Discos de ataque (`datos/discos.csv`): enseñan un ataque y no se gastan. Cada criatura puede usar los discos de su tipo y de los tipos que se le asignen.
-- [decidido, precisado el 23-12-2026] Recordador de movimientos gratuito, desde Pausa → Equipo: elige cuáles lleva entre todos los que ha podido aprender hasta su nivel actual.
-- [decidido 23-12-2026] Al volver a empezar un mapa a nivel 5, los ataques vuelven a los de ese nivel. No se recuerdan los cuatro con los que acabó: los aprende de nuevo, o no, según decida el jugador.
-- [decidido 23-12-2026] En casi todas las criaturas, los primeros niveles dan ataques Fera y uno flojo de su tipo. Después aprenden ataques mejores, sobre todo de su tipo.
-- [decidido 23-12-2026] Los ataques que suben o bajan mucho las estadísticas y los que curan vida no se aprenden antes del nivel 20, más o menos.
+- [hecho, precisado el 23-12-2026] Recordador de movimientos gratuito, desde Pausa → Equipo: elige cuáles lleva entre todos los que ha podido aprender hasta su nivel actual.
+- [hecho, 23-12-2026] Al volver a empezar un mapa a nivel 5, los ataques vuelven a los de ese nivel. No se recuerdan los cuatro con los que acabó: los aprende de nuevo, o no, según decida el jugador.
+- [hecho, 23-12-2026] En casi todas las criaturas, los primeros niveles dan ataques Fera y uno flojo de su tipo. Después aprenden ataques mejores, sobre todo de su tipo.
+- [hecho, 23-12-2026] Los ataques que suben o bajan mucho las estadísticas y los que curan vida no se aprenden antes del nivel 20, más o menos.
 - [hecho, 23-12-2026] Tiene que haber mucha variedad de ataques de cada tipo: 144, doce por tipo, en `datos/ataques.csv`.
 - [decidido] Dos copias de la misma criatura pueden llevar ataques distintos.
 - [hecho] Los ataques se editan desde la Enciclopedia del juego (botón Cambios → "Copiar cambios para Claude").

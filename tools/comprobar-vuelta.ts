@@ -6,7 +6,7 @@ import { starters } from '../src/data/trigales';
 import { pool, drawPack, freed } from '../src/data/sobres';
 import { isDamaging } from '../src/data/moves';
 import { createFighter } from "../src/battle/Battle";
-import { wildAt, growth, finishTurn as settle, abandonRun, emptyProfile, startRun, recruit, camp, chooseCard, beginFight,
+import { wildAt, growth, finishTurn as settle, teach, teachable, abandonRun, emptyProfile, startRun, recruit, camp, chooseCard, beginFight,
    openPack, battleFor, switchTo, useItem, restAtAlpha, reserveSale, excess } from '../src/world/partida';
 
 const rng=()=>.42;
@@ -110,6 +110,42 @@ for (const accept of [true,false]) {
   assert.equal(saved[0].fighter.moves.some(m=>m.name==='Rueda de fuego'),accept);
   assert.deepEqual(growth(saved,0)[0].learned,[]);
 }
+// Enseñar ataques: entre los aprendidos hasta su nivel, hasta cuatro y con uno que haga daño.
+{
+  const p=emptyProfile();
+  startRun(p,'pyrewt',[],rng);
+  const r=p.run!;
+  const f=r.team[0].fighter;
+  assert.deepEqual(f.moves.map(m=>m.id),['empujon','brasa']);
+  assert(!teach(r,0,['rueda-fuego']));
+  f.level=12;
+  const all=teachable(f).map(m=>m.id);
+  assert(all.includes('rueda-fuego') && all.length>4);
+  assert(!teach(r,0,[]));
+  assert(!teach(r,0,all.slice(0,5)));
+  assert(!teach(r,0,['brasa','brasa']));
+  assert(teach(r,0,['rueda-fuego','brasa']));
+  assert.deepEqual(f.moves.map(m=>m.id),['rueda-fuego','brasa']);
+  // Los usos bajan, siguen entre rivales y vuelven en el siguiente combate.
+  beginFight(p,'Z4/rival',{tipo:'rival',niveles:'8,9'},rng);
+  assert(!teach(r,0,['brasa']));
+  const b=battleFor(r,()=>.5);
+  b.enemy.hp=1;
+  const events=b.playTurn(1,0);
+  assert.equal(b.player.used!.brasa,1);
+  if(b.isOver) settle(p,b,events,{gains:growth(r.team,0)});
+  assert.equal(battleFor(r,rng).player.used!.brasa,1);
+  b.player.used={brasa:20,'rueda-fuego':15};
+  b.player.hp=b.player.maxHp;
+  b.enemy.hp=b.enemy.maxHp=999;
+  const last=b.playTurn(0,0).find(e=>e.kind==='use' && e.side==='player');
+  assert.equal(last?.kind==='use' && last.move.id,'golpe-emergencia');
+  r.fight=undefined;
+  r.done=[];
+  beginFight(p,'Z4/rival',{tipo:'rival',niveles:'8,9'},rng);
+  assert.equal(r.team[0].fighter.used,undefined);
+}
+console.log('OK · Enseñar ataques, usos por combate y golpe de emergencia.');
 console.log('OK · Relevo manual, experiencia compartida, aprender y rechazar ataques.');
 
 // Liberar a Creddie: sin carta de regalo, carta en los sobres y entrenador en las vueltas siguientes.

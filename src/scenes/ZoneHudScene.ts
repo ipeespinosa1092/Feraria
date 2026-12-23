@@ -135,6 +135,7 @@ export class ZoneHudScene extends Phaser.Scene {
 
   /** Botón de acción: cerrar cartel, leer un cartel o mirar lo que hay delante. */
   actionPressed(): void {
+    if (!this.zone) return; // tecla pulsada antes de que la zona termine de aparecer
     if (this.msgBox) {
       // Evita cerrar en el mismo toque que lo abrió
       if (this.time.now - this.msgOpenedAt > 150) this.closeMessage();

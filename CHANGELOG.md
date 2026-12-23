@@ -14,6 +14,12 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (paso 5, parte 2: enseñar ataques)
+
+- En Pausa → Equipo, cada criatura tiene un botón «Ataques»: eliges gratis hasta cuatro entre todos los que ha podido aprender hasta su nivel, con al menos uno que haga daño. No se puede en combate y no se guarda al terminar la vuelta.
+- Arreglado un error al pulsar C justo cuando se está cargando una zona.
+- Archivos: src/ui/aventura.ts, src/ui/aventura.css, src/world/partida.ts.
+
 ## 2026-12-23 — Claude (paso 5, parte 1: ataques y usos)
 
 - 72 ataques nuevos, cada uno con su animación: ya son 144, doce por tipo.

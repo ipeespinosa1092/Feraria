@@ -1,6 +1,6 @@
 # Paso 5 — Criaturas que crecen
 
-**Estado: aprobado por Felipe el 23-12-2026. En curso. Terminada la parte A.**
+**Estado: aprobado por Felipe el 23-12-2026. En curso. Terminadas las partes A y B.**
 Las reglas decididas están en `docs/REGLAS.md` (secciones 2, 3, 4, 5, 6 y 9) y no se repiten aquí. Los números de este documento son propuestas para probar.
 
 ## Objetivo
