@@ -19,6 +19,8 @@ Para cambios posteriores, consultar `CHANGELOG.md` y el historial local.
 
 **Desde el 23-12-2026 (paso 6, publicado):** rangos por especie, transformar cartas repetidas, las 36 habilidades en combate y carta full-art en rango S. Reglas en `docs/REGLAS.md`, sección 5. Comprobación: `node tools/run-sim.mjs comprobar-rangos`.
 
+**Desde el 23-12-2026 (paso 7, terminado en el PC, sin publicar):** tokens, venta, tienda, medidor de la mítica, eventos y cura de estados. Números en `src/data/economia.ts`, pantallas en `src/ui/tienda.ts`, dibujo del mercader en `tools/preparar-mercader.mjs`. Comprobación: `node tools/run-sim.mjs comprobar-economia`.
+
 ### Qué puede probar Felipe ahora
 
 - **Aventura local.** Desde el menú se puede elegir inicial, preparar equipo, explorar Los Trigales, recoger objetos, descansar, abrir sobres, combatir y terminar la vuelta. Continuar, reiniciar la vuelta y borrar la aventura para volver a la elección inicial son acciones distintas. No uses la partida personal para ensayar el borrado.
@@ -32,7 +34,7 @@ Para cambios posteriores, consultar `CHANGELOG.md` y el historial local.
 
 1. **Validar dificultad antes de retocar valores.** Comparar la primera vuelta con las repeticiones, el nivel alcanzado al luchar contra casi todo y el coste del Alfa. La ampliación del equipo facilitó mucho el final. Ver la comparación reproducible en [MAPA1_RESULTADOS](docs/MAPA1_RESULTADOS.md). No se aumentó la dificultad después de esa prueba. Revisar también diferencias entre iniciales y jugar con cambios tácticos.
 2. **Revisar el catálogo y lo provisional con Felipe.** Falta la épica en el conjunto actual del mapa 1. Confirmar pesos, medidor de mítica y protección de mala racha, venta de copias y economía. Revisar equipos, ataques por tipo, curva de experiencia, refuerzos, objetos y descanso antes del Alfa en `src/data/trigales.ts`, `src/data/encuentros.json`, `src/data/sobres.ts` y `src/world/partida.ts`. El entrenador usa el dibujo del rival y tiene nombre y equipo provisionales.
-3. **Progresión pendiente.** Contrastar la selección inicial actual con el plan de liberaciones y la propuesta de Ferin en `docs/FERIN.md`. Reordenar familias del álbum según la planificación actual cuando se acuerde. Quedan el resto de evoluciones, tipos secundarios, discos, eventos y tienda. Consultar el estado de cada decisión en REGLAS antes de construirla.
+3. **Progresión pendiente.** Contrastar la selección inicial actual con el plan de liberaciones y la propuesta de Ferin en `docs/FERIN.md`. Reordenar familias del álbum según la planificación actual cuando se acuerde. Quedan el resto de evoluciones, tipos secundarios y discos. Consultar el estado de cada decisión en REGLAS antes de construirla.
 4. **Persistencia y acabado.** Exportar e importar la aventura ya funciona (sección 11); falta probar el menú de compartir en los móviles y tabletas reales. Probar restauración tras cierres, partidas anteriores y cambios de versión, y revisar movimiento y rendimiento en los móviles y tabletas reales de Felipe. Quedan sonido y música. Los mapas posteriores y el arte pendiente de la Estirpe requieren su propio paso.
 
 ### Pruebas que permiten continuar sin perder la partida
@@ -344,7 +346,7 @@ Capas de cada zona: `suelo`, `decoracion`, `decoracion2`, `encima` (tapa al juga
 ### 9.3 Mapa 1 v2 — integraciones de la parte C en pruebas
 La parte C conecta ZoneScene y ZoneHudScene con BattleScene y MapMenuScene. La aventura está en src/world/partida.ts, el guardado en src/world/guardado.ts y los menús en src/ui/aventura.ts y aventura.css. El álbum de campaña usa src/ui/album.ts. El giro de las hojas y sus sombras se comparten con el álbum de prueba en src/ui/album.ts y src/ui/album.css. Los gráficos de las criaturas del mapa se preparan con tools/preparar-trigales.mjs y tools/data/sombras.mjs a partir de src/data/encuentros.json. Regenerar el atlas al cambiar las especies. src/ui/estirpe.ts prepara la sombra de Creddie en combate. Los identificadores internos antiguos se conservan para las partidas guardadas. Tras la primera victoria (`wins`), `finalBoss` en partida.ts cambia a Creddie por el entrenador de Fera, definido en src/data/trigales.ts.
 
-Datos de prueba en src/data/trigales.ts. Pruebas automáticas en tools/comprobar-vuelta.ts y tools/vueltas.ts, ejecutables con tools/run-sim.mjs. Ver docs/MAPA1_RESULTADOS.md. Pendientes los precios de venta, el medidor, y los eventos aleatorios.
+Datos de prueba en src/data/trigales.ts. Pruebas automáticas en tools/comprobar-vuelta.ts y tools/vueltas.ts, ejecutables con tools/run-sim.mjs. Ver docs/MAPA1_RESULTADOS.md. La economía y los eventos están en `src/data/economia.ts`.
 
 ### 9.4 Paso 4 — referencia histórica
 El brief `docs/PASO_04.md` describe un prototipo anterior. Los encuentros y la experiencia ya se integraron en Los Trigales. No recuperar los borrones de tinta.
@@ -356,7 +358,7 @@ Están en `CLAUDE.md` / `AGENTS.md` (sección Mapas): piezas solo del catálogo 
 ---
 
 ## 10. Economía, recompensas y desbloqueables
-Ya se entregan sobres y recompensas. Quedan pendientes la tienda, la economía y el precio de las copias apartadas. Ver `docs/REGLAS.md`.
+Ya se entregan sobres y recompensas. Tienda, venta y medidor funcionan desde el 23-12-2026. Ver `docs/REGLAS.md`.
 
 ---
 

@@ -6,6 +6,7 @@ import { species, upgrade, type Encounter, type Profile, type Run } from './part
 import type { Fighter } from '../battle/Battle';
 import type { Copy } from '../data/sobres';
 import { RANKS } from '../data/abilities';
+import { EVENTS, EVENT_SPOTS, METER } from '../data/economia';
 
 const brand = 'feraria-aventura';
 /** Subir este número si cambia la forma del guardado y añadir la conversión en readCopy. */
@@ -71,7 +72,15 @@ function checkRun(r: Run) {
     checkFighter(m.fighter);
   }
   need(count(r.active) && r.active < r.team.length, 'líder');
-  need(Array.isArray(r.pending) && isObject(r.items) && count(r.items.pocion) && count(r.items.revivir), 'mochila');
+  need(Array.isArray(r.pending) && isObject(r.items) && count(r.items.pocion) && count(r.items.revivir) && (r.items.cura === undefined || count(r.items.cura)), 'mochila');
+  if (r.events !== undefined) {
+    need(Array.isArray(r.events), 'eventos');
+    for (const e of r.events) {
+      need(isObject(e) && e.kind in EVENTS.weights && e.zone in EVENT_SPOTS, 'evento');
+      if (e.kind === 'raro') need(EVENTS.rares.includes(e.species!), 'criatura rara');
+      if (e.kind === 'cofre') need(['tokens', 'objetos', 'cura', 'sobre'].includes(e.prize!), 'cofre especial');
+    }
+  }
   r.pending.forEach(checkCopy);
   if (r.pack) {
     need(isObject(r.pack) && typeof r.pack.key === 'string' && Array.isArray(r.pack.offers) && r.pack.offers.length > 0 && r.pack.offers.length === r.pack.size, 'sobre');
@@ -107,6 +116,8 @@ function checkProfile(p: Profile) {
     need(isObject(p.ranks) && Object.values(p.ranks).every(count), 'puntos de rango');
     Object.keys(p.ranks).forEach(species);
   }
+  // Las copias anteriores a los tokens no traen nada de esto.
+  need([p.tokens, p.meter, p.dry, p.paid].every((n) => n === undefined || count(n)) && !(p.meter > METER.full), 'tokens');
   if (p.rose) {
     need(Array.isArray(p.rose) && p.rose.every((r) => RANKS.includes(r.from)), 'subidas de rango');
     p.rose.forEach((r) => species(r.id));

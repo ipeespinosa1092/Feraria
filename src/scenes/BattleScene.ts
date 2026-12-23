@@ -274,6 +274,7 @@ export class BattleScene extends Phaser.Scene {
     const f = this.battle.fighter(side);
     const panel = new HpPanel(this, this.displayName(side), f.data.type, f.level, f.hp, f.maxHp, side === 'player', side==='enemy' && this.faction);
     if (f.status) panel.setStatus(f.status);
+    if (side === 'enemy' && f.rank && f.rank !== 'D') panel.setRank(f.rank);
     if (side === 'player' && this.ids.campaign) {
       const run = profile().run!;
       panel.setExperience(run.team[run.active].xp);

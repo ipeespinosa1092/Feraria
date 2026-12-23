@@ -2,7 +2,9 @@ import { animateWheat } from '../world/Wheat';
 import { challenges, leader } from '../data/trigales';
 import { profile, save } from '../world/guardado';
 import { pool } from '../data/sobres';
-import { prepareWild, wildAt, finalBoss, restAtAlpha, beginFight, camp, openPack, type Run } from '../world/partida';
+import { prepareWild, wildAt, finalBoss, restAtAlpha, beginFight, camp, eventKey, openChest, openPack, type Run } from '../world/partida';
+import { EVENT_SPOTS } from '../data/economia';
+import { merchantPanel, rarePanel } from '../ui/tienda';
 import { resolveCopies, packPanel, pausePanel } from '../ui/aventura';
 import Phaser from 'phaser';
 import { PLAYER_MARKER, ZONE_MAPS, ZONE_WORLD, type ZoneMapId } from '../data/worldConfig';
@@ -126,7 +128,7 @@ export class ZoneScene extends Phaser.Scene {
     const base = this.cfg.base;
     if(!this.textures.exists('criaturas')) {
       this.load.spritesheet('criaturas',base+'tilesets/criaturas.png',{frameWidth:108,frameHeight:108});
-      for(const key of ['barrera_ancha','barrera_alta']) this.load.image(key,base+'tilesets/'+key+'.png');
+      for(const key of ['barrera_ancha','barrera_alta','mercader']) this.load.image(key,base+'tilesets/'+key+'.png');
     }
     const mapKey = `zmapa-${this.mapId}`;
     const queuedImages = new Set<string>();
@@ -330,6 +332,8 @@ export class ZoneScene extends Phaser.Scene {
       }
     }
 
+    this.placeEvent();
+
     // Puertas (solo las que define el mapa)
     this.doors = doorsOf(this.mapData, zoneId);
     for (const d of this.doors) {
@@ -355,6 +359,44 @@ export class ZoneScene extends Phaser.Scene {
     this.placePlayer();
     this.drawDev();
     if(this.scene.isActive('ZoneHud')) this.hud.onZoneChanged(entry?.side === 'norte');
+  }
+
+  /** Mercader, cofre especial o criatura rara de esta vuelta, si le toca a esta zona. */
+  private placeEvent(): void {
+    const e=this.run.events?.find(ev=>ev.zone===this.zoneId);
+    if(!e || (e.kind!=='mercader' && this.run.done.includes(eventKey(e)))) return;
+    const T=ZONE_WORLD.tileSize;
+    const spot=EVENT_SPOTS[e.zone];
+    const x=(spot.x+1.5)*T, by=(spot.y+1)*T;
+    const depth=DEPTH.actors+by/1000;
+    const props={tipo:e.kind,nivel:spot.level};
+    const cells=e.kind==='mercader'?[0,1,2]:[1];
+    let sprite:Phaser.GameObjects.Sprite;
+    if(e.kind==='mercader') sprite=this.add.sprite(x,by+3,'mercader').setDisplaySize(3*T,3*T*168/288);
+    else if(e.kind==='cofre') {
+      sprite=this.add.sprite(x,by,this.tilesetKey('trigales'),212).setDisplaySize(T,T); // 212: el cofre morado
+    } else {
+      this.zoneStuff.push(this.add.ellipse(x,by-1,34,8,0x321f20,0.32).setDepth(depth-0.0001));
+      sprite=this.add.sprite(x,by,'criaturas',pool.findIndex(c=>c.id===e.species)).setScale(ART_SCALE);
+    }
+    sprite.setOrigin(0.5,1).setDepth(depth);
+    sprite.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    this.zoneStuff.push(sprite);
+    if(e.kind!=='mercader') this.sparkle(x,by-T/2,depth+0.0002);
+    if(e.kind==='raro') this.tweens.add({targets:sprite,scaleY:sprite.scaleY*0.95,duration:700,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
+    for(const i of cells) {
+      this.solids.add((spot.x+i)+','+spot.y);
+      this.things.push({name:'evento_'+e.kind,tile:{x:spot.x+i,y:spot.y},props,sprite});
+    }
+  }
+
+  /** Destellos dorados alrededor de lo que es especial. */
+  private sparkle(x:number,y:number,depth:number): void {
+    for(const [i,[dx,dy]] of [[-19,-11],[15,-19],[21,4],[-15,11]].entries()) {
+      const star=this.add.star(x+dx,y+dy,4,1.6,7,0xfff0a0).setStrokeStyle(1,0xb8741a).setDepth(depth).setAlpha(0);
+      this.zoneStuff.push(star);
+      this.tweens.add({targets:star,alpha:1,angle:90,duration:480,delay:i*330,hold:120,yoyo:true,repeat:-1,repeatDelay:700});
+    }
   }
 
   /** Cadena en una puerta cerrada (hasta completar el objetivo). */
@@ -610,7 +652,7 @@ export class ZoneScene extends Phaser.Scene {
 
   readyHud() {
     if(resolveCopies(this.hud,()=>{this.modal=false;this.readyHud();})) { this.modal=true; return; }
-    if(this.run.pack) this.offer();
+    if(this.run.pack) this.offer(this.run.notice);
     else if(this.run.notice) {
       this.hud.showMessage(this.run.notice);
       this.run.notice=undefined;
@@ -630,12 +672,13 @@ export class ZoneScene extends Phaser.Scene {
     },start);
   }
 
-  private offer() {
+  private offer(before='') {
     this.running=false;
     this.modal=true;
+    this.run.notice=undefined;
     packPanel(this.hud,()=>{
       this.refreshZone();
-      this.hud.showMessage('Carta recogida. Asegúrala en la hoguera antes de una derrota.');
+      this.hud.showMessage((before?before+'\n':'')+'Carta recogida. Asegúrala en la hoguera antes de una derrota.');
     });
   }
 
@@ -657,6 +700,27 @@ export class ZoneScene extends Phaser.Scene {
       this.refreshZone();
       this.run.notice='Equipo recuperado · '+n+(n===1?' carta asegurada.':' cartas aseguradas.')+' Esta hoguera ya se ha usado.';
       this.readyHud();
+    } else if(t.name.startsWith('evento_')) {
+      const e=r.events!.find(ev=>ev.zone===this.zoneId)!;
+      this.running=false;
+      const free=()=>{this.modal=false;this.dirInput.clear();};
+      if(e.kind==='cofre') {
+        const text=openChest(profile(),e);
+        save();
+        if(!text) return this.offer();
+        this.refreshZone();
+        this.hud.showMessage(text);
+        return;
+      }
+      this.modal=true;
+      if(e.kind==='mercader') merchantPanel(this.hud,e,()=>{free();if(r.pack) this.offer();});
+      else rarePanel(this.hud,e,Number(props.nivel),()=>{
+        beginFight(profile(),key,props);
+        save();
+        this.locked=true;
+        this.scene.stop('ZoneHud');
+        this.scene.start('Battle',{campaign:true});
+      },free);
     } else if(props.tipo==='cofre') {
       const item=props.recompensa==='revivir'?'revivir':'pocion';
       r.items[item]++;

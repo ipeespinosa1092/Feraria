@@ -38,17 +38,24 @@ function weightedCard(available: Card[], rng: () => number) {
   return available.splice(index, 1)[0];
 }
 
-export function drawPack(size: 1 | 2, rng = Math.random, withFreed = false): Copy[] {
-  const available = pool.filter(c => weights[c.rarity]);
+/** `mythic`: probabilidad de la mítica en este sobre. `rare`: solo rara o mejor. */
+export function drawPack(size: 1 | 2, rng = Math.random, withFreed = false, { mythic: luck = mythicChance, rare = false } = {}): Copy[] {
+  const available = pool.filter(c => weights[c.rarity] && !(rare && c.rarity === 'comun'));
   const result: Card[] = [];
   const mythic = pool.find(c => c.rarity === 'mitica');
-  if (mythic && rng() < mythicChance) result.push(mythic);
+  if (mythic && rng() < luck) result.push(mythic);
   if (withFreed && result.length < size && rng() < freed.chance) result.push(byId.get(freed.id)!);
   while (result.length < size) {
     result.push(weightedCard(available,rng));
   }
   if (size === 2 && rng() < 0.5) result.reverse();
   return result.map(c => ({ id: c.id, iv: rollIVs(rng), shiny: rng() < 1 / 200 }));
+}
+
+/** Cartas de la tienda: sin mítica ni inicial liberado, que solo salen jugando el mapa. */
+export function drawShop(count: number, rng = Math.random, allowed: (c: Card) => boolean = () => true, shiny = 1 / 200): Copy[] {
+  const available = pool.filter(c => weights[c.rarity] && allowed(c));
+  return Array.from({ length: count }, () => ({ id: weightedCard([...available], rng).id, iv: rollIVs(rng), shiny: rng() < shiny }));
 }
 
 export function reveal(album: Collection, size: 1 | 2): void {

@@ -1,5 +1,6 @@
 import { profile, rehearsal } from '../world/guardado';
 import { startRun,beginFight,refreshRanks } from '../world/partida';
+import { EVENTS, EVENT_SPOTS, type EventKind } from '../data/economia';
 import type { Rank } from '../data/abilities';
 import { RANK_RULES } from '../data/ranks';
 import { rollIVs } from '../data/individuals';
@@ -45,9 +46,24 @@ export class TitleScene extends Phaser.Scene {
       }
       if(demo==='paseo'){
         const r=p.run!;
-        r.items={pocion:2,revivir:1};
+        r.items={pocion:2,revivir:1,cura:1};
+        p.tokens=200;
+        // &evento=mercader|cofre|raro lo pone en la zona elegida.
+        const kind=query.get('evento') as EventKind | null, zone=query.get('zona') ?? 'Z4';
+        if(kind && kind in EVENTS.weights && zone in EVENT_SPOTS) r.events=[{kind,zone,prize:'objetos',species:EVENTS.rares[0]}];
         r.team[0].fighter.hp-=10;
         this.scene.start('Zone',{mapId:'mapa1',zoneId:query.get('zona')});
+        return;
+      }
+      if(demo==='tienda') { // tokens de sobra, cartas repetidas y el medidor a medias
+        p.tokens=5000;
+        p.meter=340;
+        p.paid=45;
+        for(const id of ['hopkit','leafis','tidlet']) {
+          p.album.copies[id]=[2,9,5].map(n=>({id,iv:{hp:n,attack:n,defense:n,speed:n},shiny:n===5}));
+          p.album.seen.push(id);
+        }
+        this.scene.start('MapMenu');
         return;
       }
       beginFight(p,'Z4/rival',{tipo:'rival', niveles:'8,9'});

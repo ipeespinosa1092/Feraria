@@ -1,0 +1,27 @@
+.coins{display:inline-flex;align-items:center;gap:.4em;font-weight:700;white-space:nowrap}
+.coins i{width:1em;height:1em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b0,#f2b52f 55%,#a86a12);box-shadow:inset 0 0 0 .1em #8f5a10}
+.adventure .packs-list{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.8vh,18px);width:min(92vw,66em)}
+.adventure .packs-list.goods{grid-template-columns:repeat(2,1fr);width:min(88vw,50em)}
+.collection.adventure .packs-list .offer{display:flex;flex-direction:column;align-items:flex-start;gap:.35em;text-align:left;line-height:1.3;
+ min-height:clamp(84px,25vh,170px);padding:clamp(10px,2vh,20px);border-radius:1.1em;background:#fff;border:2px solid #dedacc;border-left:.5em solid var(--pack,#ce8024);box-shadow:0 .4em 1em #3d270e12}
+.packs-list .offer b{font-size:1.2em}
+.packs-list .offer small{font-weight:500;font-size:.9em;color:#4d5564}
+.packs-list .offer .coins{margin-top:auto}
+.packs-list .offer em{margin-top:auto;font-style:normal;color:#5d6170}
+.packs-list .offer.closed{opacity:.62}
+.packs-list [data-pack=triple]{--pack:#c4553a}
+.packs-list [data-pack=copias]{--pack:#4d9a5b}
+.packs-list [data-pack=raro]{--pack:#4e86c4}
+.packs-list [data-pack=shiny]{--pack:#b46bff}
+.packs-list [data-pack=iniciales]{--pack:#d9a520}
+.adventure .buying{gap:4vw}
+.adventure .buying .foil{pointer-events:none;height:min(74cqh,56vw)}
+.adventure .bought.three .choice{height:min(94cqh,50vw)}
+.collection .meter{display:inline-flex;align-items:center;gap:.5em;white-space:nowrap}
+.collection .meter progress{width:clamp(60px,12vw,170px);height:.75em;accent-color:#8b4fd0}
+@media(orientation:portrait){
+ .collection.adventure .bought.three{flex-wrap:wrap;align-content:center}
+ .adventure .bought.three .choice{height:min(46cqh,64vw)}
+ .adventure .packs-list{grid-template-columns:repeat(2,1fr)}
+ .collection.adventure .packs-list .offer{min-height:clamp(110px,15vh,180px)}
+}

@@ -4,7 +4,7 @@
 // Variables: TRIALS (partidas por ruta y estilo), RUTA, ESTILO, SEMILLA y AJUSTE (JSON con números de prueba).
 import '../src/data/edits';
 import { starters, settings, bossBoost, leader, squadLimit } from '../src/data/trigales';
-import { emptyProfile, excess, reserveSale, startRun, type Profile } from '../src/world/partida';
+import { emptyProfile, excess, sell, startRun, type Profile } from '../src/world/partida';
 import { playRun, routes, zones, type Style } from './jugador';
 
 type Tuning = { salvajes?: number; jefe?: Partial<typeof bossBoost>; lider?: Partial<typeof leader.boost>; niveles?: Record<string, string> };
@@ -25,7 +25,7 @@ const cap = 40;
 const pct = (a: number, b: number) => (100 * a / Math.max(1, b)).toFixed(0).padStart(3) + '%';
 
 function begin(p: Profile, starter: string) {
-  while (excess(p)) reserveSale(p, excess(p)!.length - 1);
+  while (excess(p)) sell(p, excess(p)![0].id, excess(p)!.length - 1);
   const extras = Object.keys(p.album.copies).filter((id) => id !== starter).map((id) => p.album.copies[id][0]);
   startRun(p, starter, extras.slice(0, squadLimit - 1), rng);
   return p.run!.team.length;

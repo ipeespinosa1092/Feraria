@@ -10,7 +10,8 @@ import { getMove, type MoveData } from '../data/moves';
 import { CREATURES } from '../data/creatures';
 import { ABILITY_RANKS, ABILITIES, abilityIds, type Rank } from '../data/abilities';
 import { nextRank, RANK_RULES, rankIndex, rankMul, rankOf } from '../data/ranks';
-import { isFreed, rankFor, transform, transformValue, type Profile } from '../world/partida';
+import { isFreed, rankFor, sell, sellValue, transform, transformValue, type Profile } from '../world/partida';
+import { METER } from '../data/economia';
 import './album.css';
 import { playOpening } from './apertura';
 
@@ -196,7 +197,7 @@ export function openAlbum(onClose: () => void, adventureProfile?: Profile) {
     }).join('');
     render(preview ? 'Vista previa · 63 cartas' : 'Mi álbum · ' + Object.keys(album.copies).length + '/' + catalogue.length,
       leaves, action('prev','‹ Anterior',page === 0) + ' Págs. ' + (2*page+1) + ' – ' + (2*page+2) +
-      action('next','Siguiente ›',page === pages-1) + (real ? '' : action('toggle',preview ? 'Mi álbum' : 'Ver todas')));
+      action('next','Siguiente ›',page === pages-1) + (adventureProfile ? `<span class="meter"><b>Mítica</b><progress value="${adventureProfile.meter}" max="${METER.full}"></progress>${(adventureProfile.meter/10).toLocaleString('es-ES')} %</span>` : '') + (real ? '' : action('toggle',preview ? 'Mi álbum' : 'Ver todas')));
   }
   let turning = false;
   function turn(direction: 1 | -1) {
@@ -258,6 +259,7 @@ export function openAlbum(onClose: () => void, adventureProfile?: Profile) {
     const copies = album.copies[id] ?? [];
     const copy = copies[index];
     const worth = adventureProfile ? transformValue(adventureProfile, id, index) : 0;
+    const money = adventureProfile ? sellValue(adventureProfile, id, index) : 0;
     render(escape(c.name), flipper(face(c,copy,undefined,copies.length ? rankOfCard(id) : 'D').replace('class="illustration"',real && !creddieFree && id==='creddie' && !copy?'class="illustration shaded"':'class="illustration"')) + `<div>${note ? '<p class="note" role="status">' + note + '</p>' : ''}<b>${c.types.join(' · ')} · ${labels[c.rarity]}</b>
       <p>${copy ? 'Copia ' + (index+1) + ' de ' + copies.length : preview ? 'Vista previa' : 'Vista · Sin conseguir'}</p>
       ${copy ? '<small>Valores individuales</small><p>' + stats(copy) + '</p>' : ''}
@@ -265,21 +267,22 @@ export function openAlbum(onClose: () => void, adventureProfile?: Profile) {
       <p><small>Toca la carta para girarla</small></p>
       ${index ? action('active','Usar esta copia') : ''}
       ${adventureProfile && copies.length > 1 ? action('ask-transform',worth ? 'Transformar · +' + worth.toLocaleString('es-ES') + ' puntos' : 'Está en tu equipo',!worth) : ''}
+      ${money ? action('ask-sell','Vender · ' + money.toLocaleString('es-ES') + ' tokens') : ''}
       </div>${adventureProfile && copies.length ? rankInfo(id, adventureProfile.ranks[id] ?? 0) : ''}`,action('book','Volver al álbum'));
     dialog.dataset.id = id;
     selected = index;
   }
   /** Transformar no se puede deshacer: se pregunta antes y se avisa si la copia es mejor que las demás. */
-  function askTransform() {
+  function askSpend(selling: boolean) {
     const id = dialog.dataset.id!;
     const copies = album.copies[id];
     const copy = copies[selected];
-    const worth = transformValue(adventureProfile!, id, selected);
+    const worth = (selling ? sellValue : transformValue)(adventureProfile!, id, selected);
     if (!worth) return;
     screen = 'replace';
-    render('¿Transformar esta copia?', `<div><b>${escape(byId.get(id)!.name)} · ${stats(copy)}</b>
-      <p>La carta desaparece y su especie gana ${worth.toLocaleString('es-ES')} puntos de rango. No se puede deshacer.</p>${valuable(copy, copies)}</div>`,
-      action('keep-copy','Cancelar') + action('transform','Transformar'));
+    render(selling ? '¿Vender esta copia?' : '¿Transformar esta copia?', `<div><b>${escape(byId.get(id)!.name)} · ${stats(copy)}</b>
+      <p>La carta desaparece y ${selling ? 'cobras ' + worth.toLocaleString('es-ES') + ' tokens' : 'su especie gana ' + worth.toLocaleString('es-ES') + ' puntos de rango'}. No se puede deshacer.</p>${valuable(copy, copies)}</div>`,
+      action('keep-copy','Cancelar') + (selling ? action('sell','Vender') : action('transform','Transformar')));
   }
   function back() {
     if (opening) return;
@@ -310,8 +313,13 @@ export function openAlbum(onClose: () => void, adventureProfile?: Profile) {
     else if (go === 'prev' || go === 'next') turn(go === 'prev' ? -1 : 1);
     else if (go?.startsWith('remove-')) take(selected,Number(go.slice(7)));
     else if (go?.startsWith('copy-')) detail(dialog.dataset.id!,Number(go.slice(5)));
-    else if (go === 'ask-transform') askTransform();
+    else if (go === 'ask-transform' || go === 'ask-sell') askSpend(go === 'ask-sell');
     else if (go === 'keep-copy') detail(dialog.dataset.id!, selected);
+    else if (go === 'sell') {
+      const id = dialog.dataset.id!;
+      const money = sell(adventureProfile!, id, selected);
+      detail(id, 0, '+' + money.toLocaleString('es-ES') + ' tokens');
+    }
     else if (go === 'transform') {
       const id = dialog.dataset.id!;
       const before = rankOfCard(id);

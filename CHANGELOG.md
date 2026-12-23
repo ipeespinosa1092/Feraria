@@ -14,6 +14,17 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (paso 7: tokens, tienda, medidor y eventos)
+- Cada combate ganado da tokens. Se conservan al perder y se ven en el menú de mapas, la pausa y la tienda.
+- Las cartas repetidas se venden desde el álbum o al pasar de cinco copias. Las que ya estaban apartadas se cobran solas, con un aviso.
+- Tienda en el menú de mapas con cinco sobres y el de iniciales cerrado. En pantallas bajas el menú va en dos columnas.
+- Barra de la mítica en el menú de mapas y en el álbum. Cambia la probabilidad real de los sobres del mapa.
+- Mercader, cofre especial o criatura rara en cada vuelta, en nueve zonas posibles. A petición de Felipe, el carro del mercader es más pequeño para guardar proporción con la persona.
+- Cura de estados en la Mochila.
+- Partidas y copias anteriores: se abren igual y la barra empieza con lo ya conseguido.
+- Pruebas: `tools/comprobar-economia.ts`. Ensayos: `?dev=1&combate=tienda` y `?dev=1&combate=paseo&zona=Z4&evento=mercader` (o `cofre`, `raro`).
+- Pendiente: publicar y ajustar precios después de jugar.
+
 ## 2026-12-23 — Claude (propuesta del paso 7)
 - `docs/PASO_07.md`: propuesta de tokens, tienda, medidor de la mítica y eventos. Sin programar, a la espera del OK de Felipe.
 

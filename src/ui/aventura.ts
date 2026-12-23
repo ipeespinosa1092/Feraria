@@ -5,7 +5,7 @@ import { getMove, isDamaging, type MoveData } from '../data/moves';
 import { TYPES } from '../data/types';
 import { LEARN_RULES } from '../data/learnsets';
 import { BATTLE_UI } from '../data/battleConfig';
-import { rankFor, transform, transformValue, evolveCard, evolvedCopy, isFreed, canJoin, abandonRun, reserveSale, excess, useItem, chooseCard, species, startRun, teach, teachable, canSwap, swapPlaces, teamOrder, type Profile, type Run } from '../world/partida';
+import { rankFor, transform, transformValue, evolveCard, evolvedCopy, isFreed, canJoin, abandonRun, sell, sellValue, excess, useItem, chooseCard, species, startRun, teach, teachable, canSwap, swapPlaces, teamOrder, type Profile, type Run } from '../world/partida';
 import { profile, save, resetAdventure, loadCopy, previousCopy } from '../world/guardado';
 import { readCopy, writeCopy, type Backup } from '../world/copia';
 import { ABILITY_RANKS, ABILITIES, abilityIds, type Rank } from '../data/abilities';
@@ -15,12 +15,12 @@ import './aventura.css';
 import { playOpening } from './apertura';
 import { evolutionStage, playEvolution } from './evolucion';
 
-const button=(id:string,label:string,off=false)=>'<button data-go="'+id+'" '+(off?'disabled':'')+'>'+label+'</button>';
+export const button=(id:string,label:string,off=false)=>'<button data-go="'+id+'" '+(off?'disabled':'')+'>'+label+'</button>';
 const picture=(id:string)=>'<img src="assets/ilustraciones/'+id+'.png" alt="">';
 type View = {title:string;body:string;foot:string;hint?:string;style?:string};
 type Click = (id:string,close:()=>void,refresh:()=>void)=>void;
 
-function panel(scene:Phaser.Scene,view:()=>View,click:Click,escape?:string) {
+export function panel(scene:Phaser.Scene,view:()=>View,click:Click,escape?:string) {
   const d=document.createElement('dialog');
   d.className='collection adventure';
   const scenes=[scene];
@@ -82,7 +82,7 @@ export function newGamePanel(scene:Phaser.Scene,cancel=()=>{}) {
   let error=false;
   panel(scene,()=>({
     title:'¿Empezar de cero?',
-    body:'<div class="summary"><h3>Volverás a elegir inicial</h3><p>Se borrarán la vuelta actual, el equipo, todas las cartas del álbum de la aventura, las victorias y los desbloqueos de este navegador.</p><p><b>Esta acción no se puede deshacer.</b></p>'+(error?'<p>No se pudo guardar el cambio. Tu partida sigue intacta.</p>':'')+'</div>',
+    body:'<div class="summary"><h3>Volverás a elegir inicial</h3><p>Se borrarán la vuelta actual, el equipo, todas las cartas del álbum de la aventura, los tokens, las victorias y los desbloqueos de este navegador.</p><p><b>Esta acción no se puede deshacer.</b></p>'+(error?'<p>No se pudo guardar el cambio. Tu partida sigue intacta.</p>':'')+'</div>',
     foot:button('cancel','Cancelar')+button('erase','Borrar partida y elegir inicial'),
   }),(id,close,refresh)=>{
     if(id==='cancel'){close();cancel();return;}
@@ -98,7 +98,7 @@ function describe(p:Profile,date?:string) {
   if(!p.starter) return '<p>Sin partida empezada</p>';
   const cards=Object.values(p.album.copies).reduce((n,list)=>n+list.length,0);
   return (date?'<p>'+new Date(date).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'})+'</p>':'')+
-    '<p>Inicial · '+species(p.starter.id).name+'</p><p>Cartas aseguradas · '+cards+'</p><p>Victorias · '+p.wins+'</p>'+
+    '<p>Inicial · '+species(p.starter.id).name+'</p><p>Cartas aseguradas · '+cards+'</p><p>Victorias · '+p.wins+'</p><p>Tokens · '+(p.tokens??0).toLocaleString('es-ES')+'</p>'+
     '<p>'+(p.run?'Vuelta a medias · equipo de '+p.run.team.length:'Sin vuelta a medias')+'</p>';
 }
 
@@ -182,7 +182,7 @@ export function restartPanel(scene:Phaser.Scene,cancel=()=>{}) {
   const count=p.run.pending.length+(p.run.pack?1:0);
   panel(scene,()=>({
     title:'¿Reiniciar la vuelta?',
-    body:'<div class="summary"><h3>Volverás al Sendero</h3><p>Conservas tu inicial y las cartas aseguradas del álbum.</p><p>Perderás los niveles de esta vuelta, los objetos y las cartas sin asegurar ('+count+'). Los combates, sobres y hogueras volverán a estar disponibles.</p></div>',
+    body:'<div class="summary"><h3>Volverás al Sendero</h3><p>Conservas tu inicial y las cartas aseguradas del álbum.</p><p>Conservas los tokens. Perderás los niveles de esta vuelta, los objetos y las cartas sin asegurar ('+count+'). Los combates, sobres y hogueras volverán a estar disponibles.</p></div>',
     foot:button('cancel','Cancelar')+button('restart','Reiniciar vuelta')+button('zero','Partida nueva'),
   }),(id,close)=>{
     close();
@@ -327,7 +327,7 @@ function teachPanel(scene:Phaser.Scene,r:Run,index:number,done:()=>void) {
 function members(r:Run,mode:string) {
   return '<div class="row">'+r.team.map(({fighter:f},i)=>{
     const selected=i===r.active;
-    const disabled=mode==='revivir'?f.hp>0:mode==='pocion'?!f.hp || f.hp===f.maxHp:!f.hp || selected;
+    const disabled=mode==='cura'?!f.hp || !f.status:mode==='revivir'?f.hp>0:mode==='pocion'?!f.hp || f.hp===f.maxHp:!f.hp || selected;
     const status=f.status?' · '+BATTLE_UI.statusBadges[f.status].label:'';
     return '<button class="member '+(selected?'picked':'')+'" data-go="'+i+'" '+(disabled?'disabled':'')+'>'+
       picture(f.data.id)+'<b>'+f.data.name+'</b><small>Nv. '+f.level+status+'</small>'+
@@ -456,14 +456,15 @@ export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void,start='m
   };
   panel(scene,():View=>{
     const foot=button('back',page==='main'?'Continuar':'Volver');
-    if(page==='main') return {title:'Pausa',foot,hint:'X · Volver',style:'pause',
+    if(page==='main') return {title:'Pausa',foot,hint:profile().tokens.toLocaleString('es-ES')+' tokens',style:'pause',
       body:'<div class="shortcuts">'+entries.map(([key,label,path])=>button(key,
         '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'+label)).join('')+'</div>'};
     if(page==='options') return {title:'Opciones',foot,body:'<div class="summary"><h3>Controles</h3><p>Flechas o WASD para moverte · Mantén Z para correr</p><p>C para actuar · X para abrir el menú o volver</p>'+
       button('maps','Ir a mapas')+' '+button('restart','Reiniciar vuelta')+' '+button('new','Partida nueva')+' '+button('copy','Copia de seguridad')+'</div>'};
     if(page==='bag') return {title:'Mochila',foot,style:'pause',body:'<div class="shortcuts">'+
       button('pocion','Poción ×'+r.items.pocion+'<small>Recupera el 50 % de los PS</small>',!r.items.pocion)+
-      button('revivir','Revivir ×'+r.items.revivir+'<small>Revive con el 50 % de los PS</small>',!r.items.revivir)+'</div>'};
+      button('revivir','Revivir ×'+r.items.revivir+'<small>Revive con el 50 % de los PS</small>',!r.items.revivir)+
+      button('cura','Cura de estados ×'+r.items.cura+'<small>Quita quemado, envenenado, paralizado o dormido</small>',!r.items.cura)+'</div>'};
     if(page==='card') {
       const {copy,fighter:f}=r.team[picked!];
       return {title:f.data.name,style:'kept',body:flipper(face(byId.get(f.data.id)!,{...copy,id:f.data.id,level:f.level},f.moves,f.rank))+rankInfo(f.data.id,profile().ranks[f.data.id]??0),foot:foot+button('flip','Girar')};
@@ -472,7 +473,7 @@ export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void,start='m
       foot:button('back','Cancelar')+'Elige con quién cambia de sitio. La primera es la líder'};
     if(page==='team') return {title:'Equipo',body:portraitsPanel(r,undefined,picked)+(picked===undefined?'':memberMenu(r)),
       foot:'Toca una criatura '+button('main','Volver'),hint:r.pending.length+' sin asegurar'};
-    return {title:page==='pocion'?'Elige a quién curar':'Elige a quién revivir',
+    return {title:page==='pocion'?'Elige a quién curar':page==='cura'?'Elige a quién quitar el estado':'Elige a quién revivir',
       body:members(r,page),foot,hint:r.pending.length+' sin asegurar'};
   },(id,close,refresh)=>{
     if(id==='album') return showCollection(refresh);
@@ -511,9 +512,9 @@ export function pausePanel(scene:Phaser.Scene,done:(maps:boolean)=>void,start='m
       (id==='new'?newGamePanel:id==='copy'?backupPanel:restartPanel)(scene,()=>pausePanel(scene,done));
       return;
     }
-    if(id==='back') page=['pocion','revivir'].includes(page)?'bag':'main';
+    if(id==='back') page=['pocion','revivir','cura'].includes(page)?'bag':'main';
     else if(/^\d+$/.test(id)) {
-      if(page==='pocion'||page==='revivir') {
+      if(page==='pocion'||page==='revivir'||page==='cura') {
         if(useItem(r,page,Number(id))) page='bag';
       }
       save();
@@ -539,7 +540,7 @@ export function packPanel(scene:Phaser.Scene,done:()=>void) {
   const pack=r.pack!;
   let opened=false;
   panel(scene,()=>({
-    title:opened?(pack.size===2?'Elige una carta':'Tu nueva carta'):'Sobre encontrado',
+    title:opened?(pack.size===2?'Elige una carta':'Tu nueva carta'):pack.key.includes('mercader')?'Sobre comprado':pack.key.endsWith('/premio')?'Sobre raro':'Sobre encontrado',
     style:opened?'reveal':'packs',
     body:opened?pack.offers.map((copy,i)=>'<button data-go="'+i+'" class="choice">'+face(byId.get(copy.id)!,copy,undefined,rankFor(profile(),copy.id))+
       '<small>'+stats(copy)+'</small><b>'+(canJoin(r,copy)?'Añadir al equipo':'Llevar a la hoguera')+'</b></button>').join(''):
@@ -577,11 +578,12 @@ export function resolveCopies(scene:Phaser.Scene,done:()=>void):boolean {
   let picked=-1;
   panel(scene,()=>{
     const worth=picked<0?0:transformValue(p,id,picked);
+    const money=picked<0?0:sellValue(p,id,picked);
     return {title:species(id).name+' · Solo caben '+maxCopies+' copias',style:'spare',
       body:'<div class="sale">'+copies.map((c,i)=>button(String(i),'Nv. '+(c.level??5)+' · '+stats(c)).replace('<button','<button aria-pressed="'+(i===picked)+'"')).join('')+'</div>'+
         (picked<0?'':valuable(copies[picked],copies)),
-      foot:picked<0?'Elige la copia que sobra':button('sell','Apartar para vender')+
-        button('transform',worth?'Transformar · +'+worth.toLocaleString('es-ES')+' puntos de rango':'Está en tu equipo',!worth)};
+      foot:picked<0?'Elige la copia que sobra':button('sell',money?'Vender · '+money+' tokens':'Está en tu equipo',!money)+
+        (worth?button('transform','Transformar · +'+worth.toLocaleString('es-ES')+' puntos de rango'):'')};
   },(action,close,refresh)=>{
     if(action!=='sell' && action!=='transform') {
       picked=Number(action);
@@ -589,8 +591,7 @@ export function resolveCopies(scene:Phaser.Scene,done:()=>void):boolean {
       document.querySelector<HTMLButtonElement>('dialog .sale [aria-pressed="true"]')?.focus({preventScroll:true});
       return;
     }
-    if(action==='sell') reserveSale(p,picked);
-    else if(!transform(p,id,picked)) return;
+    if(!(action==='sell'?sell:transform)(p,id,picked)) return;
     save();
     close();
     rankPanel(scene,()=>{ if(!resolveCopies(scene,done)) done(); });
@@ -616,7 +617,7 @@ export function ending(scene:Phaser.Scene) {
     body:(won && first?'<div class="freed">'+picture('creddie')+'</div>':'')+
       '<div class="summary"><h3>'+(won?(first?'Has liberado a Creddie':'Has vencido al entrenador de Fera'):'De vuelta al Sendero')+'</h3><p>'+
       (won?(first?'Ya no está bajo la sombra de la Estirpe. Desde ahora su carta puede salir en los sobres de Los trigales, y un entrenador de Fera te espera al final del mapa.':'Puedes volver a retarle si completas otra vez el mapa.'):'Cartas sin asegurar perdidas · '+p.lost)+
-      '</p><p>Cartas aseguradas esta vuelta · '+p.secured+'</p></div>',
+      '</p><p>Cartas aseguradas esta vuelta · '+p.secured+'</p><p>Tokens · '+p.tokens.toLocaleString('es-ES')+'</p></div>',
     foot:button('menu','Mapas')+button('credits','Créditos')+button('album','Mi álbum')+button('again','Nueva vuelta'),
   }),(id,close,refresh)=>{
     if(id==='album') return showCollection(refresh);

@@ -8,7 +8,7 @@ import { readCopy, writeCopy } from '../src/world/copia';
 import { isDamaging } from '../src/data/moves';
 import { createFighter } from "../src/battle/Battle";
 import { wildAt, growth, finishTurn as settle, teach, teachable, swapPlaces, readyToEvolve, evolutionMoves, evolveCard, secure, reward, upgrade, abandonRun, emptyProfile, startRun, recruit, species, camp, chooseCard, beginFight,
-   openPack, battleFor, switchTo, useItem, restAtAlpha, reserveSale, excess } from '../src/world/partida';
+   openPack, battleFor, switchTo, useItem, restAtAlpha, sell, excess } from '../src/world/partida';
 
 const rng=()=>.42;
 const reload=<T>(p:T):T=>JSON.parse(JSON.stringify(p));
@@ -75,8 +75,8 @@ assert.equal(p.run,undefined);
 assert.equal(p.album.copies[first.id].length,1);
 p.album.copies[first.id]=Array(6).fill(first);
 assert(excess(p));
-reserveSale(p,3);
-assert.equal(p.sales.length,1);
+assert(sell(p,first.id,3)>0);
+assert(p.tokens>0);
 assert(!excess(p));
 console.log('OK · Iniciales, sobres, guardado, hoguera, objetos, relevos, derrota ante el Alfa, reinicio y copias.');
 

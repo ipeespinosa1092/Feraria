@@ -34,7 +34,7 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 ### Ajustes de prueba del mapa 1 · 20-12-2026
 - [decidido para probar] Las criaturas salvajes comunes tienen la mitad de vida. Poción recupera media vida y Revivir devuelve la mitad. La primera entrada al Pastizal del Alfa recupera al equipo una vez sin asegurar cartas.
 - [en prueba] Los niveles 6 a 15 se alcanzan con 200 · 440 · 720 · 880 · 1.040 · 1.360 · 2.840 · 4.040 · 5.040 · 5.960 puntos de experiencia, respectivamente. El Alfa tiene un 55 % más de vida y un 15 % más en el resto. Creddie tiene un 52 % más de vida, un 6 % más de ataque y un 15 % más de defensa y velocidad. Los equipos y ataques son provisionales. El Alfa y Creddie pueden usar su curación una vez cada uno.
-- [decidido para probar] Sobres con cuatro comunes y tres raras, pesos 70 y 25 por especie, y Capynap al 0,27 % por sobre. Falta la épica. Al superar cinco copias se elige cuál apartar, sin cobrar hasta definir el precio.
+- [decidido para probar] Sobres con cuatro comunes y tres raras, pesos 70 y 25 por especie, y Capynap según el medidor (sección 8). Falta la épica. Al superar cinco copias se elige cuál vender o transformar.
 - [decidido] Partida nueva permite borrar toda la aventura local y volver a elegir inicial. Reiniciar vuelta conserva las cartas aseguradas y el inicial.
 
 ## 2. Equipo
@@ -55,7 +55,7 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [hecho, 16-12-2026] Sin PP en los 4 ataques: puede usar un golpe de emergencia, un ataque débil sin tipo que le quita un poco de vida a ella misma. Potencia 40 y rebote de 1/4 del daño hecho.
 - [decidido] Los objetos solo se usan fuera de combate (curar, revivir…). En combate no los usa nadie, ni tú ni el rival.
 - [hecho] Estados alterados: quemado (pierde 1/12 de vida por turno y pega un 25 % menos), envenenado (pierde 1/8 por turno), paralizado (mitad de velocidad y 1 de cada 4 turnos no se mueve), dormido (1-3 turnos sin actuar).
-- [decidido 16-12-2026] Los estados alterados siguen después del combate y por el mapa: solo se curan en una hoguera o con un objeto. Quemado y envenenado solo quitan vida dentro de los combates, nunca al moverse por el mapa (16-12-2026). [decidido 16-12-2026] Un solo objeto que cura todos los estados, raro. [pendiente, propuesta] En el mapa 1: 1 en un cofre de objetos y otro a la venta en el mercader.
+- [decidido 16-12-2026] Los estados alterados siguen después del combate y por el mapa: solo se curan en una hoguera o con un objeto. Quemado y envenenado solo quitan vida dentro de los combates, nunca al moverse por el mapa (16-12-2026). [decidido 16-12-2026] Un solo objeto que cura todos los estados, raro. [hecho 23-12-2026] Se llama «Cura de estados». En el mapa 1 la vende el mercader o sale en el cofre especial.
 - [hecho] Ataques con efectos: subir o bajar Ataque, Defensa o Velocidad (escalones de −3 a +3), curar la mitad de la vida, drenar, rebote, golpe crítico fácil, varios golpes.
 - [hecho] Daño: fórmula tipo Pokémon con nivel, potencia, Ataque/Defensa, ×1,2 si el ataque es del tipo principal del atacante, ×1,5 si es muy eficaz, ×0,5 si no es muy eficaz, crítico ×1,5 (1/16), y un azar de 0,85-1. Números en `src/data/battleConfig.ts`.
 - [decidido 08-12-2026] Tabla de 12 tipos aprobada por Felipe. «X vence a Y»: el ataque de X contra Y hace ×1,5 y el de Y contra X hace ×0,5.
@@ -114,7 +114,7 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido 23-12-2026] El rango se mantiene por especie, compartido por todas sus copias. Por eso subirlo tiene que ser difícil.
 - [decidido 16-12-2026] Para qué sirve una carta repetida: puede tener mejores valores individuales que la que ya tienes, puede ser shiny, se puede **transformar** (se consume y sube el rango de su especie) o **vender** (tokens), y además suma al medidor de la mítica de su mapa. [hecho 23-12-2026, en prueba] Transformar da: común 100, rara 250, épica 600, mítica 1.500. No se puede con la última copia ni con la que está en el equipo de la vuelta. [propuesta de Claude] Creddie y los demás iniciales dan 250, como una rara.
 - [hecho] Habilidades: cada especie gana una en los rangos C, B, A y S (en D no tiene). Se acumulan. Son 36 y todas funcionan en combate: las listas están en `datos/habilidades.csv` y `datos/habilidades_por_criatura.csv`.
-- [hecho 23-12-2026] Cómo se aplican: las de «al empezar» y «primer turno» cuentan una vez por rival; Tenacidad y la subida propia de Tormenta glacial, una vez por combate; los aumentos de daño se suman hasta un 60 %; las que saltan al golpear o al recibir un golpe, una vez por ataque. Los rivales del mapa 1 siguen en rango D, sin habilidades.
+- [hecho 23-12-2026] Cómo se aplican: las de «al empezar» y «primer turno» cuentan una vez por rival; Tenacidad y la subida propia de Tormenta glacial, una vez por combate; los aumentos de daño se suman hasta un 60 %; las que saltan al golpear o al recibir un golpe, una vez por ataque. Los rivales del mapa 1 siguen en rango D, sin habilidades, salvo la criatura rara (sección 11b).
 - [decidido 16-12-2026] Las habilidades entran todas desde la primera versión (Claude había propuesto dejarlas para después).
 - [decidido] Rol: atacante, defensivo o equilibrado (sin sanador).
 
@@ -149,6 +149,7 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido 16-12-2026] Ritmo: con el medidor vacío, más o menos 1 cada 150 vueltas; con el medidor lleno, 1 cada 25. Con 2-3 sobres por vuelta: 0,27 % por sobre con el medidor vacío y 1,6 % lleno, subiendo en línea recta. (Sustituye a 1 cada 100 → 1 cada 50, que dejaba el medidor casi sin efecto.)
 - [decidido 16-12-2026] El medidor no se vacía al conseguirla y la mítica puede salir repetida (copias, shiny, rango, como cualquier carta).
 - [decidido 16-12-2026] Empujón contra la mala racha: con el medidor lleno, cada sobre sin mítica suma +0,02 % (propuesta de Claude). Simulado: con el medidor lleno sale de media en ~18 vueltas (la mitad de las veces antes de ~14) y 1 de cada 10 veces tarda más de ~37 vueltas. Sin empujón serían ~25 de media y más de ~57 en la mala racha.
+- [hecho 23-12-2026, números en prueba] La barra se ve en el menú de mapas y en el álbum. Sube al completar el mapa (1 %), vencer al Alfa (0,5 %), asegurar una especie nueva (2 %) o repetida (0,3 %) y subir una especie del mapa a C, B, A o S (1, 2, 4 u 8 %). Las cartas compradas no la llenan. La racha se cuenta con el medidor lleno y vuelve a cero cuando sale la mítica. Números en `src/data/economia.ts`.
 - [decidido] Idea de ritmo: cuando consigues la mítica del mapa 1 ya vas varios mapas por delante, o llevas días jugando el mapa 1.
 
 ## 9. Niveles
@@ -167,15 +168,18 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido 22-12-2026] Después del mapa 12 habrá una fase final de combates muy duros donde llevar las cartas al máximo. [pendiente] Todo lo demás; idea de Felipe: una liga de entrenadores.
 
 ## 10. Economía
-- [decidido] Tokens por todo lo que haces; se gastan en la tienda. Se conservan al perder.
-- [decidido] Vender una copia: el valor depende de la rareza y de lo buenos que sean sus valores individuales; una shiny vale mucho más.
+- [hecho] Tokens por todo lo que haces; se gastan en la tienda. Se conservan al perder.
+- [hecho] Vender una copia: el valor depende de la rareza y de lo buenos que sean sus valores individuales; una shiny vale mucho más.
 - [decidido] Sobres caros y variados:
   - por mapa y por tipo (la mayoría de cartas de mapas ya vistos, un poco de cartas adelantadas);
   - de iniciales: carísimo, solo iniciales ya liberados (22-12-2026);
   - de rareza asegurada, de rol (atacante/defensivo/equilibrado), de copias (solo criaturas que ya tienes) y shiny (carísimo, mucha más probabilidad de shiny).
   - Legendarias y etapas 2-3 nunca salen en sobres. Las míticas solo salen en los sobres que encuentras jugando su mapa, nunca en los de la tienda (16-12-2026).
 - [decidido] Precio en tiempo de juego: sobre más barato ≈ 2-3 vueltas al mapa 1; sobre de iniciales ≈ 40 vueltas.
-- [pendiente] Tokens exactos por combate, maestro y vuelta, y precio exacto de cada sobre.
+- [hecho 23-12-2026, números en prueba] Tokens por combate ganado: salvaje 3, rival 10, soldado 10, criatura rara 10, Alfa 15 y combate final 35. Ganarlo todo, sin la criatura rara, da 100.
+- [hecho 23-12-2026, números en prueba] Venta: común 10, rara 30, épica o inicial 80, mítica 300. De la mitad a una vez y media según sus valores, y diez veces más si es shiny. No se vende la última copia ni la que está en el equipo.
+- [hecho 23-12-2026] Tienda en el menú de mapas: suelto 80, triple 200, de copias 100, raro 300 y shiny 1.500 (1 posibilidad entre 5). Las cartas llegan aseguradas al álbum. Nunca llevan la mítica ni a Creddie. El de iniciales se ve cerrado hasta liberar a tres.
+- [pendiente] Sobres por tipo y por rol, cuando haya más mapas.
 - [decidido 16-12-2026] En la tienda hay sobres de 1 carta y sobres de 2 o 3 cartas de golpe.
 - [decidido 16-12-2026, para probar] Precios: una vuelta ganada al mapa 1 da unos 100 tokens. Sobre de 1 carta de cualquier mapa ya visitado: 80. Sobre de 3 cartas: 200. Sobre de rara asegurada: 300. Sobre de iniciales: 4.000.
 - [pendiente] Un sobre de tienda de 1 carta del mismo mapa compite con los 2-3 sobres gratis de cada vuelta. Su precio o su contenido tienen que compensarlo (rareza asegurada, varios mapas a la vez, copias, shiny).
@@ -194,7 +198,11 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [hecho 22-12-2026, en prueba] Entrenador de Fera del mapa 1 (nombre provisional): Chickling 13, Rakkit 13 y Hopkit 14, con un 30 % más de vida y un 15 % más en el resto.
 
 ## 11b. Eventos aleatorios
-- [decidido 16-12-2026] En el mapa 1 jugable entran tres eventos por vuelta: mercader (objetos o un sobre por tokens), criatura rara (un enemigo especial que suelta un sobre de rareza mejor) y cofre especial (en una zona distinta cada vuelta). [pendiente] Probabilidad de cada uno (propuesta anterior: 1 evento garantizado por vuelta + 15 % de un segundo).
+- [decidido 16-12-2026] En el mapa 1 jugable entran tres eventos por vuelta: mercader (objetos o un sobre por tokens), criatura rara (un enemigo especial que suelta un sobre de rareza mejor) y cofre especial (en una zona distinta cada vuelta). 
+- [hecho 23-12-2026, números en prueba] Uno seguro por vuelta y un 15 % de que salga otro distinto. Mercader 40 %, cofre especial 35 % y criatura rara 25 %. Se sortean al empezar la vuelta, cada uno en una zona, y no se avisa de dónde.
+  - **Mercader:** poción 15, revivir 25, cura de estados 30 y sobre individual 60. Cada cosa, una vez por vuelta.
+  - **Cofre especial:** 40 tokens, una poción y un revivir, una cura de estados o un sobre individual, con la misma probabilidad.
+  - **Criatura rara:** Acornet, Chickling o Tidlet en rango C, con toda su vida, su primera habilidad y un nivel más que las salvajes de su zona. Luchar es opcional. Suelta un sobre con carta rara o mejor.
 
 ## 12. Jugar con tu hermano
 - [decidido 16-12-2026] Entran las tres cosas: intercambio de cartas, combates entre los dos y comparar álbumes. [pendiente] Cómo (mismo móvil, código para copiar o conexión), y en qué versión.

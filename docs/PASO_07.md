@@ -1,7 +1,7 @@
 # Paso 7 — Tokens, tienda, medidor de la mítica y eventos
 
-**Estado: propuesta de Claude del 23-12-2026. Falta el OK de Felipe. No hay nada programado.**
-Las reglas ya decididas están en `docs/REGLAS.md` (secciones 3, 7, 8, 10 y 11b) y no se repiten aquí. Los números de este documento que no estén allí son propuestas para probar.
+**Estado: aprobado por Felipe el 23-12-2026 y terminado en el PC. Sin publicar.**
+Las reglas vigentes están en `docs/REGLAS.md` (secciones 3, 7, 8, 10 y 11b) y los números, en `src/data/economia.ts`. Este documento queda como la propuesta que se aprobó.
 
 ## Objetivo
 Cerrar el mapa 1: que cada vuelta dé algo que gastar, que no haya dos vueltas iguales y que se vea cuánto falta para Capynap.

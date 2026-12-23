@@ -1,21 +1,25 @@
 import { Battle, createFighter, type Fighter, type Rng, type BattleEvent } from '../battle/Battle';
 import { getCreature, type CreatureData } from '../data/creatures';
 import { rollIVs } from '../data/individuals';
-import { byId, maxCopies, drawWild, drawPack, type Collection, type Copy } from '../data/sobres';
+import { byId, freed, maxCopies, pool, drawWild, drawPack, drawShop, type Collection, type Copy } from '../data/sobres';
 import { learnableAt, LEARN_RULES, movesBetween } from '../data/learnsets';
 import { getMove, isDamaging, MOVES, type MoveData } from '../data/moves';
 import { alphaMoves, bossMoves, adventure, encounters, settings, lineup, bossBoost, levelAt, thresholds, xpRules, evolutions, minLevel, startLevel, squadLimit, leader } from '../data/trigales';
 import { RANKS, type Rank } from '../data/abilities';
 import { RANK_RULES, rankIndex, rankMul, rankOf } from '../data/ranks';
+import { EVENT_SPOTS, EVENTS, MERCHANT, METER, SHOP, TOKENS, saleValue, type EventKind } from '../data/economia';
 import type { Dir } from './DirectionInput';
 
 export type Member = { copy:Copy; xp:number; fighter:Fighter; later?:true }; // later: ha dicho «Ahora no» en esta vuelta
 export type Encounter = { key:string; kind:string; foes:Fighter[]; turn:number; switching?:boolean };
+/** Un suceso de la vuelta: se sortea entero al empezar, así que volver a cargar no lo cambia. */
+export type RunEvent = { kind:EventKind; zone:string; prize?:'tokens'|'objetos'|'cura'|'sobre'; species?:string };
 export type Run = {
   team: Member[]; active:number; done:string[]; visited:string[];
   zone:string; entry?:string; pos?:{x:number;y:number;facing:Dir};
   pending:Copy[]; pack?:{key:string;size:1|2;offers:Copy[]};
-  items:{pocion:number;revivir:number};
+  items:{pocion:number;revivir:number;cura:number};
+  events?:RunEvent[];
   wildIds?: Record<string,string>;
   fight?: Encounter; notice?:string;
   xpScale?:2; // sin él, la vuelta es de cuando cada victoria daba 1 punto
@@ -25,10 +29,14 @@ export type Profile = {
   ending?:'win'|'loss'; secured:number; lost:number;
   ranks:Record<string,number>; // puntos de rango de cada especie
   rose?:{id:string;from:Rank}[]; // subidas de rango que aún no se han enseñado
+  tokens:number;
+  meter:number; // medidor de la mítica, en décimas (1000 = lleno)
+  dry:number; // sobres seguidos sin mítica con el medidor lleno
+  paid?:number; // cobrado por las cartas que ya estaban apartadas, hasta que se enseña
   evolving?:Copy[]; // al completar el mapa: copias que aún pueden dar su carta evolucionada
 };
 export const emptyProfile = ():Profile => ({
-  album:{seen:[],copies:{},offer:[]},wins:0,sales:[],secured:0,lost:0,ranks:{},
+  album:{seen:[],copies:{},offer:[]},wins:0,sales:[],secured:0,lost:0,ranks:{},tokens:0,meter:0,dry:0,
 });
 
 /** Completar el mapa por primera vez es vencer a Creddie, así que también vale para partidas anteriores. */
@@ -53,6 +61,16 @@ function convertXp(xp:number) {
 export function upgrade(p:Profile):Profile {
   const r=p.run;
   p.ranks??={};
+  p.dry??=0;
+  p.meter??=meterSoFar(p);
+  p.tokens??=0;
+  if(p.sales.length) { // antes se apartaban sin cobrar
+    const money=p.sales.reduce((sum,c)=>sum+saleValue(c),0);
+    p.tokens+=money;
+    p.paid=(p.paid??0)+money;
+    p.sales=[];
+  }
+  if(r) r.items.cura??=0;
   // Los ataques se guardan enteros: se refrescan con los números actuales.
   for(const f of [...r?.team.map(m=>m.fighter)??[],...r?.fight?.foes??[]]) f.moves=f.moves.map(m=>MOVES[m.id]??m);
   if(r && !r.xpScale) {
@@ -66,6 +84,24 @@ export function species(id:string): CreatureData {
   if(id==='pyrewt') return {...getCreature('magmanis'),id,name:'Pyrewt'};
   return adventure.find(c=>c.id===id) ?? getCreature(id);
 }
+
+/** Cartas que cuentan para el medidor de Los trigales. */
+const inMap=(id:string)=>byId.get(id)?.map===1 || id===freed.id;
+
+function fillMeter(p:Profile,amount:number) {
+  p.meter=Math.min(METER.full,p.meter+amount);
+}
+
+/** Lo que tendría el medidor de una partida anterior con lo que ya ha conseguido. */
+function meterSoFar(p:Profile) {
+  let sum=p.wins*METER.win;
+  for(const [id,list] of Object.entries(p.album.copies)) if(inMap(id) && list.length) sum+=METER.newCard+(list.length-1)*METER.repeat;
+  for(const [id,points] of Object.entries(p.ranks)) if(inMap(id)) for(const rank of RANKS.slice(1,rankIndex(rankOf(points))+1)) sum+=METER.rank[rank];
+  return Math.min(METER.full,sum);
+}
+
+/** Probabilidad de que el próximo sobre del mapa lleve la mítica. */
+export const mythicOdds=(p:Profile)=>METER.empty+(METER.top-METER.empty)*p.meter/METER.full+p.dry*METER.streak;
 
 export const rankFor=(p:Profile,id:string):Rank=>rankOf(p.ranks[id]??0);
 
@@ -100,19 +136,61 @@ function setPoints(p:Profile,id:string,points:number,tell:boolean) {
 
 /** Suma puntos a una especie. Su evolución la sigue, como mucho, un rango por debajo. */
 export function addRankPoints(p:Profile,id:string,amount:number) {
+  const before=rankIndex(rankFor(p,id));
   setPoints(p,id,(p.ranks[id]??0)+amount,true);
+  if(inMap(id)) for(const rank of RANKS.slice(before+1,rankIndex(rankFor(p,id))+1)) fillMeter(p,METER.rank[rank]);
   const into=evolutions[id]?.into;
   if(!into) return;
   const floor=RANK_RULES.need[RANKS[Math.max(0,rankIndex(rankFor(p,id))-1)]];
   if((p.ranks[into]??0)<floor) setPoints(p,into,floor,!!p.album.copies[into]?.length || !!p.run?.team.some(m=>m.fighter.data.id===into));
 }
 
-/** Puntos que da transformar esa copia. Sin puntos, no se puede: es la última o está en el equipo. */
-export function transformValue(p:Profile,id:string,index:number) {
+/** Una copia se puede gastar si no es la última ni está en el equipo. */
+function spare(p:Profile,id:string,index:number) {
   const copies=p.album.copies[id]??[];
   const copy=copies[index];
-  if(!copy || copies.length<2 || p.run?.team.some(m=>m.copy.id===id && same(m.copy,copy))) return 0;
-  return RANK_RULES.card[byId.get(id)!.rarity]??0;
+  return copy && copies.length>1 && !p.run?.team.some(m=>m.copy.id===id && same(m.copy,copy)) ? copy : undefined;
+}
+
+/** Puntos que da transformar esa copia, o 0 si no se puede. */
+export const transformValue=(p:Profile,id:string,index:number)=>spare(p,id,index)?RANK_RULES.card[byId.get(id)!.rarity]??0:0;
+
+/** Tokens que da venderla, o 0 si no se puede. */
+export function sellValue(p:Profile,id:string,index:number) {
+  const copy=spare(p,id,index);
+  return copy?saleValue(copy):0;
+}
+
+export function sell(p:Profile,id:string,index:number) {
+  const value=sellValue(p,id,index);
+  if(!value) return 0;
+  p.album.copies[id].splice(index,1);
+  p.tokens+=value;
+  return value;
+}
+
+const shopPool=(p:Profile,only?:string)=>pool.filter(c=>c.rarity!=='mitica' && (only!=='rara' || c.rarity!=='comun') && (only!=='copias' || !!p.album.copies[c.id]?.length));
+
+/** Por qué no se puede comprar ahora ese sobre, o nada si se puede. */
+export function shopBlock(p:Profile,id:string) {
+  const pack=SHOP.find(s=>s.id===id)!;
+  if(pack.locked) return pack.locked;
+  if(!shopPool(p,pack.only).length) return 'Consigue antes una carta de Los trigales';
+  return p.tokens<pack.price?'Te faltan '+(pack.price-p.tokens)+' tokens':'';
+}
+
+/** Cobra y mete las cartas en el álbum a la vez: cerrar el juego al abrir el sobre no pierde nada. */
+export function buyPack(p:Profile,id:string,rng:Rng=Math.random):Copy[] {
+  if(shopBlock(p,id)) return [];
+  const pack=SHOP.find(s=>s.id===id)!;
+  const allowed=new Set(shopPool(p,pack.only).map(c=>c.id));
+  const cards=drawShop(pack.cards,rng,c=>allowed.has(c.id),pack.shiny);
+  p.tokens-=pack.price;
+  for(const copy of cards) {
+    see(p,copy.id);
+    (p.album.copies[copy.id]??=[]).push(copy); // al final: no cambia la copia en uso
+  }
+  return cards;
 }
 
 export function transform(p:Profile,id:string,index:number) {
@@ -128,6 +206,53 @@ function see(p:Profile,id:string) {
   if(!p.album.seen.includes(id)) p.album.seen.push(id);
 }
 
+/** Uno seguro por vuelta y, a veces, otro distinto. Cada uno en su zona. */
+export function rollEvents(rng:Rng,zones=Object.keys(EVENT_SPOTS)):RunEvent[] {
+  const kinds=Object.keys(EVENTS.weights) as EventKind[];
+  const left=[...zones];
+  const events:RunEvent[]=[];
+  for(let n=rng()<EVENTS.second?2:1; n>0 && left.length; n--) {
+    let at=rng()*kinds.reduce((sum,k)=>sum+EVENTS.weights[k],0);
+    const kind=kinds.splice(Math.max(0,kinds.findIndex(k=>(at-=EVENTS.weights[k])<0)),1)[0];
+    const zone=left.splice(Math.floor(rng()*left.length),1)[0];
+    events.push({kind,zone,
+      ...(kind==='cofre'?{prize:(['tokens','objetos','cura','sobre'] as const)[Math.floor(rng()*4)]}:{}),
+      ...(kind==='raro'?{species:EVENTS.rares[Math.floor(rng()*EVENTS.rares.length)]}:{})});
+  }
+  return events;
+}
+export const eventKey=(e:RunEvent)=>e.zone+'/evento_'+e.kind;
+
+/** Compra al mercader. Cada cosa, una vez por vuelta. */
+export function buyFrom(p:Profile,e:RunEvent,item:keyof typeof MERCHANT,rng:Rng=Math.random) {
+  const r=p.run!;
+  const key=eventKey(e)+'/'+item;
+  if(r.done.includes(key) || r.pack || p.tokens<MERCHANT[item]) return false;
+  p.tokens-=MERCHANT[item];
+  if(item==='sobre') openPack(p,key,1,rng);
+  else {
+    r.items[item]++;
+    r.done.push(key);
+  }
+  return true;
+}
+
+/** Abre el cofre especial. Devuelve lo que se dice al jugador; si trae un sobre, queda listo para abrir. */
+export function openChest(p:Profile,e:RunEvent,rng:Rng=Math.random) {
+  const r=p.run!;
+  const key=eventKey(e);
+  if(r.done.includes(key) || r.pack) return '';
+  if(e.prize==='sobre') {
+    openPack(p,key,1,rng);
+    return '';
+  }
+  r.done.push(key);
+  if(e.prize==='objetos') { r.items.pocion++; r.items.revivir++; return 'Cofre especial · Una poción y un revivir.'; }
+  if(e.prize==='cura') { r.items.cura++; return 'Cofre especial · Una cura de estados.'; }
+  p.tokens+=EVENTS.chestTokens;
+  return 'Cofre especial · '+EVENTS.chestTokens+' tokens.';
+}
+
 export function startRun(p:Profile, id:string, extras:Copy[], rng:Rng=Math.random) {
   if(p.run) return;
   if(!p.starter) {
@@ -141,7 +266,8 @@ export function startRun(p:Profile, id:string, extras:Copy[], rng:Rng=Math.rando
   p.secured=0;
   p.lost=0;
   p.evolving=undefined;
-  p.run={xpScale:2,wildIds:rollWild(rng),team:copies.map(c=>recruit(c,rankFor(p,c.id))),active:0,done:[],visited:[],zone:'Z1',pending:[],items:{pocion:0,revivir:0}};
+  p.run={xpScale:2,wildIds:rollWild(rng),team:copies.map(c=>recruit(c,rankFor(p,c.id))),active:0,done:[],visited:[],zone:'Z1',pending:[],items:{pocion:0,revivir:0,cura:0}};
+  p.run.events=rollEvents(rng);
 }
 
 function rollWild(rng:Rng) {
@@ -149,6 +275,8 @@ function rollWild(rng:Rng) {
 }
 
 export function prepareWild(run:Run) {
+  // A una vuelta empezada antes de que hubiera eventos le tocan en lo que aún no ha visto.
+  run.events??=rollEvents(Math.random,Object.keys(EVENT_SPOTS).filter(z=>!run.visited.includes(z)));
   // En partidas anteriores mantenemos las especies ya vistas y sorteamos las zonas pendientes.
   if (!run.wildIds) {
     run.wildIds=rollWild(Math.random);
@@ -168,10 +296,12 @@ export function abandonRun(p:Profile) {
   p.ending=undefined;
 }
 
-export function openPack(p:Profile,key:string,size:1|2,rng:Rng=Math.random) {
+export function openPack(p:Profile,key:string,size:1|2,rng:Rng=Math.random,rare=false) {
   const r=p.run!;
   if(r.done.includes(key)||r.pack) return;
-  const offers=drawPack(size,rng,isFreed(p));
+  const offers=drawPack(size,rng,isFreed(p),{mythic:mythicOdds(p),rare});
+  if(offers.some(c=>byId.get(c.id)!.rarity==='mitica')) p.dry=0;
+  else if(p.meter>=METER.full) p.dry++;
   for(const c of offers) see(p,c.id);
   r.pack={key,size,offers};
 }
@@ -218,12 +348,6 @@ export function excess(p:Profile) {
   return Object.values(p.album.copies).find(list=>list.length>maxCopies);
 }
 
-export function reserveSale(p:Profile,index:number) {
-  const copies=excess(p);
-  if(!copies?.[index]) return;
-  p.sales.push(...copies.splice(index,1));
-}
-
 const same=(a:Copy,b:Copy)=>a.shiny===b.shiny && JSON.stringify(a.iv)===JSON.stringify(b.iv);
 const ownedCopy=(p:Profile,copy:Copy)=>p.album.copies[copy.id]?.find(c=>same(c,copy));
 
@@ -265,13 +389,20 @@ function evolve(p:Profile,m:Member) {
   m.fighter={...f,rank,data:next.data,maxHp:next.maxHp,hp:f.hp>0?Math.max(1,Math.round(next.maxHp*f.hp/f.maxHp)):0};
 }
 
+/** Una carta conseguida jugando llega al álbum y llena el medidor. */
+function file(p:Profile,copy:Copy) {
+  const list=p.album.copies[copy.id]??=[];
+  if(inMap(copy.id)) fillMeter(p,list.length?METER.repeat:METER.newCard);
+  list.unshift(copy);
+}
+
 /** Al completar el mapa: la carta nueva va directa al álbum. */
 export function evolveCard(p:Profile,accept:boolean) {
   const copy=p.evolving?.shift();
   if(!p.evolving?.length) p.evolving=undefined;
   if(!copy || !accept) return;
   const card=evolvedCopy(copy,levelAt(Infinity));
-  (p.album.copies[card.id]??=[]).unshift(card);
+  file(p,card);
   see(p,card.id);
   p.secured++;
   const original=ownedCopy(p,copy);
@@ -281,8 +412,7 @@ export function evolveCard(p:Profile,accept:boolean) {
 export function secure(p:Profile) {
   const r=p.run!;
   for(const copy of r.pending) {
-    const list=p.album.copies[copy.id]??=[];
-    list.unshift(copy);
+    file(p,copy);
     p.secured++;
   }
   // La original queda marcada cuando su carta evolucionada ya está a salvo.
@@ -319,7 +449,7 @@ export function arrive(r:Run,b:Battle) {
 }
 
 /** Experiencia que da un rival a quien lo vence. */
-export function reward(foe: Fighter, kind: string, rank: keyof typeof xpRules.rank = 'D') {
+export function reward(foe: Fighter, kind: string, rank: keyof typeof xpRules.rank = foe.rank ?? 'D') {
   const rarity = xpRules.rarity[byId.get(foe.data.id)?.rarity ?? 'comun'] ?? 1;
   return Math.round(xpRules.base * foe.level * rarity * xpRules.rank[rank] * (kind === 'alfa' ? xpRules.alpha : 1));
 }
@@ -416,9 +546,13 @@ export function finishTurn(p:Profile,b:Battle,events:BattleEvent[], choices:Turn
   for(const m of r.team) m.fighter.stages={attack:0,defense:0,speed:0};
   r.done.push(fight.key);
   r.fight=undefined;
+  const money=TOKENS[fight.kind]??0;
+  p.tokens+=money;
+  if(fight.kind==='alfa') fillMeter(p,METER.alpha);
   refreshRanks(p);
   const lead=r.team[r.active].fighter;
-  r.notice='¡Victoria!  '+lead.data.name+' · Nv. '+lead.level+' · '+lead.hp+'/'+lead.maxHp+' PS';
+  r.notice='¡Victoria!  '+lead.data.name+' · Nv. '+lead.level+' · '+lead.hp+'/'+lead.maxHp+' PS  ·  +'+money+' tokens';
+  if(fight.kind==='raro') openPack(p,fight.key+'/premio',1,Math.random,true);
   if(fight.kind==='jefe' || fight.kind==='lider') {
     secure(p);
     const top=levelAt(Infinity);
@@ -429,6 +563,7 @@ export function finishTurn(p:Profile,b:Battle,events:BattleEvent[], choices:Turn
     const waiting=r.team.map(m=>m.copy).filter(c=>top>=evolutions[c.id]?.level && owesCard(p,c));
     p.evolving=waiting.length?waiting:undefined;
     p.wins++;
+    fillMeter(p,METER.win);
     p.ending='win';
     p.run=undefined;
     return 'win';
@@ -444,10 +579,10 @@ export function beginFight(p:Profile,key:string,source:Props,rng:Rng=Math.random
   const props=finalBoss(p,source);
   const kind=String(props.tipo);
   const levels=props.niveles ? String(props.niveles).split(',').map(Number) : Array<number>(Number(props.criaturas??1)).fill(Number(props.nivel));
-  const ids=kind==='borron' ? [wildAt(r,key)] : kind==='lider' ? leader.team.map(([id])=>id) : lineup(key,levels.length);
+  const ids=kind==='borron' ? [wildAt(r,key)] : kind==='raro' ? [r.events!.find(e=>eventKey(e)===key)!.species!] : kind==='lider' ? leader.team.map(([id])=>id) : lineup(key,levels.length);
   const foes=levels.map((level,i)=>{
     const data=species(ids[i]);
-    const f=createFighter(data,level,rollIVs(rng));
+    const f:Fighter=kind==='raro' ? {...createFighter(dataFor(data.id,false,'C'),level,rollIVs(rng)),rank:'C'} : createFighter(data,level,rollIVs(rng));
     const s=data.stats;
     if(kind==='alfa') f.moves=alphaMoves.map(getMove);
     if(kind==='jefe') f.moves=bossMoves.map(getMove);
@@ -473,9 +608,16 @@ export function beginFight(p:Profile,key:string,source:Props,rng:Rng=Math.random
   see(p,foes[0].data.id);
 }
 
-export function useItem(r:Run,item:'pocion'|'revivir',i:number) {
+export function useItem(r:Run,item:'pocion'|'revivir'|'cura',i:number) {
   const f=r.team[i]?.fighter;
   if(!f || r.fight || !r.items[item]) return false;
+  if(item==='cura') {
+    if(!f.hp || !f.status) return false;
+    r.items.cura--;
+    f.status=null;
+    f.sleepTurns=0;
+    return true;
+  }
   if(item==='revivir'?f.hp>0:f.hp===0 || f.hp===f.maxHp) return false;
   r.items[item]--;
   f.hp=Math.min(f.maxHp,f.hp+Math.ceil(f.maxHp*settings[item]));
