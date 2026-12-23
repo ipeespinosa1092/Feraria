@@ -9,6 +9,7 @@ import { knownMovesAt } from '../data/learnsets';
 import { getMove } from '../data/moves';
 import { CREATURES } from '../data/creatures';
 import './album.css';
+import { playOpening } from './apertura';
 
 const storage = 'feraria.sobres.prueba.v1';
 const art = (id: string) => 'assets/ilustraciones/' + id + '.png';
@@ -251,7 +252,7 @@ export function openAlbum(onClose: () => void, real?: Collection, creddieFree = 
       reveal(album,Number(open) === 2 ? 2 : 1);
       save();
       button.classList.add('torn');
-      setTimeout(() => { opening = false; if (dialog.open) offer(); }, 650);
+      setTimeout(() => { opening = false; if (dialog.open) { offer(); playOpening(dialog); } }, 650);
     } else if (pick) take(Number(pick));
     else if (card) detail(card);
     else if (go === 'close') dialog.close();

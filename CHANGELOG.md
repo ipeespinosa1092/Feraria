@@ -14,6 +14,12 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 ---
 
+## 2026-12-23 — Claude (animación al abrir un sobre)
+
+- Al abrir un sobre se ve primero la rareza, con rayos y temblor más fuertes cuanto más rara es la carta, después el tipo y al final la carta: la criatura en sombra, en color y con sus números. Las shiny llevan un destello extra.
+- Un toque la salta, y ese toque nunca elige carta. En el sobre de elección se revelan las dos a la vez. Con «reducir movimiento» activado en el dispositivo, la carta aparece directamente.
+- Archivos: src/ui/apertura.ts y src/ui/apertura.css (nuevos), src/ui/album.ts y src/ui/aventura.ts.
+
 ## 2026-12-23 — Claude (equipo más pequeño)
 
 - Los recuadros de la pantalla Equipo miden la mitad en el PC. En el móvil se reducen algo menos para que el nombre y los PS se sigan leyendo.

@@ -89,6 +89,7 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [hecho] Valores individuales: cada criatura concreta saca al azar del 1 al 10 en cada estadística; cada punto suma un 3 % (del +3 % al +30 %).
 - [decidido 16-12-2026] Se queda como está programado: +3 % a +30 % por estadística (sustituye al «±25 %» del 09-12).
 - [hecho 23-12-2026] La carta. Delante: Rating y nivel arriba a la izquierda, tipo y rango arriba a la derecha, y las estadísticas en 2 × 2 (Vida | Velocidad / Ataque | Defensa) con iconos de colores. Detrás, al girarla: los ataques de su nivel.
+- [hecho 23-12-2026] Apertura de sobres: primero se ve la rareza, luego el tipo y al final la carta completa. Se puede saltar con un toque.
 - [hecho 23-12-2026] Rating: nota general de la carta, de 0 a 99. Suma tres cosas; los ataques no cuentan. Números en `src/data/rating.ts`.
   - Estadísticas según el papel, hasta 60 puntos, con los valores individuales y el shiny incluidos y sin el nivel. Pesos: atacante, Ataque 40 %, Velocidad 30 %, Vida y Defensa 15 %; defensivo, Defensa 40 %, Vida 35 %, Ataque 15 %, Velocidad 10 %; equilibrado, 27,5 % cada una (suma 110 % para no salir peor que los especialistas). El resultado se multiplica por 0,57.
   - Nivel, hasta 24 puntos, que se alcanzan a nivel 100.

@@ -1,0 +1,56 @@
+/* Apertura de sobres. Las fases las marca apertura.ts en data-stage: rareza, tipo, sombra, color y datos. */
+.opening .choice{--glow:#e9a273;--power:.35;--shake:.25cqw}
+.opening .choice[data-rare="rara"]{--glow:#a9d2ff;--power:.6;--shake:.5cqw}
+.opening .choice:is([data-rare="epica"],[data-rare="inicial"]){--glow:#ffc94f;--power:.8;--shake:.8cqw}
+.opening .choice[data-rare="mitica"]{--glow:#b46bff;--power:1;--shake:1.2cqw}
+.opening .choice[data-rare="legendaria"]{--glow:#fff0a8;--power:1;--shake:1.4cqw}
+.collection.opening[data-stage="tipo"] .choice{--glow:color-mix(in srgb,var(--type) 75%,white)}
+
+.collection.opening section{overflow:hidden;isolation:isolate}
+.collection.opening section::before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(#24304d,#090d17 78%);animation:openDark .35s both}
+.collection.opening section::after{content:'Toca para saltar';position:absolute;bottom:1.6cqh;right:2vw;color:#fff9;font-size:max(3cqh,10px);font-weight:400}
+.collection.opening footer>*,.collection.opening footer{color:transparent}
+.collection.opening footer button{visibility:hidden}
+.collection.opening section button.choice[data-go],.collection.opening .choice{position:relative;background:none;animation:none;filter:none;outline:none}
+.collection.opening .choice>:is(small,b){visibility:hidden}
+.collection.opened .choice{animation:none}
+
+.opening .rays{position:absolute;left:50%;top:42%;width:300%;aspect-ratio:1;margin:-150% 0 0 -150%;z-index:-1;pointer-events:none;opacity:var(--power);
+  background:radial-gradient(closest-side,var(--glow),transparent 62%),repeating-conic-gradient(var(--glow) 0 6deg,transparent 9deg 21deg,var(--glow) 24deg);
+  mask-image:radial-gradient(closest-side,#000 18%,#0005 52%,transparent 92%);animation:openRays 14s linear infinite}
+.opening .choice[data-rare="legendaria"] .rays{background:repeating-conic-gradient(#ffc54a 0 8deg,transparent 12deg 18deg,#ee706f 24deg 32deg,transparent 36deg 42deg,#69baff 48deg 56deg,transparent 60deg 66deg,#5ae6bb 72deg)}
+.opening[data-stage="datos"] .rays{opacity:calc(var(--power)*.45);transition:opacity .5s}
+.collection.opening .card{box-shadow:0 0 calc(var(--power)*16cqh) var(--glow)}
+.opening[data-stage="rareza"] .card{animation:openIn .45s cubic-bezier(.2,1.3,.4,1) both,openShake .09s .5s linear 7 alternate}
+
+.opening .cover{position:absolute;inset:0;z-index:3;border-radius:inherit;background:inherit;display:grid;place-items:center}
+.opening .cover::before{content:'';position:absolute;inset:2.6%;border-radius:4%;background:radial-gradient(circle at 50% 44%,color-mix(in srgb,var(--glow) 55%,#141b2c),#141b2c 72%);transition:background .3s}
+.opening[data-stage="tipo"] .cover::before{background:radial-gradient(circle at 50% 44%,color-mix(in srgb,var(--type) 80%,white),var(--type) 45%,color-mix(in srgb,var(--type) 45%,#0b0f1a))}
+.opening .cover>b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:15cqw;font-weight:700;text-shadow:0 0 5cqw var(--glow),0 .5cqw 1cqw #0009;animation:openPop .4s .35s both}
+.opening .cover-type{position:relative;display:flex;gap:4cqw;visibility:hidden}
+.collection.opening .cover-type img{width:46cqw;filter:drop-shadow(0 0 5cqw #fff9)}
+.collection.opening .cover-type img:not(:only-child){width:34cqw}
+.opening[data-stage="tipo"] .cover-type{visibility:visible;animation:openPop .42s cubic-bezier(.2,1.6,.4,1) both}
+.opening[data-stage="tipo"] .cover>b{animation:none;inset:auto 0 9%;font-size:7cqw}
+.opening:is([data-stage="sombra"],[data-stage="color"],[data-stage="datos"]) .cover{display:none}
+
+.collection.opening[data-stage="color"] .illustration img{transition:filter .35s}
+/* Todo lo que no es blanco se vuelve negro: vale también para los dibujos con el fondo blanco pintado. */
+.collection.opening[data-stage="sombra"] .card .illustration img{filter:grayscale(1) brightness(.54) contrast(40)}
+.opening:not([data-stage="datos"]) :is(.identity,.stat,.foot){opacity:0}
+.opening[data-stage="datos"] :is(.identity,.stat,.foot){animation:openPop .3s both}
+.opening[data-stage="datos"] .stat:nth-child(2){animation-delay:.08s}
+.opening[data-stage="datos"] .stat:nth-child(3){animation-delay:.16s}
+.opening[data-stage="datos"] .stat:nth-child(4){animation-delay:.24s}
+.opening[data-stage="datos"] .foot{animation-delay:.32s}
+.opening .card::after{content:'';position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;opacity:0}
+.opening[data-stage="sombra"] .card::after{background:#fff;animation:openFlash .5s ease-out both}
+.opening[data-stage="datos"] .shine::after{background:linear-gradient(115deg,transparent 35%,#fff8c9e6 48%,#ffe27a 52%,transparent 65%) 0 0/300% 100%;animation:openShiny .65s ease-in-out both}
+
+@keyframes openDark{from{opacity:0}}
+@keyframes openRays{to{transform:rotate(360deg)}}
+@keyframes openIn{from{transform:scale(.3);opacity:0}}
+@keyframes openShake{from{transform:translateX(calc(var(--shake)*-1)) rotate(-.4deg)}to{transform:translateX(var(--shake)) rotate(.4deg)}}
+@keyframes openPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes openFlash{from{opacity:.95}to{opacity:0}}
+@keyframes openShiny{0%{opacity:1;background-position:100% 0}90%{opacity:1}100%{opacity:0;background-position:0 0}}

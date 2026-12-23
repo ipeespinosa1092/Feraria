@@ -8,6 +8,7 @@ import { profile, save, resetAdventure, loadCopy, previousCopy } from '../world/
 import { readCopy, writeCopy, type Backup } from '../world/copia';
 import { face, flip, openAlbum, stats, wrapper } from './album';
 import './aventura.css';
+import { playOpening } from './apertura';
 
 const button=(id:string,label:string,off=false)=>'<button data-go="'+id+'" '+(off?'disabled':'')+'>'+label+'</button>';
 const picture=(id:string)=>'<img src="assets/ilustraciones/'+id+'.png" alt="">';
@@ -402,7 +403,7 @@ export function packPanel(scene:Phaser.Scene,done:()=>void) {
       if(!foil || foil.disabled) return;
       foil.disabled=true;
       foil.classList.add('torn');
-      setTimeout(()=>{if(foil.isConnected){opened=true;refresh();}},650);
+      setTimeout(()=>{if(foil.isConnected){opened=true;refresh();playOpening(document.querySelector<HTMLElement>('.adventure')!);}},650);
       return;
     }
     if(id==='flip'){ flip(document.querySelector('.adventure')!); return; }
