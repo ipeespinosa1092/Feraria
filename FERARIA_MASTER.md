@@ -15,7 +15,7 @@ Para cambios posteriores, consultar `CHANGELOG.md` y el historial local.
 
 **Copia de trabajo.** Abre la carpeta local `C:\Users\ipees\Desktop\FERARIA\juego`. Antes de guardar este traspaso había seis commits locales por delante de la referencia local de GitHub, desde `166b3e4` hasta `ae59aef`. El traspaso añade uno de documentación. No reemplaces la carpeta con una descarga de GitHub. Queda fuera del historial `recursos/vistas/equipo.html`, maqueta previa de tarjetas. Consérvala aparte del juego. Subir a main publica en Pages, solo si Felipe lo pide.
 
-**Desde el 23-12-2026 (paso 5, en local):** 144 ataques con usos por combate, menú de Equipo con Carta, Ataques y Mover, experiencia según el rival y evolución de Hopkit a Harrowhare. Detalle en `CHANGELOG.md`. Rangos y habilidades quedan para otro paso.
+**Desde el 23-12-2026 (paso 5, publicado):** 144 ataques con usos por combate, menú de Equipo con Carta, Ataques y Mover, experiencia según el rival y evolución de Hopkit a Harrowhare. Detalle en `CHANGELOG.md`. Rangos y habilidades quedan para otro paso.
 
 ### Qué puede probar Felipe ahora
 
