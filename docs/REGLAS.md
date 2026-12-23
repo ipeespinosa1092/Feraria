@@ -50,7 +50,7 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [hecho] Cada criatura lleva 4 ataques.
 - [decidido] En tu turno: atacar (uno de los 4) o cambiar de criatura. Cambiar gasta el turno.
 - [decidido] Los ataques tienen usos limitados (PP), que se restablecen al empezar cada combate.
-- [decidido 23-12-2026] Los ataques potentes tienen menos usos que los flojos. [pendiente, propuesta en `docs/PASO_05.md`] Cuántos usos tiene cada uno.
+- [decidido 23-12-2026] Los ataques potentes tienen menos usos que los flojos, y todos tienen 5 como mínimo. Van de 5 a 20; la tabla está en `docs/PASO_05.md`.
 - [decidido 16-12-2026] Sin PP en los 4 ataques: puede usar un golpe de emergencia, un ataque débil sin tipo que le quita un poco de vida a ella misma. [pendiente] Potencia y cuánto rebote (propuesta: potencia 40, rebote de 1/4 del daño hecho).
 - [decidido] Los objetos solo se usan fuera de combate (curar, revivir…). En combate no los usa nadie, ni tú ni el rival.
 - [hecho] Estados alterados: quemado (pierde 1/12 de vida por turno y pega un 25 % menos), envenenado (pierde 1/8 por turno), paralizado (mitad de velocidad y 1 de cada 4 turnos no se mueve), dormido (1-3 turnos sin actuar).
@@ -103,11 +103,12 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido] Cada carta es individual: las repetidas se guardan (máximo 5 copias por especie) y eliges cuál está activa. Al conseguir la sexta, el juego obliga a vender una. No se puede vender la última copia.
 - [decidido] Al evolucionar ganas una carta nueva (la etapa siguiente) con los mismos valores individuales y conservas la original.
 - [decidido 23-12-2026] La evolución salta al llegar al nivel requerido, también a mitad de un combate si quedan rivales. Al completar un mapa y subir al nivel máximo, se ven las evoluciones que toquen. Tiene su propia animación.
+- [decidido 23-12-2026] Cada copia da una sola carta evolucionada. Puede volver a evolucionar en otras vueltas, pero ya no da más cartas.
 - [decidido 23-12-2026] La carta evolucionada nace con un rango menos que la original (Hopkit A → Harrowhare B). Si después sube el rango de la original, la evolucionada sube sola hasta quedar uno por debajo; para pasar de ahí hay que usarla. [pendiente, propuesta de Claude] Desde el rango D se queda en D.
 - [decidido] Shiny: 1 de cada 200. +10 % en combate, aura y paleta cambiada; no cambia el borde.
 - [decidido] Rango (D → C → B → A → S) por especie: lo comparten todas las copias. Sube combatiendo. En rango S la carta pasa a full-art.
 - [decidido 23-12-2026] El rango sube las estadísticas: es la mejora que se nota al repetir un mapa. [pendiente] Cuánto sube con cada rango.
-- [en duda, 23-12-2026] Felipe se plantea que el rango sea de cada carta y no de la especie. Si es por especie, subirlo tiene que ser difícil; si es por carta, más fácil. Propuesta de Claude: dejarlo por especie. Se cierra antes de programar los rangos.
+- [decidido 23-12-2026] El rango se mantiene por especie, compartido por todas sus copias. Por eso subirlo tiene que ser difícil.
 - [decidido 16-12-2026] Para qué sirve una carta repetida: puede tener mejores valores individuales que la que ya tienes, puede ser shiny, se puede **transformar** (se consume y sube el rango de su especie) o **vender** (tokens), y además suma al medidor de la mítica de su mapa. [pendiente] Cuántos puntos de rango da transformar (propuesta anterior: 25).
 - [hecho] Habilidades: cada especie gana una en los rangos C, B, A y S (en D no tiene). Están descritas; su efecto en combate aún no está programado.
 - [decidido 16-12-2026] Las habilidades entran todas desde la primera versión (Claude había propuesto dejarlas para después).
@@ -153,6 +154,7 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido 17-12-2026] Los iniciales evolucionan a nivel 20 (al final del mapa 2, a adolescente) y a nivel 40 (a adulto; con los niveles nuevos, en el mapa 7). Sustituye a «el inicial evoluciona a nivel 30».
 - [decidido] Dentro de una vuelta los niveles suben, pero solo se guardan al superar el mapa.
 - [decidido 23-12-2026] La experiencia se muestra con números grandes y depende del rival: cuanto más nivel, rango y rareza, más da. El ritmo de subida se mantiene parecido. [pendiente, propuesta en `docs/PASO_05.md`] Fórmula. Sustituirá a los puntos de 1 y 0,5 de la sección 1.
+- [decidido 23-12-2026] Se retrasan estas terceras etapas: Quercolossus y Granarat a nivel 38; Capyzen, Gallantor, Frondraco y Credator a nivel 40.
 - [pendiente de revisar por Felipe] Niveles de evolución que faltaban, propuestos por Claude en `docs/PASO_05.md`.
 - [decidido] Toda carta nueva (cofre o sobre) llega a nivel 5. Si te pasas un mapa con ella en el equipo, sube al nivel máximo de ese mapa.
 - [decidido] También se puede subir de nivel con caramelos ([pendiente] precio).
@@ -181,6 +183,7 @@ Actualizado: 23-12-2026 (creado el 09-12-2026; incluye las decisiones del 16, 17
 - [decidido 22-12-2026, sustituye a «6 sombreados, uno cada 2 mapas»] Los 12 iniciales aparecen sombreados, uno al final de cada mapa: 1 Creddie · 2 Glidelon · 3 Falkryo · 4 Pyrewt · 5 Cuprynx · 6 Tigrit · 7 Axozap · 8 Bouldrino · 9 Tapirivet · 10 Umbrake · 11 Narvicle · 12 Lumicub.
 - [decidido 22-12-2026, sustituye a «al vencerlos los consigues»] Vencer al sombreado lo libera, pero no da su carta. Desde entonces su carta puede salir en los sobres de ese mapa. [propuesta de Claude, para probar] 2 % por sobre individual: con 2-3 sobres por vuelta, unas 20 vueltas de media.
 - [decidido 22-12-2026] Un inicial solo se puede usar cuando ya lo has liberado y has conseguido su carta. Vale para los 12. [pendiente] En qué etapa lucha cada sombreado.
+- [decidido 23-12-2026] El inicial será Ferin, de tipo Fera, con estadísticas parecidas a las de un inicial de primera etapa. Los 6 iniciales de salida son provisionales hasta entonces, así que no se ajusta a fondo el equilibrio con ellos.
 - [idea de Felipe 22-12-2026, en diseño] No se elige inicial al empezar: la primera criatura es la misma para todos, de tipo Fera, y será la figura más importante de Feraria. Evoluciona a una forma distinta según el tipo que elija cada jugador, con un objeto que se consigue al terminar el mapa 2. Cuando se cierre, sustituye a los «6 iniciales de salida». Ficha en `docs/FERIN.md`. Nombre provisional: Ferin; rasgo común: un mechón blanco. Felipe prefiere dos evoluciones: la primera con el objeto del mapa 2 y la segunda con otro objeto hacia el nivel 40 (mapa 7). [pendiente] Aspecto final (en prueba con dibujos), número de formas y si se pueden conseguir varias.
 - [hecho, falta cambiarlo] El juego aún deja elegir entre 6 iniciales al empezar.
 - [hecho 22-12-2026, en el mapa 1] Creddie se libera sin dar su carta, que después sale con un 2 % por sobre (también en el de elección). Quien ya hubiera completado el mapa lo tiene liberado y conserva su carta.

@@ -18,7 +18,8 @@ Lo anterior está en el historial de Git (`git log`) y resumido en `FERARIA_MAST
 
 - Solo documentos: el juego sigue igual. Reglas nuevas de Felipe sobre ataques, usos, experiencia, evolución y rangos en docs/REGLAS.md.
 - Propuesta del paso 5 en docs/PASO_05.md, con 72 ataques nuevos, el aprendizaje de cada criatura y los niveles de evolución que faltaban. Tablas en docs/paso_05/.
-- Pendiente: el OK de Felipe para programarlo y decidir si el rango es por especie o por carta.
+- Cerrado con Felipe: rango por especie, 5 usos como mínimo por ataque, una sola carta evolucionada por copia y Ferin como inicial definitivo.
+- Pendiente: el OK de Felipe para programarlo.
 
 ## 2026-12-23 — Claude (animación al abrir un sobre)
 
